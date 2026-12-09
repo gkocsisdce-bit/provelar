@@ -1,0 +1,111 @@
+# Javítások – 2026. december 9.
+
+## Telepítés előtt
+
+1. Az adatbázis-séma bővült (`User.emailVerifyAttempts`), ezért telepítéskor futtatni kell: `npx prisma db push`.
+2. A `prisma/schema.prisma` fájlból kikerült a fix `/home/ubuntu/...` kimeneti útvonal, így a kód bármilyen szerveren lefordul.
+3. Új környezeti változó: `ADMIN_EMAIL` (lásd `.env.example`).
+4. A seed szkriptben nincs többé beégetett admin jelszó. Az admin fiókot a `SEED_ADMIN_EMAIL` és a `SEED_ADMIN_PASSWORD` változóval kell létrehozni.
+   **Az élő adatbázisban lévő `abacus-defac00e@example.com` admin fiókot törölni kell**, mert a jelszava benne volt a forráskódban.
+5. Ellenőrizendő: a `.env`-ből hiányzik négy, a kód által használt értesítési azonosító (`NOTIF_ID_J_MEGKERESS_RKEZETT`, `NOTIF_ID_JELSZ_VISSZALLTS`, `NOTIF_ID_AJNLATT_NEM_VLASZTOTTK`, `NOTIF_ID_SZOLGLTAT_VALIDLVA`).
+
+## Működést blokkoló hibák
+
+- **Próbaidőszak:** jóváhagyáskor a rendszer az engedély típusával kereste a szakterületenkénti keretet, ezért soha nem talált egyezést, és senki nem kapott próbaidőt. Most a szolgáltató szakterületei közül az első olyanra foglal helyet, ahol még van keret. A keret nem léphető túl párhuzamos jóváhagyásnál sem.
+- **Lejárt próbaidő:** a lejárati dátumot semmi nem nézte, így a próbaidő soha nem járt le. Mostantól a dátum számít, a szolgáltató pedig a vezérlőpulton látja, ha nincs érvényes előfizetése.
+- **Adminnak szánt e-mailek:** az újraküldésről és a szolgáltatói üzenetről szóló levél a szolgáltatóhoz ment. Most az adminhoz megy.
+- **Új szolgáltató:** az admin eddig nem kapott értesítést. Most kap, amikor a szolgáltató megerősíti az e-mail-címét.
+- **E-mail-cím kis- és nagybetűi:** a regisztráció a beírt formában mentette a címet, a megerősítés és a jelszó-visszaállítás viszont kisbetűvel keresett. Ezért aki nagybetűvel írta be a címét, nem tudta kóddal megerősíteni. Mostantól a cím kisbetűsítve tárolódik, a régi fiókok is be tudnak lépni.
+- **Könyvvizsgálói eseti szolgáltatások:** a blokk egy nem létező értékhez volt kötve, ezért sosem jelent meg. Most eseti megbízásnál megjelenik.
+
+## Biztonság
+
+- **Adatszivárgás:** az ügyfél ajánlatlistája és a szolgáltató saját profillekérése a teljes felhasználói rekordot visszaadta, a jelszóhash-sel és a jelszó-visszaállító tokennel együtt. Ez fiókátvételre is alkalmas volt. Most csak a megjeleníthető mezők mennek ki, az elérhetőség továbbra is csak az ajánlat megnyitásakor.
+- **Ajánlattétel szerveroldali ellenőrzése:** csak jóváhagyott, megerősített e-mail-című, érvényes előfizetéssel rendelkező szolgáltató adhat ajánlatot, és csak a saját szakterületére, élő (nem piszkozat) igényre, a saját igényére pedig nem.
+- **Szakterület bővítése jóváhagyás után:** a jóváhagyott szolgáltató eddig ellenőrzés nélkül felvehetett új szakterületet (pl. ügyvédet) vagy engedélyt. Most az ilyen módosítás után a fiók újra admin-ellenőrzésre kerül, az admin pedig értesítést kap.
+- **Megerősítő kód:** legfeljebb 5 hibás próbálkozás, utána új kódot kell kérni. Új kód legfeljebb percenként kérhető.
+- **Jelszó:** regisztrációkor legalább 8 karakter (szerveroldalon is ellenőrizve).
+- **Fájlfeltöltés:** csak JPG, PNG (logó, nyilvános) és PDF (nem nyilvános) tölthető fel, megtisztított fájlnévvel. A nyilvánosságról a szerver dönt, nem a böngésző. Ügyfél nem tölthet fel fájlt.
+- **Külső szkript:** az oldal minden lapján betöltődött az Abacus egy szkriptje (`appllm-lib.js`). Ez kikerült.
+
+## Apróságok
+
+- Magyar ékezetek: a betűtípusok `latin-ext` készletet is töltenek, így az ő és az ű nem vált másik betűtípusra.
+- „mukaügy” → „munkaügy” a főoldalon.
+- Az elutasító e-mail a valós lehetőségekre utal (profil javítása, újraküldés, üzenet).
+- A szolgáltatók által indított keresések is aktiválódnak az e-mail-megerősítéskor.
+
+## Földrajzi párosítás (új)
+
+- Az értesítés, a szolgáltató igénylistája és az ajánlattétel is figyelembe veszi a területet:
+  - online együttműködésnél és országos keresésnél nincs szűrés;
+  - megyei keresésnél az adott megyében működő, illetve ott székhellyel vagy működési településsel rendelkező szolgáltató illeszkedik;
+  - települési keresésnél a település vagy a megyéje illeszkedik;
+  - távolságnál az ügyfél települése és a szolgáltató székhelye vagy működési települései közötti légvonalbeli távolság számít.
+- Az országosan működő szolgáltató megyei és települési keresésnél mindig illeszkedik, távolságnál a saját települései számítanak.
+- Ismeretlen településnél a rendszer nem zár ki senkit.
+- Adat: `lib/hu-geo.json`, 3155 település megyével és koordinátával, a GeoNames magyar irányítószám-adatbázisából (CC BY 4.0). Újragenerálás: `node scripts/build-geo.mjs HU.txt`.
+- Csak ügyvédet kereső ügyfélnél a távolság kiindulópontja a Földrajz lépésben adható meg (eddig nem volt hol).
+- Értesítést csak megerősített e-mail-című, érvényes előfizetéssel rendelkező szolgáltató kap.
+
+## Márkanév
+
+- A név egy helyen van (`lib/brand.ts`), a `NEXT_PUBLIC_BRAND_NAME` változóval állítható be (oldalcímek, fejléc, lábléc, e-mailek).
+
+## Nem változott (döntést igényel)
+
+- Fizetés (SimplePay/Billingo vagy Stripe), számlázás.
+- Önálló márkanév (a szövegekben és az e-mailekben „Szakértő-kereső Portál” szerepel).
+- Adatvédelmi tájékoztató (jelenleg helyőrző), ÁSZF, impresszum, cookie-tájékoztató.
+- Kiköltözés az Abacus platformról (e-mail-küldés, fájltárolás, tárhely).
+
+# Nemzetközi felkészítés és önálló üzemeltetés – 2026. december 9. (délután)
+
+## Joghatóság szerinti párosítás
+
+- Minden kérésnek pontosan egy **célországa** van (`ServiceRequest.targetCountry`); a kérés több szakterületet is célozhat, de több országot nem.
+- A kérés eltárolja: a kérő piacát (`originMarket`), a nyelvét (`language`), a kérő típusát (`requesterType`: ügyfél vagy szakértő), az űrlap azonosítóját és verzióját (`formKey`) és a pénznemet (`currency`).
+- A szolgáltatói profil egy országhoz tartozik (`Professional.country`), több országhoz külön profil kell. A profilon megadható, milyen nyelveken fogad kérést (`languages`), és fogad-e más országból érkező kérést (`acceptsForeignRequests`). Mindkettő szerepel a regisztrációban és a profilszerkesztőben.
+- A „ki kaphatja meg” szabály egyetlen helyen van (`lib/eligibility.ts`), és ugyanezt használja az értesítés, a szolgáltató igénylistája és az ajánlattétel ellenőrzése: célország, szakterület, nyelv, külföldi kérés, terület.
+- Országonkénti kapcsolók (`lib/markets.ts`): él-e az ország (`live`), fogad-e határon átnyúló kérést (`acceptsCrossBorder`). Magyarország él, határon átnyúló kérést még nem fogad.
+- Az ajánlat pénzneme a célországé, a felület az összeg mellett a megfelelő jelet mutatja (Ft, €, …).
+- A próbaidős keretek országonként és szakterületenként vannak.
+
+## Országonként elszigetelt űrlapok
+
+- `lib/forms/registry.ts`: minden űrlap egy ORSZÁG/TÍPUS/VERZIÓ kulcsú egység. Egy ország űrlapjának módosítása nem érinti a többi országét, és a régi igények megőrzik, melyik verzióval készültek.
+- A mostani magyar űrlap `HU/ACCOUNTING/v1` és `HU/LAWYER/v1` néven, változatlanul került be. Az új országok adatvezérelt űrlappal indulnak majd.
+
+## Engedélytípusok országonként
+
+- `lib/credentials.ts`: engedélytípusonként a kibocsátó szerv, a nyilvántartás neve és címe, valamint az azonosító formátuma.
+- Az adminfelület minden engedély mellett mutatja, melyik nyilvántartásban kell ellenőrizni, és ahol ismert, linkel rá. Itt látszik a szolgáltató országa és nyelvei is, és megnyithatók a feltöltött PDF-ek és logók.
+- A nyilvántartások pontos webcímét élesítés előtt ki kell tölteni (jelenleg csak az ügyvédekét tartalmazza).
+
+## SEO és AI-keresők
+
+- Piaconként: `<html lang>`, metaadatok, oldalankénti canonical és hreflang (x-default-tal), sitemap és robots.txt. A vezérlőpultok és a belépési oldalak nem indexelhetők.
+- schema.org strukturált adatok (Organization, WebSite, Service), valamint `llms.txt` az AI-alapú keresőknek.
+
+## Nyelvi réteg és márka
+
+- `lib/i18n`: szótár alapú fordítás (szerveroldalon `getServerT()`, kliensoldalon `useT()`). Az új szövegek már ebben készülnek, a meglévők akkor kerülnek át, amikor indul a második nyelv.
+- Márkanév: ProVelar, a fejlécben a piac magyarázó alcímével. A láblécben szerepel a GeoNames-forrásmegjelölés.
+
+## Önálló üzemeltetés
+
+- **E-mail:** SMTP-n keresztül, szolgáltatófüggetlenül (`SMTP_*`, `MAIL_FROM_HU`). Az Abacus-függőség megszűnt. A levelekben lévő linkek a címzett piacának domainjére mutatnak.
+- **Fájlok:** a szerver saját lemezén (`UPLOAD_DIR`). A feltöltés aláírt jeggyel történik, a szerver ellenőrzi a fájl valódi típusát és méretét. A logók nyilvánosak, a PDF-eket csak a tulajdonos és az admin nyithatja meg. A profil csak a saját feltöltésére hivatkozhat. Az S3- és az Abacus-modulok törölve.
+- Sikertelen fájlfeltöltés nem akasztja meg a regisztrációt.
+
+## Telepítéskor
+
+- Az adatbázis-séma jelentősen bővült. Új telepítésnél: `npx prisma db push`, majd `npx tsx scripts/seed.ts`. Élő adatok átvitelekor a meglévő igények és szolgáltatók automatikusan „HU” értéket kapnak.
+- Új függőség: `nodemailer`. A `yarn install` frissíti a lockfájlt.
+
+## Levelek automatikus újrapróbálása
+
+- Minden kimenő levél egy kimenő sorba (`EmailOutbox`) kerül, és a rendszer azonnal megpróbálja elküldeni. Ha nem sikerül, újrapróbálja: 5 perc, 15 perc, 1 óra, 3 óra, 6 óra, majd 12 óránként, legfeljebb 8-szor.
+- `MAIL_MAX_PER_HOUR`: a portál a levelezőszerver óránkénti korlátja alatt marad, a többi levelet később küldi el.
+- Az újrapróbálást a szerveren 5 percenként egy ütemezett feladat végzi (`/api/cron/email-outbox`, `CRON_SECRET`-tel védve).
+- Az elküldött leveleket 30 nap után törli a rendszer. Az admin vezérlőpultja jelzi, ha levél vár vagy végleg sikertelen.

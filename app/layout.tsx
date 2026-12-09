@@ -1,0 +1,60 @@
+import { DM_Sans, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import './globals.css';
+import { ThemeProvider } from '@/components/theme-provider';
+import { Toaster } from '@/components/ui/sonner';
+import { ChunkLoadErrorHandler } from '@/components/chunk-load-error-handler';
+import { Providers } from '@/components/providers';
+import type { Metadata } from 'next';
+import { BRAND_NAME } from '@/lib/brand';
+import { getCurrentMarket } from '@/lib/markets';
+import { StructuredData } from '@/components/structured-data';
+import { I18nProvider } from '@/components/i18n-provider';
+
+export const dynamic = 'force-dynamic';
+
+const dmSans = DM_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-sans' });
+const jakartaSans = Plus_Jakarta_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-display' });
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-mono' });
+
+export async function generateMetadata(): Promise<Metadata> {
+  // A piac a kérés domainjéből jön (provelar.hu → HU): ettől függ a cím, a nyelv és a hreflang.
+  const market = await getCurrentMarket();
+  const title = `${BRAND_NAME} – ${market.tagline}`;
+  const description = 'Ellenőrzött könyvelők, adótanácsadók, könyvvizsgálók és ügyvédek küldenek személyre szabott ajánlatot az Ön igényére.';
+  return {
+    metadataBase: new URL(market.url),
+    title: { default: title, template: `%s – ${BRAND_NAME}` },
+    description,
+    // A canonical és a hreflang oldalanként van megadva (seoAlternates), mert a layoutból öröklődne.
+    icons: { icon: '/favicon.svg', shortcut: '/favicon.svg' },
+    openGraph: {
+      title,
+      description,
+      siteName: BRAND_NAME,
+      locale: market.locale.replace('-', '_'),
+      type: 'website',
+      url: market.url,
+      images: ['/og-image.png'],
+    },
+  };
+}
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const market = await getCurrentMarket();
+  return (
+    <html lang={market.locale} suppressHydrationWarning>
+      <body className={`${dmSans.variable} ${jakartaSans.variable} ${jetbrainsMono.variable} font-sans`}>
+        <StructuredData market={market} />
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+          <Providers>
+            <I18nProvider language={market.language}>
+            {children}
+            <Toaster />
+            <ChunkLoadErrorHandler />
+            </I18nProvider>
+          </Providers>
+        </ThemeProvider>
+      </body>
+    </html>
+  );
+}

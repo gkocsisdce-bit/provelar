@@ -1,0 +1,464 @@
+generator client {
+    provider = "prisma-client-js"
+    binaryTargets = ["native", "linux-musl-arm64-openssl-3.0.x"]
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  CLIENT
+  PROFESSIONAL
+  ADMIN
+}
+
+enum UserStatus {
+  PENDING_EMAIL
+  ACTIVE
+  SUSPENDED
+  INACTIVE
+}
+
+enum ProfessionalStatus {
+  PENDING_EMAIL
+  PENDING_VALIDATION
+  VALIDATED
+  REJECTED
+  SUSPENDED
+}
+
+enum SubscriptionCycle {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+}
+
+enum SubscriptionStatus {
+  TRIAL
+  ACTIVE
+  GRACE
+  EXPIRED
+  CANCELLED
+}
+
+enum ServiceRequestStatus {
+  DRAFT
+  ACTIVE
+  EXPIRED
+  EXTENDED
+  CLOSED
+}
+
+enum OfferStatus {
+  DRAFT
+  SENT
+  READ
+  ACCEPTED
+  DECLINED
+}
+
+enum CooperationType {
+  CONTINUOUS
+  ONE_TIME
+  UNKNOWN
+}
+
+enum FeeType {
+  HOURLY
+  MONTHLY
+  YEARLY
+  PROJECT
+  PERCENTAGE
+  ADVISOR_SUGGESTED
+}
+
+enum ValidationMethod {
+  AUTOMATIC
+  MANUAL
+}
+
+enum ValidationResult {
+  SUCCESS
+  FAILED
+  PENDING
+}
+
+model User {
+  id                String   @id @default(cuid())
+  name              String
+  email             String   @unique
+  // Piac, ahol a fiók létrejött (HU, AT, …): ez határozza meg az e-mailek nyelvét és domainjét.
+  market            String   @default("HU")
+  emailVerified     DateTime?
+  emailVerifyToken  String?
+  emailVerifyCode   String?
+  emailVerifyExpires DateTime?
+  emailVerifyAttempts Int     @default(0)
+  resetToken        String?
+  resetTokenExpires DateTime?
+  password          String
+  phone             String?
+  role              UserRole @default(CLIENT)
+  status            UserStatus @default(PENDING_EMAIL)
+  image             String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Client relations
+  serviceRequests   ServiceRequest[]
+
+  // Professional relations
+  professional      Professional?
+
+  // Auth relations
+  accounts          Account[]
+  sessions          Session[]
+
+  @@index([email])
+  @@index([role])
+  @@index([resetToken])
+  @@index([emailVerifyToken])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Professional {
+  id                  String              @id @default(cuid())
+  userId              String              @unique
+  // Az ország, ahol a szolgáltató engedélye érvényes (egy profil = egy ország; több országhoz külön profil).
+  country             String              @default("HU")
+  // Nyelvek, amelyeken kérést fogad (ISO 639-1, pl. ["hu","en"]). Kérést csak egyező nyelven kap.
+  languages           String[]            @default(["hu"])
+  // Fogad-e más országból érkező kérést (határon átnyúló kérés).
+  acceptsForeignRequests Boolean          @default(false)
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companyName         String?
+  taxNumber           String?
+  headquarters        String?
+  zipCode             String?
+  city                String?
+  streetName          String?
+  houseNumber         String?
+  building            String?
+  staircase           String?
+  floor               String?
+  operatingArea       String              @default("NATIONAL")
+  operatingCounties   String[]            @default([])
+  operatingCities     String[]            @default([])
+  servicesDescription String?
+  responsiblePerson   String?
+  isVatPayer          Boolean             @default(false)
+  declaration         Boolean             @default(false)
+  logoPath            String?
+  logoIsPublic        Boolean             @default(true)
+  pdfPath             String?
+  pdfIsPublic         Boolean             @default(false)
+  introText           String?
+  website             String?
+  status              ProfessionalStatus  @default(PENDING_EMAIL)
+  primaryCategory     String?
+  trialEligible       Boolean             @default(false)
+  riskFlag            Boolean             @default(false)
+  riskFlagReason      String?
+  rejectionReason     String?
+  resubmittedAt       DateTime?
+  profileEditDays     Int                 @default(0)
+  lastEditMonth       Int?
+  prevEditMonth       Int?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  categories          ProfessionalCategory[]
+  licenses            License[]
+  offers              Offer[]
+  subscription        Subscription?
+  validationMessages  ValidationMessage[]
+
+  @@index([status])
+  @@index([primaryCategory])
+  @@index([country])
+}
+
+model ValidationMessage {
+  id             String       @id @default(cuid())
+  professionalId String
+  professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  senderRole     String       // PROVIDER | ADMIN
+  body           String
+  readByAdmin    Boolean      @default(false)
+  readByProvider Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+
+  @@index([professionalId])
+}
+
+model ProfessionalCategory {
+  id              String       @id @default(cuid())
+  professionalId  String
+  professional    Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  category        String       // ACCOUNTANT, TAX_ADVISOR, AUDITOR, LAWYER
+  createdAt       DateTime     @default(now())
+
+  @@unique([professionalId, category])
+  @@index([category])
+}
+
+model License {
+  id              String           @id @default(cuid())
+  professionalId  String
+  professional    Professional     @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  licenseNumber   String
+  licenseType     String           // MKVK, MERLEG, ADOTANACSADO, ADOSZAKERTO, OKLEV_ADO, UGYVEDI
+  responsiblePerson String?
+  isPrimary       Boolean          @default(false)
+  validationMethod ValidationMethod @default(MANUAL)
+  validationResult ValidationResult @default(PENDING)
+  lastValidated   DateTime?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@index([licenseNumber])
+  @@index([professionalId])
+}
+
+model Subscription {
+  id              String             @id @default(cuid())
+  professionalId  String             @unique
+  professional    Professional       @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  status          SubscriptionStatus @default(TRIAL)
+  cycle           SubscriptionCycle  @default(MONTHLY)
+  priceNet        Int                @default(0)
+  currency        String             @default("HUF")
+  startDate       DateTime           @default(now())
+  endDate         DateTime
+  graceEndDate    DateTime?
+  trialEnd        DateTime?
+  simplePayId     String?
+  billingoInvoiceId String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([status])
+  @@index([endDate])
+}
+
+model ServiceRequest {
+  id                  String              @id @default(cuid())
+  userId              String
+  // Célország: annak az országnak a joga/adózása, amelyben az ügy felmerül. Kérésenként pontosan egy;
+  // csak ebben az országban engedéllyel rendelkező szolgáltatók kaphatják meg.
+  targetCountry       String              @default("HU")
+  // A kérő piaca (ahonnan a kérést feladták). Ha eltér a célországtól, határon átnyúló kérés.
+  originMarket        String              @default("HU")
+  // A kérés nyelve (a célország egyik nyelve vagy angol).
+  language            String              @default("hu")
+  // Ki adta fel: ügyfél (CLIENT) vagy szakértő (PROFESSIONAL, B2B kérés).
+  requesterType       String              @default("CLIENT")
+  // A kitöltött űrlap azonosítója és verziója, pl. HU/ACCOUNTING/v1 (lib/forms).
+  formKey             String?
+  // Az ajánlatok pénzneme: a célország pénzneme.
+  currency            String              @default("HUF")
+  user                User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  status              ServiceRequestStatus @default(DRAFT)
+  formType            String              // ACCOUNTING or LAWYER
+  batchId             String?             // Egy beküldésből származó, területenként szétbontott kérések összekötése
+  categories          String[]            @default([])
+  subCategories       String[]            @default([])
+  description         String?
+  cooperationType     CooperationType     @default(UNKNOWN)
+  feeType             FeeType             @default(MONTHLY)
+  geoScope            String              @default("NATIONAL")
+  geoCounties         String[]            @default([])
+  geoCities           String[]            @default([])
+  maxDistanceKm       Int?
+
+  // Accounting-specific fields
+  isExisting          Boolean?
+  taxNumber           String?
+  mainActivity        String?
+  companyForm         String?
+  isMainJob           Boolean?
+  officeLocation      String?
+  revenue             String?
+  employeeCount       Int?
+  taxForm             String?
+  isVatPayer          Boolean?
+  vatType             String?
+  bankAccounts        Int?
+  hasCar              Boolean?
+  auditRequired       Boolean?
+  euSales             Boolean?
+  euPurchases         Boolean?
+  nonEuSales          Boolean?
+  nonEuPurchases      Boolean?
+
+  // Könyvelés-specifikus kiegészítő mezők
+  bookkeepingOrdered  Boolean?            // Könyvelés rendezett?
+  retroactive         Boolean?            // Visszamenőleges könyvelés?
+  retroactiveFrom     String?             // Ha visszamenőleges, mikortól?
+  neededFrom          String?             // Mikortól kéri a szolgáltatást?
+  navProcedure        Boolean?            // NAV eljárás van folyamatban?
+  navProcedureType    String?             // NAV eljárás típusa
+  navProcedureDesc    String?             // NAV eljárás leírása (ha van folyamatban)
+  balanceSheetTotal   String?             // Mérlegfőösszeg
+  accountingStandard  String?             // MAGYAR / IFRS / US_GAAP / EGYEB
+  remoteAccepted      String?             // ONLINE (online is megfelel) / IN_PERSON (csak személyes)
+
+  // Ügyféltípus (magánszemély / vállalkozás) és magánszemély-specifikus mezők
+  entityType          String?             // INDIVIDUAL / ORG
+  hasTaxNumber        Boolean?            // Adószámos magánszemély?
+  crossBorder         Boolean?            // Határon átnyúló (nemzetközi) vonatkozás?
+  crossBorderCountries String?            // Mely ország(ok)?
+
+  // Ág-specifikus kiegészítő mezők
+  cooperationOption   String?             // Pontos, ág-specifikus együttműködés-típus kód
+  feesByBranch        String?             // JSON: szakterületenkénti együttműködés+díjtípus (közös könyvelés+adó kérésnél mindkét ág)
+  taxTypes            String[]            @default([]) // Érintett adónemek (adószakértő)
+  auditServices       String[]            @default([]) // Könyvvizsgálói eseti szolgáltatások
+  reportDeadline      DateTime?           // Jelentés/szakvélemény kért határideje (könyvvizsgáló)
+  caseValue           String?             // Perérték / ügyérték / ügylet értéke
+  ongoingProcedure    String?             // Folyamatban lévő eljárás (ügyvéd)
+  legalSubAreas       String[]            @default([]) // Ügyvéd alterületek (többszörös választás)
+
+  // Lawyer-specific fields
+  clientType          String?             // INDIVIDUAL, BUSINESS
+  legalArea           String?
+  legalSubArea        String?
+
+  deadline            DateTime?
+  extendedDeadline    DateTime?
+  extensionUsed       Boolean             @default(false)
+  feedbackStatus      String?
+  ipAddress           String?
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  offers              Offer[]
+
+  @@index([status])
+  @@index([userId])
+  @@index([deadline])
+  @@index([targetCountry])
+  @@index([batchId])
+}
+
+model Offer {
+  id              String       @id @default(cuid())
+  serviceRequestId String
+  serviceRequest  ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  professionalId  String
+  professional    Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  description     String
+  priceNet        Int          // Nettó díj a `currency` pénznemben (egyterületes ajánlatnál a díj; közös könyvelés+adó ajánlatnál a két rész összege)
+  currency        String       @default("HUF") // a kérés célországának pénzneme
+  priceAccounting Int?         // Könyvelés+adótanácsadás közös kérésnél: külön könyvelési díj
+  priceTaxAdvisor Int?         // Könyvelés+adótanácsadás közös kérésnél: külön adótanácsadási díj
+  feeType         FeeType
+  isVatPayer      Boolean      @default(false)
+  status          OfferStatus  @default(SENT)
+  readAt          DateTime?
+  acceptedAt      DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([serviceRequestId, professionalId])
+  @@index([serviceRequestId])
+  @@index([professionalId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  action      String
+  entityType  String
+  entityId    String?
+  userId      String?
+  details     String?
+  ipAddress   String?
+  createdAt   DateTime @default(now())
+
+  @@index([entityType, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model NotificationLog {
+  id              String   @id @default(cuid())
+  recipientEmail  String
+  notificationType String
+  subject         String
+  status          String   @default("SENT")
+  createdAt       DateTime @default(now())
+
+  @@index([recipientEmail])
+  @@index([createdAt])
+}
+
+model TrialQuota {
+  id        String   @id @default(cuid())
+  country   String   @default("HU")
+  category  String   // ACCOUNTANT, TAX_ADVISOR, AUDITOR, LAWYER
+  used      Int      @default(0)
+  maxQuota  Int      @default(20)
+
+  @@unique([country, category])
+}
+
+model SiteSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+model SiteVisit {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
+
+// Kimenő levelek sora: minden levél ide kerül, és ha a küldés nem sikerül (pl. a levelezőszerver
+// óránkénti korlátja miatt), később automatikusan újra próbálkozunk. Az elküldött leveleket
+// 30 nap után töröljük (személyes adatot tartalmazhatnak).
+model EmailOutbox {
+  id            String    @id @default(cuid())
+  to            String
+  replyTo       String?
+  subject       String
+  html          String
+  market        String?
+  status        String    @default("PENDING") // PENDING, SENT, FAILED
+  attempts      Int       @default(0)
+  lastError     String?
+  nextAttemptAt DateTime  @default(now())
+  sentAt        DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([sentAt])
+}
