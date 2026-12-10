@@ -18,6 +18,9 @@ as_app "NODE_OPTIONS=--max-old-space-size=2048 yarn build"
 # A rendszerfájlok (szolgáltatások, nginx) frissítése, ha változtak.
 install -m 644 "$APP_DIR"/deploy/systemd/*.service "$APP_DIR"/deploy/systemd/*.timer /etc/systemd/system/
 install -m 755 "$APP_DIR/deploy/backup.sh" /usr/local/sbin/provelar-backup
+mkdir -p /etc/systemd/journald.conf.d
+install -m 644 "$APP_DIR/deploy/journald/provelar.conf" /etc/systemd/journald.conf.d/provelar.conf
+systemctl restart systemd-journald || true
 systemctl daemon-reload
 systemctl restart provelar.service
 echo "==> Kész: $(git -C "$APP_DIR" log -1 --format='%h %s')"

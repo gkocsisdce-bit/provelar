@@ -577,6 +577,8 @@ export function ProfessionalRegistrationForm() {
                 <Checkbox checked={form.declaration} onCheckedChange={(v: any) => update('declaration', !!v)} id="declaration" />
                 <Label htmlFor="declaration" className="text-sm leading-relaxed cursor-pointer">
                   Büntetőjogi felelősségem tudatában kijelentem, hogy a megadott adatok a valóságnak megfelelnek.
+                  Elfogadom az <a href="/aszf" target="_blank" rel="noopener noreferrer" className="text-primary underline">ÁSZF</a>-et,
+                  és megismertem az <a href="/adatvedelem" target="_blank" rel="noopener noreferrer" className="text-primary underline">adatvédelmi tájékoztatót</a>.
                 </Label>
               </div>
             </div>

@@ -7,6 +7,8 @@ const PUBLIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
   { path: '/igeny', changeFrequency: 'monthly', priority: 0.9 },
   { path: '/szolgaltato-regisztracio', changeFrequency: 'monthly', priority: 0.7 },
   { path: '/adatvedelem', changeFrequency: 'yearly', priority: 0.2 },
+  { path: '/aszf', changeFrequency: 'yearly', priority: 0.2 },
+  { path: '/impresszum', changeFrequency: 'yearly', priority: 0.1 },
 ];
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

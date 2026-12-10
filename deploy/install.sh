@@ -195,6 +195,9 @@ install -m 644 "$APP_DIR/deploy/systemd/provelar-outbox.timer"   /etc/systemd/sy
 install -m 644 "$APP_DIR/deploy/systemd/provelar-backup.service" /etc/systemd/system/
 install -m 644 "$APP_DIR/deploy/systemd/provelar-backup.timer"   /etc/systemd/system/
 install -m 755 "$APP_DIR/deploy/backup.sh" /usr/local/sbin/provelar-backup
+mkdir -p /etc/systemd/journald.conf.d
+install -m 644 "$APP_DIR/deploy/journald/provelar.conf" /etc/systemd/journald.conf.d/provelar.conf
+systemctl restart systemd-journald || true
 systemctl daemon-reload
 systemctl enable --now provelar.service provelar-outbox.timer provelar-backup.timer >/dev/null
 systemctl restart provelar.service

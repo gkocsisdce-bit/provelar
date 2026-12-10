@@ -143,6 +143,13 @@ export async function processOutbox(limit = 50): Promise<{ sent: number; pending
   const purged = await prisma.emailOutbox.deleteMany({
     where: { status: 'SENT', sentAt: { lt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
   });
+  // Megőrzési idők (adatvédelmi tájékoztató): a végleg sikertelen levelek 30 nap, a műveleti napló 2 év után törlődik.
+  await prisma.emailOutbox.deleteMany({
+    where: { status: 'FAILED', createdAt: { lt: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } },
+  });
+  await prisma.auditLog.deleteMany({
+    where: { createdAt: { lt: new Date(Date.now() - 2 * 365 * 24 * 60 * 60 * 1000) } },
+  });
   const [pending, failed] = await Promise.all([
     prisma.emailOutbox.count({ where: { status: 'PENDING' } }),
     prisma.emailOutbox.count({ where: { status: 'FAILED' } }),

@@ -295,6 +295,8 @@ export function SmartForm() {
       const saved = localStorage.getItem(STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
+        // Korábbi változat által elmentett jelszó eltávolítása.
+        if (parsed && 'password' in parsed) delete parsed.password;
         setForm({ ...defaultForm, ...(parsed ?? {}) });
       }
     } catch { /* ignore */ }
@@ -303,7 +305,9 @@ export function SmartForm() {
   useEffect(() => {
     if (mounted) {
       try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...form, step }));
+        // A jelszó soha nem kerülhet a böngésző tárhelyébe (olvasható formában maradna ott).
+        const { password: _pw, ...safeForm } = form as any;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...safeForm, step }));
       } catch { /* ignore */ }
     }
   }, [form, step, mounted]);
@@ -1434,7 +1438,11 @@ export function SmartForm() {
     return (
       <div className="space-y-4">
         <Label className="text-base font-semibold">Regisztráció</Label>
-        <p className="text-sm text-muted-foreground">Hozza létre fiókját az igény elküldéséhez.</p>
+        <p className="text-sm text-muted-foreground">
+          Hozza létre fiókját az igény elküldéséhez. A regisztrációval elfogadja az{' '}
+          <a href="/aszf" target="_blank" rel="noopener noreferrer" className="text-primary underline">ÁSZF</a>-et; adatait az{' '}
+          <a href="/adatvedelem" target="_blank" rel="noopener noreferrer" className="text-primary underline">adatvédelmi tájékoztató</a> szerint kezeljük.
+        </p>
         <div>
           <Label>Név *</Label>
           <Input value={form.name} onChange={(e: any) => update('name', e.target.value)} placeholder="Teljes neve" required />
