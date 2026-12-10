@@ -106,6 +106,9 @@ async function decisionReminder(sr: any, dayInWindow: number, deadline: Date) {
     last
       ? `A(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényére a döntési idő holnap (${deadlineText}.) lejár, ezután az igényt lezárjuk, és az ajánlattevőket tájékoztatjuk.`
       : `A(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényére ${sr.offers.length} ajánlat érkezett. A döntési idő ${deadlineText}-ig tart.`,
+    ...(contacted.length === 0
+      ? ['Még egyik ajánlattevővel sem lépett kapcsolatba. Ha valamelyikkel egyeztetne, a vezérlőpulton teheti meg – megbízni kapcsolatfelvétel után lehet.']
+      : []),
     'Ha már döntött, egy kattintással jelezheti (belépés nem kell):',
     [...choices, `<a href="${base}?v=later">Még nem döntöttem</a>`, `<a href="${base}?v=none">Egyik ajánlatot sem választom</a>`].join('<br/>'),
     `Az ajánlatokat a vezérlőpulton is megnézheti: ${link(sr.originMarket, '/ugyfel')}`,
