@@ -14,7 +14,7 @@ export function StructuredData({ market }: { market: MarketConfig }) {
         '@id': orgId,
         name: BRAND_NAME,
         url: market.url,
-        logo: `${market.url}/favicon.svg`,
+        logo: `${market.url}/icon-512.png`,
         description: `${BRAND_NAME} – ${market.tagline}`,
       },
       {

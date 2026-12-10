@@ -1,6 +1,5 @@
 'use client';
 
-import { Scale } from 'lucide-react';
 import Link from 'next/link';
 import { BRAND_NAME } from '@/lib/brand';
 import { useT } from '@/components/i18n-provider';
@@ -12,7 +11,8 @@ export function Footer() {
       <div className="mx-auto max-w-[1200px] px-4 py-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <Scale className="h-5 w-5 text-primary" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.svg" alt="" aria-hidden="true" className="h-6 w-auto" />
             <span className="font-display font-semibold text-primary">{BRAND_NAME}</span>
           </div>
           <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-6">

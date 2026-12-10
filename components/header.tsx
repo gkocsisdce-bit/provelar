@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useSession, signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Scale, User, LogOut, LayoutDashboard, Menu, X } from 'lucide-react';
+import { User, LogOut, LayoutDashboard, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { BRAND_NAME } from '@/lib/brand';
 import { useT } from '@/components/i18n-provider';
@@ -25,7 +25,8 @@ export function Header() {
     <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-lg">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2">
-          <Scale className="h-6 w-6 text-primary" />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-mark.svg" alt="" aria-hidden="true" className="h-8 w-auto" />
           <span className="flex flex-col leading-tight">
             <span className="font-display text-lg font-bold tracking-tight text-primary">{BRAND_NAME}</span>
             <span className="hidden sm:block text-[11px] text-muted-foreground">{t('brand.tagline')}</span>

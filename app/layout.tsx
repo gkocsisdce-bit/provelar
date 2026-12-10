@@ -26,7 +26,15 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: title, template: `%s – ${BRAND_NAME}` },
     description,
     // A canonical és a hreflang oldalanként van megadva (seoAlternates), mert a layoutból öröklődne.
-    icons: { icon: '/favicon.svg', shortcut: '/favicon.svg' },
+    icons: {
+      icon: [
+        { url: '/favicon.svg', type: 'image/svg+xml' },
+        { url: '/favicon-32.png', sizes: '32x32', type: 'image/png' },
+      ],
+      shortcut: '/favicon-32.png',
+      apple: '/apple-touch-icon.png',
+    },
+    manifest: '/manifest.webmanifest',
     openGraph: {
       title,
       description,
@@ -34,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
       locale: market.locale.replace('-', '_'),
       type: 'website',
       url: market.url,
-      images: ['/og-image.png'],
+      images: [{ url: '/og-image.png', width: 1200, height: 630, alt: BRAND_NAME }],
     },
   };
 }
