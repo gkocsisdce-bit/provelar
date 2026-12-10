@@ -355,7 +355,7 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
           <div className="space-y-3">
             <Label className="text-sm font-semibold">Szakterületek</Label>
             <p className="text-xs text-muted-foreground">A kijelölt szakterületek alapján kap megkereséseket. Bármikor módosíthatja.</p>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
               {CATEGORIES.map((cat) => (
                 <div
                   key={cat.id}

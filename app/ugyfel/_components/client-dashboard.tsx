@@ -194,7 +194,7 @@ export function ClientDashboard() {
                           {(req?.offers ?? []).map((offer: any) => (
                             <TableRow key={offer?.id}>
                               <TableCell className="font-medium">
-                                <div className="flex items-center gap-2">
+                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                                   {offer?.professional?.user?.name ?? 'Szolgáltató'}
                                   {OFFER_STATUS_BADGE[offer?.status] && (
                                     <Badge variant={OFFER_STATUS_BADGE[offer.status].variant}>
@@ -208,8 +208,8 @@ export function ClientDashboard() {
                                 {priceCell(offer)}
                               </TableCell>
                               <TableCell>
-                                <Button size="sm" variant="outline" onClick={() => openOffer(offer?.id, req)}>
-                                  <Eye className="mr-1 h-3.5 w-3.5" /> Részletek
+                                <Button size="sm" variant="outline" aria-label="Részletek" onClick={() => openOffer(offer?.id, req)}>
+                                  <Eye className="h-3.5 w-3.5 min-[400px]:mr-1" /><span className="hidden min-[400px]:inline">Részletek</span>
                                 </Button>
                               </TableCell>
                             </TableRow>
@@ -294,7 +294,7 @@ export function ClientDashboard() {
                     <p>Adótanácsadás: <strong>{(selectedOffer.priceTaxAdvisor).toLocaleString('hu-HU')} {feeUnit(selectedOffer?.feeType, selectedOffer?.currency)}</strong></p>
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground">Nettó ár{selectedOffer?.priceAccounting != null ? ' (összesen)' : ''}</p>
                     <p className="font-bold text-lg">{(selectedOffer?.priceNet ?? 0).toLocaleString('hu-HU')} {feeUnit(selectedOffer?.feeType, selectedOffer?.currency)}</p>

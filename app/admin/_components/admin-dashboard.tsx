@@ -488,7 +488,7 @@ export function AdminDashboard() {
             </DialogHeader>
             {selectedProf && (
               <div className="space-y-3">
-                <div className="grid grid-cols-2 gap-3 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm break-words">
                   <div><span className="text-muted-foreground">Név:</span> <span className="font-medium">{selectedProf?.user?.name}</span></div>
                   <div><span className="text-muted-foreground">Email:</span> <span suppressHydrationWarning>{selectedProf?.user?.email}</span></div>
                   <div><span className="text-muted-foreground">Telefon:</span> <span suppressHydrationWarning>{selectedProf?.user?.phone ?? '-'}</span></div>

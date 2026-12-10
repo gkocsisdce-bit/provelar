@@ -92,7 +92,7 @@ export function HomeContent({ counts }: { counts: Record<string, number> }) {
                     <Link
                       href="/bejelentkezes?callbackUrl=/igeny"
                       onClick={(e) => e.stopPropagation()}
-                      className="text-sm text-muted-foreground hover:text-primary underline underline-offset-4"
+                      className="inline-block py-2 text-sm text-muted-foreground hover:text-primary underline underline-offset-4"
                     >
                       Már van fiókom? Belépek
                     </Link>
@@ -121,7 +121,7 @@ export function HomeContent({ counts }: { counts: Record<string, number> }) {
                     <Link
                       href="/bejelentkezes"
                       onClick={(e) => e.stopPropagation()}
-                      className="text-sm text-muted-foreground hover:text-primary underline underline-offset-4"
+                      className="inline-block py-2 text-sm text-muted-foreground hover:text-primary underline underline-offset-4"
                     >
                       Már van fiókom? Belépek
                     </Link>
@@ -149,7 +149,7 @@ export function HomeContent({ counts }: { counts: Record<string, number> }) {
                   <UserPlus className="mr-1 h-4 w-4" /> Ingyenesen regisztrálok
                 </Button>
               </Link>
-              <Link href="/bejelentkezes" className="text-sm text-muted-foreground hover:text-primary underline underline-offset-4">
+              <Link href="/bejelentkezes" className="inline-block py-2 text-sm text-muted-foreground hover:text-primary underline underline-offset-4">
                 Már van fiókod? Belépek
               </Link>
             </div>

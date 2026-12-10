@@ -545,7 +545,7 @@ export function SmartForm() {
           {renderStep(currentKey)}
         </FadeIn>
 
-        <div className="flex justify-between mt-8">
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between [&_button]:w-full sm:[&_button]:w-auto">
           {step === 1 ? (
             <Button variant="ghost" onClick={resetAndHome}>
               <ArrowLeft className="mr-1 h-4 w-4" /> Vissza a főoldalra
@@ -555,7 +555,7 @@ export function SmartForm() {
               <ChevronLeft className="mr-1 h-4 w-4" /> Előző
             </Button>
           )}
-          <div className="ml-auto">
+          <div className="sm:ml-auto">
             {(step < totalSteps || stepKeys.length <= 1) ? (
               <Button onClick={() => setStep(step + 1)} disabled={!canNext()}>
                 Következő <ChevronRight className="ml-1 h-4 w-4" />

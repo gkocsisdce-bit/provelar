@@ -59,7 +59,29 @@
   * {
     @apply border-border;
   }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     @apply bg-background text-foreground;
+    min-width: 320px;
+    overflow-wrap: break-word;
+  }
+  /* Kis kijelzők (pl. iPhone 12 mini, 320–375 px): a hosszú magyar összetett
+     szavak elválaszthatók, a címek ne lógjanak ki. */
+  @media (max-width: 639px) {
+    h1, h2, h3, p, li, td, th, label { hyphens: auto; }
+  }
+  /* iOS: 16 px alatti betűméretű mezőnél fókuszkor ránagyít – ezt tiltjuk. */
+  @media (max-width: 767px) {
+    input:not([type=checkbox]):not([type=radio]), textarea, select { font-size: 16px; }
+  }
+  /* Rádiógombok és jelölőnégyzetek felirata kényelmesen elérhető legyen ujjal. */
+  @media (pointer: coarse), (max-width: 767px) {
+    button[role=radio] + label, button[role=checkbox] + label {
+      padding-block: 0.4rem;
+      cursor: pointer;
+    }
   }
 }

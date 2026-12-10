@@ -14,7 +14,7 @@ export function LegalPage({ title, children }: { title: string; children: ReactN
           <p className="text-sm text-muted-foreground mb-8">
             Hatályos: {LEGAL_EFFECTIVE_DATE} · Változat: {LEGAL_VERSION}
           </p>
-          <div className="space-y-6 text-[15px] leading-relaxed text-foreground [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-10 [&_h2]:mb-3 [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1 [&_table]:w-full [&_table]:text-sm [&_th]:text-left [&_th]:font-semibold [&_th]:border-b [&_th]:py-2 [&_th]:pr-3 [&_td]:border-b [&_td]:py-2 [&_td]:pr-3 [&_td]:align-top [&_a]:text-primary [&_a]:underline">
+          <div className="space-y-6 text-[15px] leading-relaxed text-foreground [&_h2]:font-display [&_h2]:text-xl [&_h2]:font-semibold [&_h2]:mt-10 [&_h2]:mb-3 [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:space-y-1 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto sm:[&_table]:table [&_table]:w-full [&_table]:text-sm [&_th]:min-w-[7rem] [&_td]:min-w-[7rem] [&_a]:break-all [&_th]:text-left [&_th]:font-semibold [&_th]:border-b [&_th]:py-2 [&_th]:pr-3 [&_td]:border-b [&_td]:py-2 [&_td]:pr-3 [&_td]:align-top [&_a]:text-primary [&_a]:underline">
             {children}
           </div>
         </article>

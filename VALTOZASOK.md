@@ -109,3 +109,15 @@
 - `MAIL_MAX_PER_HOUR`: a portál a levelezőszerver óránkénti korlátja alatt marad, a többi levelet később küldi el.
 - Az újrapróbálást a szerveren 5 percenként egy ütemezett feladat végzi (`/api/cron/email-outbox`, `CRON_SECRET`-tel védve).
 - Az elküldött leveleket 30 nap után törli a rendszer. Az admin vezérlőpultja jelzi, ha levél vár vagy végleg sikertelen.
+
+## Kis kijelzős optimalizálás (iPhone 12 mini és kisebb)
+- Alapelv: 360–375 pontos szélesség az alap, 320 ponton sem lóghat ki semmi.
+- Beviteli mezők mobilon 16 px-esek (az iOS így nem nagyít rá fókuszkor).
+- Kártyák és párbeszédablakok kisebb belső margója mobilon; párbeszédablak magassága a mobil böngészősávhoz igazodik (dvh).
+- Ajánlatkérő űrlap: Következő/Előző gombok mobilon teljes szélességűek, egymás alatt.
+- Jogi oldalak táblázatai mobilon vízszintesen görgethetők, az oldal nem lóg ki.
+- Kéthasábos rácsok (kategóriák, árak, admin adatlap) keskeny kijelzőn egy hasábra váltanak.
+- Táblázatok cellamargója kisebb mobilon; „Részletek” gomb keskeny kijelzőn csak ikon.
+- Nagyobb érintési felületek: lábléc-linkek, belépési linkek, rádiógombok és jelölőnégyzetek feliratai.
+- Hosszú magyar összetett szavak elválasztása (hyphens) mobilon.
+- A főoldal akkor is megjelenik, ha az adatbázis átmenetileg nem elérhető.

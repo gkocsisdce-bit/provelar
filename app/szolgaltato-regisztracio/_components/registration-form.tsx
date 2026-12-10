@@ -428,7 +428,7 @@ export function ProfessionalRegistrationForm() {
           {step === 2 && (
             <div className="space-y-4">
               <Label className="text-base font-semibold">Szakterületek és működési terület</Label>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
                 {CATEGORIES.map((cat) => (
                   <div
                     key={cat.id}

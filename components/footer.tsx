@@ -21,7 +21,7 @@ export function Footer() {
               ['/adatvedelem', 'Adatvédelmi tájékoztató'],
               ['/impresszum', 'Impresszum'],
             ].map(([href, label]) => (
-              <Link key={href} href={href} className="text-sm text-muted-foreground hover:text-primary transition-colors">
+              <Link key={href} href={href} className="inline-block py-2 text-sm text-muted-foreground hover:text-primary transition-colors">
                 {label}
               </Link>
             ))}

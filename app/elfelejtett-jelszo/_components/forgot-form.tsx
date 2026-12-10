@@ -50,7 +50,7 @@ export function ForgotForm() {
         {sent ? (
           <div className="text-center text-sm text-muted-foreground">
             <p className="mb-6">Nézze meg a postafiókját (és a spam mappát is). A link 1 órán át érvényes.</p>
-            <Link href="/bejelentkezes" className="text-primary font-medium hover:underline">
+            <Link href="/bejelentkezes" className="inline-block py-2 text-primary font-medium hover:underline">
               Vissza a bejelentkezéshez
             </Link>
           </div>
@@ -77,7 +77,7 @@ export function ForgotForm() {
               </Button>
             </form>
             <div className="mt-6 text-center text-sm">
-              <Link href="/bejelentkezes" className="inline-flex items-center gap-1 text-muted-foreground hover:text-foreground">
+              <Link href="/bejelentkezes" className="inline-flex items-center gap-1 py-2 text-muted-foreground hover:text-foreground">
                 <ArrowLeft className="h-3 w-3" /> Vissza a bejelentkezéshez
               </Link>
             </div>

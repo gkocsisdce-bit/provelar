@@ -333,12 +333,12 @@ export function ProfessionalDashboard() {
                         {lic?.isPrimary && <Badge variant="secondary">Elsődleges</Badge>}
                       </div>
                       <dl className="mt-2 space-y-1 text-sm">
-                        <div className="flex gap-2">
-                          <dt className="text-muted-foreground min-w-[130px]">Nyilvántartási szám:</dt>
+                        <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
+                          <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Nyilvántartási szám:</dt>
                           <dd className="font-medium">{lic?.licenseNumber || '—'}</dd>
                         </div>
-                        <div className="flex gap-2">
-                          <dt className="text-muted-foreground min-w-[130px]">Felelős személy:</dt>
+                        <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
+                          <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Felelős személy:</dt>
                           <dd className="font-medium">{lic?.responsiblePerson || '—'}</dd>
                         </div>
                       </dl>
@@ -720,8 +720,8 @@ export function ProfessionalDashboard() {
                                     )}
                                   </TableCell>
                                   <TableCell>
-                                    <Button size="sm" variant="outline" onClick={() => openOffer(offer?.id)}>
-                                      <Eye className="mr-1 h-3.5 w-3.5" /> Részletek
+                                    <Button size="sm" variant="outline" aria-label="Részletek" onClick={() => openOffer(offer?.id)}>
+                                      <Eye className="h-3.5 w-3.5 min-[400px]:mr-1" /><span className="hidden min-[400px]:inline">Részletek</span>
                                     </Button>
                                   </TableCell>
                                 </TableRow>
@@ -841,7 +841,7 @@ export function ProfessionalDashboard() {
                     <p>Adótanácsadás: <strong>{(selectedOffer.priceTaxAdvisor).toLocaleString('hu-HU')} {feeUnit(selectedOffer?.feeType, selectedOffer?.currency)}</strong></p>
                   </div>
                 )}
-                <div className="grid grid-cols-2 gap-4">
+                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
                   <div>
                     <p className="text-sm text-muted-foreground">Nettó ár{selectedOffer?.priceAccounting != null ? ' (összesen)' : ''}</p>
                     <p className="font-bold text-lg">{(selectedOffer?.priceNet ?? 0).toLocaleString('hu-HU')} {feeUnit(selectedOffer?.feeType, selectedOffer?.currency)}</p>

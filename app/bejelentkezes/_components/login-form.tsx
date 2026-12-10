@@ -79,7 +79,7 @@ export function LoginForm() {
             </div>
           </div>
           <div className="text-right">
-            <Link href="/elfelejtett-jelszo" className="text-sm text-primary hover:underline">
+            <Link href="/elfelejtett-jelszo" className="inline-block py-2 text-sm text-primary hover:underline">
               Elfelejtett jelszó?
             </Link>
           </div>
@@ -89,11 +89,11 @@ export function LoginForm() {
         </form>
         <div className="mt-6 text-center text-sm text-muted-foreground">
           Még nincs fiókja?{' '}
-          <Link href="/igeny" className="text-primary font-medium hover:underline">
+          <Link href="/igeny" className="inline-block py-1.5 text-primary font-medium hover:underline">
             Szakértőt keresek
           </Link>{' '}
           vagy{' '}
-          <Link href="/szolgaltato-regisztracio" className="text-primary font-medium hover:underline">
+          <Link href="/szolgaltato-regisztracio" className="inline-block py-1.5 text-primary font-medium hover:underline">
             Szolgáltatóként regisztrálok
           </Link>
         </div>
