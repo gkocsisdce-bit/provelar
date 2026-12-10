@@ -228,7 +228,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
               dark
               eyebrow="Szakmai platform"
               title="Szakértőknek"
-              intro="Komoly megbízások, ellenőrzött szakmai közegben. Ide csak tevékenységi engedéllyel rendelkező szakemberek és cégek kerülhetnek be."
+              intro="Komoly megbízások, ellenőrzött szakmai közegben. Ide csak tevékenységi engedéllyel rendelkező szakemberek és szolgáltatók kerülhetnek be."
             />
             <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
               {[
