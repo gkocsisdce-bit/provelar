@@ -19,6 +19,8 @@ import { CATEGORIES, CATEGORY_MAP, HUNGARIAN_COUNTIES, LICENSE_TYPES, getUncover
 import POSTAL_CODES from '@/lib/hu-postal-codes.json';
 import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
 import { LanguagePreferences } from '@/components/language-preferences';
+import { ProfessionalProfileFields } from '@/components/professional-profile-fields';
+import { EMPTY_EXTRAS, profileExtrasError, type ProfileExtras } from '@/lib/profile-options';
 
 
 const LOGO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -28,7 +30,9 @@ export function ProfessionalRegistrationForm() {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [loading, setLoading] = useState(false);
-  const totalSteps = 5;
+  const totalSteps = 6;
+  // Névtelen szakmai profil és felelősségbiztosítás (4. lépés).
+  const [extras, setExtras] = useState<ProfileExtras>(EMPTY_EXTRAS);
 
   const [form, setForm] = useState({
     name: '',
@@ -248,6 +252,14 @@ export function ProfessionalRegistrationForm() {
       }
       return true;
     }
+    if (step === 4) {
+      const err = profileExtrasError(extras, form.categories);
+      if (err) {
+        toast.error(err);
+        return false;
+      }
+      return true;
+    }
     return true;
   };
 
@@ -258,6 +270,12 @@ export function ProfessionalRegistrationForm() {
   const handleSubmit = async () => {
     if (!form.declaration) {
       toast.error('Kérjük, fogadja el a nyilatkozatot');
+      return;
+    }
+    const extrasErr = profileExtrasError(extras, form.categories);
+    if (extrasErr) {
+      toast.error(extrasErr);
+      setStep(4);
       return;
     }
     // Végső lefedettség-ellenőrzés
@@ -334,7 +352,7 @@ export function ProfessionalRegistrationForm() {
           licenses: licensesForCoverage().filter((l) => l.licenseType && l.licenseNumber),
           isVatPayer: deriveVatPayer(form.taxNumber),
           declaration: form.declaration,
-          introText: form.introText,
+          ...extras,
           website: form.website,
           languages: form.languages,
           acceptsForeignRequests: form.acceptsForeignRequests,
@@ -572,6 +590,13 @@ export function ProfessionalRegistrationForm() {
 
           {step === 4 && (
             <div className="space-y-4">
+              <Label className="text-base font-semibold">Szakmai profil</Label>
+              <ProfessionalProfileFields value={extras} onChange={setExtras} categories={form.categories} />
+            </div>
+          )}
+
+          {step === 5 && (
+            <div className="space-y-4">
               <Label className="text-base font-semibold">Nyilatkozat</Label>
               <div className="flex items-start space-x-3 p-4 bg-muted/50 rounded-lg">
                 <Checkbox checked={form.declaration} onCheckedChange={(v: any) => update('declaration', !!v)} id="declaration" />
@@ -584,13 +609,9 @@ export function ProfessionalRegistrationForm() {
             </div>
           )}
 
-          {step === 5 && (
+          {step === 6 && (
             <div className="space-y-4">
-              <Label className="text-base font-semibold">Profil és dokumentumok</Label>
-              <div>
-                <Label>Rövid bemutatkozó szöveg</Label>
-                <Textarea value={form.introText} onChange={(e: any) => update('introText', e.target.value)} rows={4} placeholder="Mutatkozzon be röviden: erősségek, tapasztalat..." />
-              </div>
+              <Label className="text-base font-semibold">Nyelvek és dokumentumok</Label>
               <LanguagePreferences
                 languages={form.languages}
                 acceptsForeignRequests={form.acceptsForeignRequests}
@@ -620,9 +641,9 @@ export function ProfessionalRegistrationForm() {
           )}
         </FadeIn>
 
-        <div className="flex justify-between mt-8">
+        <div className="mt-8 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between [&_button]:w-full sm:[&_button]:w-auto">
           {step > 1 && <Button variant="outline" onClick={() => setStep(step - 1)}><ChevronLeft className="mr-1 h-4 w-4" /> Előző</Button>}
-          <div className="ml-auto">
+          <div className="sm:ml-auto">
             {step < totalSteps ? (
               <Button onClick={goNext}>Következő <ChevronRight className="ml-1 h-4 w-4" /></Button>
             ) : (

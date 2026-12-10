@@ -30,6 +30,7 @@ type Account = {
   categories?: string[];
   isVatPayer?: boolean;
   licenses?: Lic[];
+  profile?: Record<string, any>;
 };
 
 async function main() {
@@ -69,6 +70,19 @@ async function main() {
         primaryCategory: cats[0] ?? null,
         servicesDescription: 'Tesztprofil a tesztkörnyezethez. Kitalált adatok.',
         rejectionReason: null,
+        yearsInPractice: a.profile?.yearsInPractice ?? null,
+        teamSize: a.profile?.teamSize ?? null,
+        focusAreas: (a.profile?.focusAreas ?? []) as string[],
+        industries: (a.profile?.industries ?? []) as string[],
+        clientSegments: (a.profile?.clientSegments ?? []) as string[],
+        introText: a.profile?.introText || null,
+        hasInsurance: !!a.profile?.hasInsurance,
+        insurer: a.profile?.insurer ?? null,
+        policyNumber: a.profile?.policyNumber ?? null,
+        coveragePerClaim: a.profile?.coveragePerClaim ?? null,
+        coverageAnnual: a.profile?.coverageAnnual ?? null,
+        insuranceExpiry: a.profile?.insuranceExpiry ? new Date(a.profile.insuranceExpiry) : null,
+        insuranceReminderStage: 0,
       };
       const prof = await prisma.professional.upsert({
         where: { userId: user.id },

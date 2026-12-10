@@ -156,3 +156,11 @@
 - Sötét fejléc és lábléc világos logóval (public/logo-mark-light.svg).
 - Új nyitóoldal: álló (nem animált) sötét nyitókép egy fő gombbal; szakterületek 2×2 vonalas rácsban; „Hogyan működik” az új folyamattal; mintanézet (névtelen ajánlat és strukturált igény); bizalom; külön sötét szekció a szakértőknek.
 - Visszaállítás: app/_components/home-content.tsx → PROVIDER_IN_HERO = true esetén a „Szakértő vagyok” újra a nyitóképben áll, két oszlopban.
+
+## Névtelen szakmai profil, felelősségbiztosítás, strukturált ajánlat, összehasonlítás
+- Szolgáltatói profil (regisztrációban külön lépés, profilszerkesztőben is): gyakorlat (év), csapatméret, fókuszterületek, ügyfélkör, iparágak, bemutatkozás (elérhetőség nélkül). Az ügyfél ezeket név nélkül, az ajánlat mellett látja.
+- Szakmai felelősségbiztosítás: könyvvizsgálónál és ügyvédnél kötelező (biztosító, kötvényszám, összeghatárok, lejárat); máshol megadható. Az ügyfél csak a meglétét és az összeghatárt látja. Emlékeztető 30 és 3 nappal a lejárat előtt, valamint lejáratkor; lejárt kötvénnyel könyvvizsgálói és ügyvédi igényre nem adható ajánlat.
+- Hiányos profillal nem adható ajánlat; a vezérlőpult jelzi.
+- Strukturált ajánlat: mit tartalmaz, mit nem, végeredmény, vállalt határidő, az ár feltételezései, további megjegyzés (összesen legalább 200 karakter; elérhetőség-szűrő minden mezőn).
+- Ajánlatok összehasonlítása: asztali gépen táblázat, telefonon kártyák; megnyitáskor olvasottnak jelöli az ajánlatokat.
+- Nyitóoldal: füles minta négy szakterülettel (pénzügyi átvilágítás, ingatlan apport, üzletrész-adásvétel, könyvelőváltás); telefonon nézetváltóval.

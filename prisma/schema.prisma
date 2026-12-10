@@ -181,8 +181,22 @@ model Professional {
   logoIsPublic        Boolean             @default(true)
   pdfPath             String?
   pdfIsPublic         Boolean             @default(false)
-  introText           String?
+  introText           String?             // bemutatkozás – a kapcsolatfelvétel előtt is látszik (elérhetőség nélkül)
   website             String?
+  // Névtelen szakmai profil (az ügyfél a kapcsolatfelvétel előtt is látja)
+  yearsInPractice     Int?                // hány éve dolgozik a szakmában
+  teamSize            String?             // SOLO | 2-5 | 6-20 | 21+
+  focusAreas          String[]            @default([])
+  industries          String[]            @default([])
+  clientSegments      String[]            @default([])
+  // Szakmai felelősségbiztosítás (könyvvizsgálónál és ügyvédnél kötelező)
+  hasInsurance        Boolean             @default(false)
+  insurer             String?
+  policyNumber        String?             // csak ellenőrzéshez; az ügyfél nem látja
+  coveragePerClaim    Int?                // Ft, káreseményenként
+  coverageAnnual      Int?                // Ft, évente
+  insuranceExpiry     DateTime?
+  insuranceReminderStage Int              @default(0)
   status              ProfessionalStatus  @default(PENDING_EMAIL)
   primaryCategory     String?
   trialEligible       Boolean             @default(false)
@@ -402,6 +416,12 @@ model Offer {
   contactedAt     DateTime?    // kapcsolatfelvétel (elérhetőségek kicserélése)
   releasedAt      DateTime?
   clientNotifiedAt DateTime?   // az ügyfél összesítő levele már tartalmazta
+  // Strukturált ajánlat (a szabad szöveg = description, „további megjegyzés”)
+  scopeIncluded   String?      // mit tartalmaz a díj
+  scopeExcluded   String?      // mit nem tartalmaz
+  deliverable     String?      // végeredmény (pl. írásos szakvélemény, bevallás, szerződés)
+  deliveryTime    String?      // vállalt határidő (pl. „a megbízástól számított 30 nap”)
+  priceAssumptions String?     // az ár feltételezései
   editUnlockedAt  DateTime?    // az ügyfél kiegészítése után egyszer újra módosítható (megnyitott ajánlat is)
   revisedAfterSupplementAt DateTime? // a kiegészítés után módosítva (az ügyfél ezt látja)
   providerOutcome String?      // YES | NO – „Kapott megbízást?” válasz a lezárás után

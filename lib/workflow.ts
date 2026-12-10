@@ -5,6 +5,8 @@ import { findCredentialType } from '@/lib/credentials';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { BRAND_NAME } from '@/lib/brand';
 import { getMarketConfig, marketUrl } from '@/lib/markets';
+import { contactInfoKind } from '@/lib/contact-filter';
+import { segmentLabels, teamSizeLabel } from '@/lib/profile-options';
 import { sendNotificationEmail } from '@/lib/notifications';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -121,6 +123,9 @@ export function providerViewForClient(
   const credentials = (prof?.licenses ?? [])
     .filter((l: any) => l.validationResult === 'SUCCESS')
     .map((l: any) => findCredentialType(country, l.licenseType)?.label ?? l.licenseType);
+  const insuranceValid = !!prof?.hasInsurance && !!prof?.insuranceExpiry && new Date(prof.insuranceExpiry).getTime() > Date.now();
+  // A bemutatkozás névtelenül is látszik – régi, szűrés előtti szövegnél elrejtjük, ha elérhetőséget tartalmaz.
+  const intro = prof?.introText && (revealed || !contactInfoKind(prof.introText)) ? prof.introText : null;
   const base = {
     alias: aliasFor(serviceRequestId, offer.professionalId),
     revealed,
@@ -128,6 +133,13 @@ export function providerViewForClient(
     verified: prof?.status === 'VALIDATED',
     credentials: Array.from(new Set(credentials)),
     isVatPayer: !!prof?.isVatPayer,
+    yearsInPractice: prof?.yearsInPractice ?? null,
+    teamSize: teamSizeLabel(prof?.teamSize),
+    focusAreas: prof?.focusAreas ?? [],
+    industries: prof?.industries ?? [],
+    clientSegments: segmentLabels(prof?.clientSegments),
+    insurance: insuranceValid ? { perClaim: prof.coveragePerClaim ?? null, annual: prof.coverageAnnual ?? null } : null,
+    introText: intro,
   };
   if (!revealed) return base;
   return {
@@ -137,7 +149,7 @@ export function providerViewForClient(
     email: prof?.user?.email ?? null,
     phone: prof?.user?.phone ?? null,
     website: prof?.website ?? null,
-    introText: prof?.introText ?? prof?.servicesDescription ?? null,
+    servicesDescription: prof?.servicesDescription ?? null,
     logoPath: prof?.logoIsPublic ? prof?.logoPath ?? null : null,
   };
 }
@@ -157,6 +169,15 @@ export const PROFESSIONAL_FOR_CLIENT = {
     logoPath: true,
     logoIsPublic: true,
     licenses: { select: { licenseType: true, validationResult: true } },
+    yearsInPractice: true,
+    teamSize: true,
+    focusAreas: true,
+    industries: true,
+    clientSegments: true,
+    hasInsurance: true,
+    coveragePerClaim: true,
+    coverageAnnual: true,
+    insuranceExpiry: true,
     user: { select: { name: true, email: true, phone: true } },
   },
 } as const;

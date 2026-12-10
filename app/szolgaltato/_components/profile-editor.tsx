@@ -15,6 +15,8 @@ import { CATEGORIES, CATEGORY_MAP, HUNGARIAN_COUNTIES, LICENSE_TYPES, getUncover
 import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
 import POSTAL_CODES from '@/lib/hu-postal-codes.json';
 import { LanguagePreferences } from '@/components/language-preferences';
+import { ProfessionalProfileFields } from '@/components/professional-profile-fields';
+import { EMPTY_EXTRAS, extrasFromDb, profileExtrasError, type ProfileExtras } from '@/lib/profile-options';
 
 const LOGO_MAX_BYTES = 5 * 1024 * 1024;
 const LOGO_MIN_PX = 400;
@@ -28,6 +30,7 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
   onSaved: () => void;
 }) {
   const [loading, setLoading] = useState(false);
+  const [extras, setExtras] = useState<ProfileExtras>(EMPTY_EXTRAS);
   const [form, setForm] = useState({
     companyName: '',
     taxNumber: '',
@@ -154,6 +157,7 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
       groupLicenses: glInit,
       logoFile: null,
     });
+    setExtras(extrasFromDb(profile));
   }, [profile, open]);
 
   const toggleCategory = (cat: string) => {
@@ -249,6 +253,8 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
       toast.error(`Minden szakterülethez meg kell adni a felelős személyt, az engedély típusát és a nyilvántartási számot. Hiányzik: ${names}`);
       return;
     }
+    const extrasErr = profileExtrasError(extras, form.categories);
+    if (extrasErr) { toast.error(extrasErr); return; }
     setLoading(true);
     try {
       let logoPath = '';
@@ -288,12 +294,13 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
           licenses: licensesForCoverage().filter((l) => l.licenseType && l.licenseNumber),
           isVatPayer: deriveVatPayer(form.taxNumber),
           declaration: true,
-          introText: form.introText,
+          ...extras,
           logoPath: logoPath || undefined,
         }),
       });
       if (!res.ok) {
-        toast.error('Hiba a profil mentése során.');
+        const err = await res.json().catch(() => ({}));
+        toast.error(err?.error || 'Hiba a profil mentése során.');
       } else {
         const data = await res.json().catch(() => ({}));
         if (data?.revalidation) {
@@ -455,11 +462,16 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
             )}
           </div>
 
+          {/* Névtelen szakmai profil és felelősségbiztosítás */}
+          <div className="space-y-3">
+            <Label className="text-sm font-semibold">Szakmai profil</Label>
+            <ProfessionalProfileFields value={extras} onChange={setExtras} categories={form.categories} />
+          </div>
+
           {/* Bemutatkozás */}
           <div className="space-y-3">
             <Label className="text-sm font-semibold">Bemutatkozás és logó</Label>
             <div><Label>Nyújtott szolgáltatások leírása</Label><Textarea value={form.servicesDescription} onChange={(e: any) => update('servicesDescription', e.target.value)} rows={3} /></div>
-            <div><Label>Rövid bemutatkozó szöveg</Label><Textarea value={form.introText} onChange={(e: any) => update('introText', e.target.value)} rows={4} /></div>
             <div><Label>Weboldal (opcionális)</Label><Input value={form.website} onChange={(e: any) => update('website', e.target.value)} placeholder="pl. https://sajatcegem.hu" /></div>
             <LanguagePreferences
               languages={form.languages}

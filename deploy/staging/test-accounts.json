@@ -54,7 +54,31 @@
           "licenseType": "ADOTANACSADO",
           "licenseNumber": "TESZT-200001"
         }
-      ]
+      ],
+      "profile": {
+        "yearsInPractice": 14,
+        "teamSize": "2-5",
+        "focusAreas": [
+          "Tranzakciós adózás",
+          "ÁFA",
+          "Kettős könyvvitel"
+        ],
+        "industries": [
+          "Ingatlan",
+          "IT és szoftver"
+        ],
+        "clientSegments": [
+          "MICRO",
+          "SME"
+        ],
+        "introText": "Könyvelő és adótanácsadó iroda; kkv-k teljes körű könyvelése mellett tranzakciós és ÁFA-kérdésekkel foglalkozunk. (Tesztprofil, kitalált adatok.)",
+        "hasInsurance": true,
+        "insurer": "Teszt Biztosító Zrt.",
+        "policyNumber": "TESZT-KOTV-1001",
+        "coveragePerClaim": 50000000,
+        "coverageAnnual": 100000000,
+        "insuranceExpiry": "2027-09-30"
+      }
     },
     {
       "key": "prov_auditor",
@@ -80,7 +104,31 @@
           "licenseNumber": "TESZT-300001",
           "isPrimary": true
         }
-      ]
+      ],
+      "profile": {
+        "yearsInPractice": 22,
+        "teamSize": "6-20",
+        "focusAreas": [
+          "Pénzügyi átvilágítás",
+          "Éves beszámoló könyvvizsgálata",
+          "Átalakulás és apport"
+        ],
+        "industries": [
+          "Gyártás",
+          "Kereskedelem"
+        ],
+        "clientSegments": [
+          "SME",
+          "LARGE"
+        ],
+        "introText": "Könyvvizsgáló cég, átvilágításokkal és tranzakciós munkákkal. (Tesztprofil, kitalált adatok.)",
+        "hasInsurance": true,
+        "insurer": "Teszt Biztosító Zrt.",
+        "policyNumber": "TESZT-KOTV-2001",
+        "coveragePerClaim": 200000000,
+        "coverageAnnual": 400000000,
+        "insuranceExpiry": "2027-06-30"
+      }
     },
     {
       "key": "prov_lawyer",
@@ -106,7 +154,31 @@
           "licenseNumber": "TESZT-400001",
           "isPrimary": true
         }
-      ]
+      ],
+      "profile": {
+        "yearsInPractice": 17,
+        "teamSize": "2-5",
+        "focusAreas": [
+          "Társasági jog",
+          "Vállalatfelvásárlás (M&A)",
+          "Szerződések"
+        ],
+        "industries": [
+          "IT és szoftver",
+          "Ingatlan"
+        ],
+        "clientSegments": [
+          "SME",
+          "LARGE"
+        ],
+        "introText": "Társasági jogi és tranzakciós ügyvédi iroda. (Tesztprofil, kitalált adatok.)",
+        "hasInsurance": true,
+        "insurer": "Teszt Biztosító Zrt.",
+        "policyNumber": "TESZT-KOTV-3001",
+        "coveragePerClaim": 100000000,
+        "coverageAnnual": 200000000,
+        "insuranceExpiry": "2027-12-31"
+      }
     },
     {
       "key": "prov_pending",
@@ -132,7 +204,21 @@
           "licenseNumber": "TESZT-500001",
           "isPrimary": true
         }
-      ]
+      ],
+      "profile": {
+        "yearsInPractice": 6,
+        "teamSize": "SOLO",
+        "focusAreas": [
+          "NAV-ellenőrzés és képviselet"
+        ],
+        "industries": [],
+        "clientSegments": [
+          "INDIVIDUAL",
+          "MICRO"
+        ],
+        "introText": "",
+        "hasInsurance": false
+      }
     },
     {
       "key": "adotanacsado2",
@@ -158,7 +244,24 @@
           "licenseNumber": "TESZT-600002",
           "isPrimary": true
         }
-      ]
+      ],
+      "profile": {
+        "yearsInPractice": 9,
+        "teamSize": "SOLO",
+        "focusAreas": [
+          "Magánszemélyek adózása",
+          "Illetékek"
+        ],
+        "industries": [
+          "Ingatlan"
+        ],
+        "clientSegments": [
+          "INDIVIDUAL",
+          "MICRO"
+        ],
+        "introText": "Egyéni adótanácsadó, ingatlanügyletek és magánszemélyek adózása. (Tesztprofil.)",
+        "hasInsurance": false
+      }
     },
     {
       "key": "adotanacsado3",
@@ -184,7 +287,31 @@
           "licenseNumber": "TESZT-600003",
           "isPrimary": true
         }
-      ]
+      ],
+      "profile": {
+        "yearsInPractice": 25,
+        "teamSize": "6-20",
+        "focusAreas": [
+          "Nemzetközi adózás",
+          "Transzferár",
+          "Tranzakciós adózás"
+        ],
+        "industries": [
+          "Gyártás",
+          "Energia"
+        ],
+        "clientSegments": [
+          "SME",
+          "LARGE"
+        ],
+        "introText": "Nemzetközi és tranzakciós adózásra szakosodott csapat. (Tesztprofil.)",
+        "hasInsurance": true,
+        "insurer": "Teszt Biztosító Zrt.",
+        "policyNumber": "TESZT-KOTV-4001",
+        "coveragePerClaim": 100000000,
+        "coverageAnnual": 300000000,
+        "insuranceExpiry": "2027-03-31"
+      }
     },
     {
       "key": "adotanacsado4",
@@ -210,7 +337,23 @@
           "licenseNumber": "TESZT-600004",
           "isPrimary": true
         }
-      ]
+      ],
+      "profile": {
+        "yearsInPractice": 4,
+        "teamSize": "SOLO",
+        "focusAreas": [
+          "ÁFA",
+          "Adótervezés"
+        ],
+        "industries": [
+          "Kereskedelem"
+        ],
+        "clientSegments": [
+          "MICRO"
+        ],
+        "introText": "",
+        "hasInsurance": false
+      }
     }
   ]
 }

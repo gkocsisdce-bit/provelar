@@ -1,5 +1,7 @@
 'use client';
 
+import { shortHuf, teamSizeLabel } from '@/lib/profile-options';
+
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -495,6 +497,20 @@ export function AdminDashboard() {
                   <div><span className="text-muted-foreground">Cégnév:</span> {selectedProf?.companyName ?? '-'}</div>
                   <div><span className="text-muted-foreground">Székhely:</span> {selectedProf?.headquarters ?? '-'}</div>
                   <div><span className="text-muted-foreground">ÁFA-alany:</span> {selectedProf?.isVatPayer ? 'Igen' : 'Nem'}</div>
+                  <div><span className="text-muted-foreground">Gyakorlat:</span> {selectedProf?.yearsInPractice != null ? `${selectedProf.yearsInPractice} év` : '–'}</div>
+                  <div><span className="text-muted-foreground">Csapat:</span> {teamSizeLabel(selectedProf?.teamSize) ?? '–'}</div>
+                  <div className="sm:col-span-2"><span className="text-muted-foreground">Fókusz:</span> {(selectedProf?.focusAreas ?? []).join(', ') || '–'}</div>
+                  <div className="sm:col-span-2 rounded border p-2">
+                    <span className="text-muted-foreground">Felelősségbiztosítás:</span>{' '}
+                    {selectedProf?.hasInsurance ? (
+                      <>
+                        {selectedProf.insurer} · kötvényszám: <strong>{selectedProf.policyNumber}</strong> ·{' '}
+                        {shortHuf(selectedProf.coveragePerClaim)} / káresemény, {shortHuf(selectedProf.coverageAnnual)} / év · lejárat:{' '}
+                        {selectedProf.insuranceExpiry ? new Date(selectedProf.insuranceExpiry).toLocaleDateString('hu-HU') : '–'}
+                        {selectedProf.insuranceExpiry && new Date(selectedProf.insuranceExpiry).getTime() < Date.now() && <strong className="text-destructive"> (LEJÁRT)</strong>}
+                      </>
+                    ) : 'nincs megadva'}
+                  </div>
                   <div>
                     <span className="text-muted-foreground">Dokumentumok:</span>{' '}
                     {selectedProf?.pdfPath ? <a className="underline" href={`/api/files/${selectedProf.pdfPath}`} target="_blank" rel="noopener noreferrer">bemutatkozó PDF</a> : 'nincs PDF'}

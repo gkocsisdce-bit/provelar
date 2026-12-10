@@ -1,9 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import { ChevronRight, ShieldCheck, MapPin } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FadeIn } from '@/components/ui/animate';
+import { HomeExamples } from './home-examples';
 
 // Nyitóoldal – visszafogott, „privátbanki” arculat: petrol, törtfehér, arany; serif címek,
 // vékony vonalak, kevés lekerekítés, ikonok és illusztrációk nélkül.
@@ -167,41 +168,9 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
         <div className="mx-auto max-w-[1100px] px-4">
           <SectionTitle
             title="Így néz ki a gyakorlatban"
-            intro="Az ajánlatkérő ellenőrzött szakembereket lát, a szakemberek pedig strukturált igényt – a kapcsolatfelvételig mindkét fél névtelen."
+            intro="Az ajánlatkérő ellenőrzött szakemberek névtelen profilját és strukturált ajánlatát látja, a szakember pedig részletes igényt – a kapcsolatfelvételig mindkét fél névtelen."
           />
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            <div className="rounded-lg border bg-card p-5 sm:p-6">
-              <p className="eyebrow mb-4">Minta · amit az ajánlatkérő lát</p>
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="font-display text-lg font-semibold">Ajánlattevő 7F3K</p>
-                <p className="text-sm"><strong>450 000 Ft</strong> <span className="text-muted-foreground">nettó, egyszeri</span></p>
-              </div>
-              <dl className="mt-4 space-y-2 border-t pt-4 text-sm">
-                <div className="flex gap-2"><dt className="flex items-center gap-1.5 text-muted-foreground"><ShieldCheck className="h-4 w-4 text-gold-text" /> Ellenőrzött szakember</dt></div>
-                <div className="flex flex-wrap gap-x-2"><dt className="text-muted-foreground">Engedély:</dt><dd>adótanácsadó, nyilvántartásban szerepel</dd></div>
-                <div className="flex flex-wrap gap-x-2"><dt className="text-muted-foreground">Felelős személy:</dt><dd>ellenőrizve</dd></div>
-                <div className="flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4" /> Budapest</div>
-              </dl>
-              <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
-                Név és elérhetőség a kapcsolatfelvétel után. Igényenként legfeljebb három kapcsolatfelvétel.
-              </p>
-            </div>
-            <div className="rounded-lg border bg-card p-5 sm:p-6">
-              <p className="eyebrow mb-4">Minta · amit a szakember lát</p>
-              <p className="font-display text-lg font-semibold">Adózási szakértő · vállalkozás</p>
-              <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2 border-t pt-4 text-sm min-[400px]:grid-cols-2">
-                <div><dt className="text-muted-foreground">Cégforma</dt><dd>Kft., működő</dd></div>
-                <div><dt className="text-muted-foreground">Megbízás</dt><dd>eseti, projektdíj</dd></div>
-                <div><dt className="text-muted-foreground">Érintett terület</dt><dd>ingatlan apportja</dd></div>
-                <div><dt className="text-muted-foreground">Együttműködés</dt><dd>online</dd></div>
-                <div><dt className="text-muted-foreground">NAV-eljárás</dt><dd>nincs folyamatban</dd></div>
-                <div><dt className="text-muted-foreground">Ajánlattétel</dt><dd>7 napig, 16:00-ig</dd></div>
-              </dl>
-              <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
-                Az ügyfél neve és elérhetősége csak akkor látszik, ha az ügyfél kapcsolatba lép a szakemberrel.
-              </p>
-            </div>
-          </div>
+          <HomeExamples />
         </div>
       </section>
 

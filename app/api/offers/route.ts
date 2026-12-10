@@ -7,7 +7,8 @@ import { logAudit } from '@/lib/audit';
 import { isRequestExpired } from '@/lib/deadline';
 import { isSubscriptionActive } from '@/lib/subscription';
 import { ineligibilityReason } from '@/lib/eligibility';
-import { contactInfoError } from '@/lib/workflow';
+import { offerFieldsError, offerFieldsToDb } from '@/lib/offer-fields';
+import { extrasFromDb, profileExtrasError, INSURANCE_REQUIRED_CATEGORIES } from '@/lib/profile-options';
 
 export async function POST(request: Request) {
   try {
@@ -32,14 +33,11 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { serviceRequestId, description, priceNet, priceAccounting, priceTaxAdvisor, feeType } = body;
+    const { serviceRequestId, priceNet, priceAccounting, priceTaxAdvisor, feeType } = body;
 
-    if (!description || (description?.length ?? 0) < 200) {
-      return NextResponse.json({ error: 'Az ajánlat leírása legalább 200 karakter kell legyen' }, { status: 400 });
-    }
-    // Kölcsönös névtelenség: az ajánlatban még nem lehet elérhetőség.
-    const contactErr = contactInfoError(description);
-    if (contactErr) return NextResponse.json({ error: contactErr }, { status: 400 });
+    // Strukturált ajánlat; benne elérhetőség nem lehet (kölcsönös névtelenség).
+    const fieldsErr = offerFieldsError(body);
+    if (fieldsErr) return NextResponse.json({ error: fieldsErr }, { status: 400 });
 
     const sr = await prisma.serviceRequest.findUnique({ where: { id: serviceRequestId } });
     if (!sr || sr.status === 'DRAFT') {
@@ -61,6 +59,19 @@ export async function POST(request: Request) {
         area: 'Ez az igény nem az Ön működési területére érkezett',
       };
       return NextResponse.json({ error: msg[reason] }, { status: 403 });
+    }
+
+    // Az ügyfél a névtelen szakmai profil alapján választ: hiányos profillal nem adható ajánlat.
+    const profCats = (professional.categories ?? []).map((c: any) => c.category);
+    if (profileExtrasError(extrasFromDb(professional), profCats)) {
+      return NextResponse.json({ error: 'Az ajánlatadáshoz előbb töltse ki a szakmai profilját (Profil szerkesztése).' }, { status: 400 });
+    }
+    // Könyvvizsgálói és ügyvédi igényre csak érvényes felelősségbiztosítással.
+    if ((sr.categories ?? []).some((c) => INSURANCE_REQUIRED_CATEGORIES.includes(c))) {
+      const exp = professional.insuranceExpiry;
+      if (!professional.hasInsurance || !exp || exp.getTime() < Date.now()) {
+        return NextResponse.json({ error: 'Könyvvizsgálói és ügyvédi igényre csak érvényes szakmai felelősségbiztosítással adható ajánlat. Kérjük, frissítse a kötvény adatait a profiljában.' }, { status: 400 });
+      }
     }
 
     // Közös könyvelés+adótanácsadás kérés: két külön nettó ár (nem összevont summa).
@@ -101,7 +112,7 @@ export async function POST(request: Request) {
       data: {
         serviceRequestId,
         professionalId: professional.id,
-        description,
+        ...offerFieldsToDb(body),
         priceNet: finalPriceNet,
         currency: sr.currency,
         priceAccounting: accPrice,

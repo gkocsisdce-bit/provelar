@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
-import { contactInfoError } from '@/lib/workflow';
+import { offerFieldsError, offerFieldsToDb } from '@/lib/offer-fields';
 
 // Ajánlat szerkesztése a szolgáltató által, amíg az igény nyitott:
 //  - amíg az ügyfél meg nem nyitotta (SENT, olvasatlan), tetszőlegesen;
@@ -32,15 +32,11 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     const body = await request.json();
-    const description = String(body?.description ?? '');
-    if (description.length < 200) {
-      return NextResponse.json({ error: 'Az ajánlat leírása legalább 200 karakter kell legyen' }, { status: 400 });
-    }
-    const contactErr = contactInfoError(description);
-    if (contactErr) return NextResponse.json({ error: contactErr }, { status: 400 });
+    const fieldsErr = offerFieldsError(body);
+    if (fieldsErr) return NextResponse.json({ error: fieldsErr }, { status: 400 });
 
     const isJoint = offer.priceAccounting != null && offer.priceTaxAdvisor != null;
-    let data: any = { description };
+    let data: any = offerFieldsToDb(body);
     if (isJoint) {
       const acc = parseInt(body?.priceAccounting);
       const tax = parseInt(body?.priceTaxAdvisor);

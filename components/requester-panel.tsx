@@ -23,6 +23,8 @@ import { FileText, Clock, CheckCircle, ShieldCheck, MapPin, Globe, MessageSquare
 import { CATEGORY_MAP, feeUnit } from '@/lib/constants';
 import { SafeDate } from '@/components/safe-format';
 import { MessageThread } from '@/components/message-thread';
+import { OfferContent, ProviderProfileSummary } from '@/components/offer-view';
+import { OfferCompare } from '@/components/offer-compare';
 
 // Az igénylő nézete (ügyfél, vagy kereső szolgáltató): igények, névtelen ajánlatok semleges
 // sorrendben, kapcsolatfelvétel (igényenként összesen 3 ingyenes), megbízás (csak kapcsolatfelvétel
@@ -76,6 +78,19 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
   const [busy, setBusy] = useState(false);
   const [suppText, setSuppText] = useState<Record<string, string>>({});
   const [suppOpen, setSuppOpen] = useState<Record<string, boolean>>({});
+  const [compare, setCompare] = useState<{ req: any; offers: any[] } | null>(null);
+
+  const openCompare = async (req: any) => {
+    try {
+      const res = await fetch(`/api/service-requests/${req.id}/compare`, { method: 'POST' });
+      const data = await res.json();
+      if (!res.ok) return toast.error(data?.error || 'Hiba az összehasonlítás megnyitásakor');
+      setCompare({ req, offers: data });
+      load();
+    } catch {
+      toast.error('Hiba az összehasonlítás megnyitásakor');
+    }
+  };
 
   // A kérdés-válaszból: a válasz átvitele az igény kiegészítésébe (átfogalmazható).
   const startSupplement = (reqId: string, text: string) => {
@@ -267,9 +282,12 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                             {sortByPrice[req.id] ? 'Ár szerint, a legalacsonyabbal kezdve' : 'Semleges sorrend (nem az érkezés szerint)'}
                           </p>
                           {offers.length > 1 && (
-                            <Button size="sm" variant="ghost" onClick={() => setSortByPrice((s) => ({ ...s, [req.id]: !s[req.id] }))}>
-                              <ArrowDownUp className="mr-1 h-3.5 w-3.5" /> {sortByPrice[req.id] ? 'Semleges' : 'Ár szerint'}
-                            </Button>
+                            <div className="flex flex-wrap gap-1">
+                              <Button size="sm" variant="ghost" onClick={() => setSortByPrice((s) => ({ ...s, [req.id]: !s[req.id] }))}>
+                                <ArrowDownUp className="mr-1 h-3.5 w-3.5" /> {sortByPrice[req.id] ? 'Semleges' : 'Ár szerint'}
+                              </Button>
+                              <Button size="sm" variant="outline" onClick={() => openCompare(req)}>Összehasonlítás</Button>
+                            </div>
                           )}
                         </div>
                         <ul className="divide-y rounded border">
@@ -290,6 +308,14 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                                   <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                                     <ShieldCheck className="h-3.5 w-3.5" /> {(of.provider?.credentials ?? []).join(', ') || 'Ellenőrzött szakember'}
                                     {of.provider?.city && <><span>·</span><MapPin className="h-3.5 w-3.5" /> {of.provider.city}</>}
+                                  </p>
+                                  <p className="mt-0.5 text-xs text-muted-foreground">
+                                    {[
+                                      of.provider?.yearsInPractice != null ? `${of.provider.yearsInPractice} év gyakorlat` : null,
+                                      of.provider?.teamSize,
+                                      (of.provider?.focusAreas ?? []).slice(0, 2).join(', ') || null,
+                                      of.provider?.insurance ? 'felelősségbiztosítással' : null,
+                                    ].filter(Boolean).join(' · ')}
                                   </p>
                                 </div>
                                 <PriceLine o={of} />
@@ -414,17 +440,10 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
           </DialogHeader>
           {o && (
             <div className="space-y-4">
-              <div className="rounded border p-3 text-sm">
-                <p className="flex flex-wrap items-center gap-1.5 font-medium">
-                  <ShieldCheck className="h-4 w-4 text-primary" />
-                  {o.provider?.verified ? 'Ellenőrzött szakember' : 'Szakember'}
-                </p>
-                {(o.provider?.credentials ?? []).length > 0 && (
-                  <p className="mt-1 text-muted-foreground">Engedélyek: {o.provider.credentials.join(', ')}</p>
-                )}
-                {o.provider?.city && <p className="mt-1 flex items-center gap-1 text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {o.provider.city}</p>}
+              <div className="rounded border p-3">
+                <ProviderProfileSummary p={o.provider} />
                 {o.provider?.revealed && (
-                  <div className="mt-3 space-y-1 border-t pt-3">
+                  <div className="mt-3 space-y-1 border-t pt-3 text-sm">
                     {o.provider.companyName && <p className="font-medium">{o.provider.companyName}</p>}
                     {o.provider.name && <p className="flex items-center gap-1"><UserRound className="h-3.5 w-3.5" /> {o.provider.name}</p>}
                     {o.provider.email && <p>E-mail: <a className="text-primary underline break-all" href={`mailto:${o.provider.email}`}>{o.provider.email}</a></p>}
@@ -435,14 +454,13 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                         <Globe className="h-3.5 w-3.5" /> Weboldal
                       </a>
                     )}
-                    {o.provider.introText && <p className="pt-1 whitespace-pre-wrap text-muted-foreground">{o.provider.introText}</p>}
                   </div>
                 )}
               </div>
 
               <div>
-                <p className="text-sm text-muted-foreground">Ajánlat</p>
-                <p className="whitespace-pre-wrap break-words text-sm">{o.description}</p>
+                <p className="mb-2 font-display text-base font-semibold">Az ajánlat</p>
+                <OfferContent o={o} />
               </div>
 
               <div className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2">
@@ -559,6 +577,17 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
           )}
         </DialogContent>
       </Dialog>
+
+      <OfferCompare
+        open={!!compare}
+        onOpenChange={(v) => !v && setCompare(null)}
+        offers={compare?.offers ?? []}
+        onOpenOffer={(id) => {
+          const req = compare?.req;
+          setCompare(null);
+          if (req) showOffer(id, req);
+        }}
+      />
 
       {/* Kérdés-válasz ajánlat nélküli ajánlattevővel */}
       <Dialog open={!!openThread} onOpenChange={(v) => !v && setOpenThread(null)}>

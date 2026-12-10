@@ -30,6 +30,9 @@ import { ProfileEditor } from './profile-editor';
 import { RequestDetails } from '@/components/request-details';
 import { RequesterPanel } from '@/components/requester-panel';
 import { MessageThread } from '@/components/message-thread';
+import { OfferContent } from '@/components/offer-view';
+import { extrasFromDb, profileExtrasError } from '@/lib/profile-options';
+import { EMPTY_OFFER_FIELDS, MIN_OFFER_TOTAL, OFFER_FIELD_LABELS, offerFieldsError, offerTotalLength, type OfferFields } from '@/lib/offer-fields';
 
 const REQ_STATUS_LABELS: Record<string, string> = {
   DRAFT: 'Piszkozat',
@@ -71,7 +74,8 @@ export function ProfessionalDashboard() {
   const [profile, setProfile] = useState<any>(null);
   const [requests, setRequests] = useState<any[]>([]);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
-  const [offerText, setOfferText] = useState('');
+  const [offerFields, setOfferFields] = useState<OfferFields>(EMPTY_OFFER_FIELDS);
+  const setField = (k: keyof OfferFields, v: string) => setOfferFields((f) => ({ ...f, [k]: v }));
   const [offerPrice, setOfferPrice] = useState('');
   const [offerPriceAcc, setOfferPriceAcc] = useState('');
   const [offerPriceTax, setOfferPriceTax] = useState('');
@@ -167,7 +171,14 @@ export function ProfessionalDashboard() {
 
   const startEdit = (offer: any, req: any) => {
     setEditingOfferId(offer.id);
-    setOfferText(offer.description ?? '');
+    setOfferFields({
+      scopeIncluded: offer.scopeIncluded ?? '',
+      scopeExcluded: offer.scopeExcluded ?? '',
+      deliverable: offer.deliverable ?? '',
+      deliveryTime: offer.deliveryTime ?? '',
+      priceAssumptions: offer.priceAssumptions ?? '',
+      description: offer.description ?? '',
+    });
     setOfferPrice(offer.priceAccounting == null ? String(offer.priceNet ?? '') : '');
     setOfferPriceAcc(offer.priceAccounting != null ? String(offer.priceAccounting) : '');
     setOfferPriceTax(offer.priceTaxAdvisor != null ? String(offer.priceTaxAdvisor) : '');
@@ -176,8 +187,9 @@ export function ProfessionalDashboard() {
 
   const sendOffer = async () => {
     if (!selectedRequest) return;
-    if ((offerText?.length ?? 0) < 200) {
-      toast.error('Az ajánlat leírása legalább 200 karakter kell legyen');
+    const fieldsErr = offerFieldsError(offerFields);
+    if (fieldsErr) {
+      toast.error(fieldsErr);
       return;
     }
     const joint = isJointRequest(selectedRequest);
@@ -197,7 +209,7 @@ export function ProfessionalDashboard() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           serviceRequestId: selectedRequest.id,
-          description: offerText,
+          ...offerFields,
           ...(joint
             ? { priceAccounting: offerPriceAcc, priceTaxAdvisor: offerPriceTax }
             : { priceNet: offerPrice }),
@@ -211,7 +223,7 @@ export function ProfessionalDashboard() {
         toast.success(editingOfferId ? 'Ajánlat módosítva' : 'Elküldve. Amíg az ügyfél nem nyitja meg, módosíthatja.');
         setSelectedRequest(null);
         setEditingOfferId(null);
-        setOfferText('');
+        setOfferFields(EMPTY_OFFER_FIELDS);
         setOfferPrice('');
         setOfferPriceAcc('');
         setOfferPriceTax('');
@@ -358,6 +370,31 @@ export function ProfessionalDashboard() {
         )}
 
         <ProfileEditor profile={profile} open={editorOpen} onOpenChange={setEditorOpen} onSaved={loadAll} />
+
+        {/* Hiányos szakmai profil vagy lejárt/lejáró biztosítás */}
+        {(() => {
+          const cats = (profile?.categories ?? []).map((c: any) => c.category);
+          const missing = profileExtrasError(extrasFromDb(profile), cats);
+          const exp = profile?.insuranceExpiry ? new Date(profile.insuranceExpiry) : null;
+          const daysLeft = exp ? Math.ceil((exp.getTime() - Date.now()) / 86400000) : null;
+          const insWarn = profile?.hasInsurance && daysLeft != null && daysLeft <= 30;
+          if (!missing && !insWarn) return null;
+          return (
+            <div className="flex flex-col gap-3 rounded border border-gold/60 bg-gold/10 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold">
+                  {missing ? 'Töltse ki a szakmai profilját' : daysLeft! <= 0 ? 'Lejárt a felelősségbiztosítása' : `${daysLeft} nap múlva lejár a felelősségbiztosítása`}
+                </p>
+                <p className="mt-1 text-muted-foreground">
+                  {missing
+                    ? `Az ügyfél név nélkül, a szakmai profilja alapján választ ajánlattevőt – enélkül nem adhat ajánlatot. ${missing}`
+                    : 'Kérjük, a megújítás után frissítse a kötvény adatait.'}
+                </p>
+              </div>
+              <Button size="sm" onClick={() => setEditorOpen(true)}>Profil szerkesztése</Button>
+            </div>
+          );
+        })()}
 
         {/* Elutasítás kezelése: indok + teendők + kommunikáció */}
         {profile?.status === 'REJECTED' && (
@@ -716,7 +753,7 @@ export function ProfessionalDashboard() {
         )}
 
         {/* Send offer dialog */}
-        <Dialog open={!!selectedRequest} onOpenChange={(v) => { if (!v) { setSelectedRequest(null); if (editingOfferId) { setEditingOfferId(null); setOfferText(''); setOfferPrice(''); setOfferPriceAcc(''); setOfferPriceTax(''); } } }}>
+        <Dialog open={!!selectedRequest} onOpenChange={(v) => { if (!v) { setSelectedRequest(null); if (editingOfferId) { setEditingOfferId(null); setOfferFields(EMPTY_OFFER_FIELDS); setOfferPrice(''); setOfferPriceAcc(''); setOfferPriceTax(''); } } }}>
           <DialogContent className="max-w-lg">
             <DialogHeader>
               <DialogTitle className="font-display">{editingOfferId ? 'Ajánlat módosítása' : 'Ajánlat küldése'}</DialogTitle>
@@ -732,16 +769,38 @@ export function ProfessionalDashboard() {
                   )}
                   <RequestDetails req={selectedRequest} />
                 </div>
-                <div>
-                  <Label>Ajánlat leírása (min. 200 karakter) *</Label>
-                  <Textarea
-                    value={offerText}
-                    onChange={(e: any) => setOfferText(e.target.value)}
-                    rows={6}
-                    placeholder="Részletes ajánlat..."
-                  />
-                  <p className="text-xs text-muted-foreground mt-1">{offerText?.length ?? 0}/200 karakter</p>
-                  <p className="text-xs text-muted-foreground mt-1">
+                <div className="space-y-3">
+                  <div>
+                    <Label>Mit tartalmaz a díj? *</Label>
+                    <Textarea value={offerFields.scopeIncluded} onChange={(e: any) => setField('scopeIncluded', e.target.value)} rows={4}
+                      placeholder="Pl. a dokumentumok átvizsgálása, két egyeztetés, írásos összefoglaló a kockázatokról…" />
+                  </div>
+                  <div>
+                    <Label>Mit nem tartalmaz?</Label>
+                    <Textarea value={offerFields.scopeExcluded} onChange={(e: any) => setField('scopeExcluded', e.target.value)} rows={2}
+                      placeholder="Pl. hatósági eljárásban való képviselet, fordítás…" />
+                  </div>
+                  <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
+                    <div>
+                      <Label>Végeredmény *</Label>
+                      <Input value={offerFields.deliverable} onChange={(e: any) => setField('deliverable', e.target.value)} placeholder="Pl. írásos szakvélemény" />
+                    </div>
+                    <div>
+                      <Label>Vállalt határidő *</Label>
+                      <Input value={offerFields.deliveryTime} onChange={(e: any) => setField('deliveryTime', e.target.value)} placeholder="Pl. a megbízástól 30 nap" />
+                    </div>
+                  </div>
+                  <div>
+                    <Label>Az ár feltételezései</Label>
+                    <Textarea value={offerFields.priceAssumptions} onChange={(e: any) => setField('priceAssumptions', e.target.value)} rows={2}
+                      placeholder="Pl. legfeljebb 2 ingatlan, a dokumentumok elektronikusan rendelkezésre állnak…" />
+                  </div>
+                  <div>
+                    <Label>További megjegyzés</Label>
+                    <Textarea value={offerFields.description} onChange={(e: any) => setField('description', e.target.value)} rows={3} />
+                  </div>
+                  <p className="text-xs text-muted-foreground">{offerTotalLength(offerFields)}/{MIN_OFFER_TOTAL} karakter összesen (legalább ennyi kell)</p>
+                  <p className="text-xs text-muted-foreground">
                     Az ügyfél névtelenül látja az ajánlatát (az ellenőrzött engedélyeivel együtt). Igényenként legfeljebb 3 ajánlattevővel
                     léphet kapcsolatba: csak ők kapják meg egymás nevét és elérhetőségét – ezért az ajánlatban ne adjon meg e-mail-címet,
                     telefonszámot vagy webcímet. Amíg az ügyfél nem nyitja meg, az ajánlatot módosíthatja.
@@ -790,7 +849,7 @@ export function ProfessionalDashboard() {
                 <Button
                   className="w-full"
                   onClick={sendOffer}
-                  disabled={sending || (offerText?.length ?? 0) < 200 || (isJointRequest(selectedRequest) ? (!offerPriceAcc || !offerPriceTax) : !offerPrice)}
+                  disabled={sending || offerTotalLength(offerFields) < MIN_OFFER_TOTAL || (isJointRequest(selectedRequest) ? (!offerPriceAcc || !offerPriceTax) : !offerPrice)}
                   loading={sending}
                 >
                   <Send className="mr-1 h-4 w-4" /> {editingOfferId ? 'Módosítás mentése' : 'Ajánlat küldése'}
@@ -854,7 +913,7 @@ export function ProfessionalDashboard() {
                   {/* Saját ajánlat szövege */}
                   <div>
                     <p className="text-sm text-muted-foreground">Az Ön ajánlata</p>
-                    <p className="whitespace-pre-wrap text-sm">{selectedMyOffer?.description}</p>
+                    <OfferContent o={selectedMyOffer} />
                   </div>
 
                   {/* Díjak */}

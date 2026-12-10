@@ -10,6 +10,7 @@ import { sendNotificationEmail } from '@/lib/notifications';
 import { BRAND_NAME } from '@/lib/brand';
 import { getMarketConfig, LANGUAGE_OPTIONS } from '@/lib/markets';
 import { isOwnKey } from '@/lib/storage';
+import { extrasToDb, profileExtrasError } from '@/lib/profile-options';
 
 export async function PUT(request: Request) {
   try {
@@ -39,6 +40,13 @@ export async function PUT(request: Request) {
       ? norm(body.licenses.filter((l: any) => l.licenseType && l.licenseNumber).map(licKey))
       : oldLics;
     const needsRevalidation = professional.status === 'VALIDATED' && (oldCats !== newCats || oldLics !== newLics);
+
+    // Névtelen szakmai profil és felelősségbiztosítás (könyvvizsgálónál, ügyvédnél kötelező).
+    const cats: string[] = Array.isArray(body.categories) ? body.categories : (professional.categories ?? []).map((c: any) => c.category);
+    const extrasErr = profileExtrasError(body, cats);
+    if (extrasErr) return NextResponse.json({ error: extrasErr }, { status: 400 });
+    const extras = extrasToDb(body, cats);
+    const expiryChanged = (extras.insuranceExpiry?.getTime() ?? 0) !== (professional.insuranceExpiry?.getTime() ?? 0);
 
     // Update professional
     // Adatvesztés elleni védelem: ha a szerkesztő üres cím/cégnév mezőt küld (pl. régebbi rekord,
@@ -73,7 +81,8 @@ export async function PUT(request: Request) {
             })()
           : {}),
         ...(typeof body.acceptsForeignRequests === 'boolean' ? { acceptsForeignRequests: body.acceptsForeignRequests } : {}),
-        introText: body.introText || null,
+        ...extras,
+        ...(expiryChanged ? { insuranceReminderStage: 0 } : {}),
         website: body.website || null,
         logoPath: isOwnKey(body.logoPath, userId) ? body.logoPath : professional.logoPath,
         logoIsPublic: body.logoPath ? true : professional.logoIsPublic,

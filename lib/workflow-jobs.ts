@@ -10,6 +10,7 @@ import {
   decisionDeadlineOf,
   link,
   mailClient,
+  mailProvider,
   offerCutoff,
 } from '@/lib/workflow';
 
@@ -160,14 +161,53 @@ async function runDecisionPhase(now: Date): Promise<{ reminders: number; closed:
   return { reminders, closed };
 }
 
+// Felelősségbiztosítás lejárata: emlékeztető 30 és 3 nappal előtte, majd a lejárat napján.
+async function insuranceReminders(now: Date): Promise<number> {
+  const soon = new Date(now.getTime() + 30 * DAY);
+  const profs = await prisma.professional.findMany({
+    where: { hasInsurance: true, insuranceExpiry: { not: null, lte: soon }, insuranceReminderStage: { lt: 3 } },
+    include: { user: { select: { name: true, email: true, market: true } }, categories: true },
+  });
+  let sent = 0;
+  for (const p of profs) {
+    const exp = p.insuranceExpiry!;
+    const days = Math.ceil((exp.getTime() - now.getTime()) / DAY);
+    const stage = days <= 0 ? 3 : days <= 3 ? 2 : 1;
+    if (stage <= p.insuranceReminderStage) continue;
+    const claimed = await prisma.professional.updateMany({
+      where: { id: p.id, insuranceReminderStage: p.insuranceReminderStage },
+      data: { insuranceReminderStage: stage },
+    });
+    if (claimed.count === 0) continue;
+    const required = p.categories.some((c) => c.category === 'AUDITOR' || c.category === 'LAWYER');
+    const dateText = exp.toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', dateStyle: 'long' }).replace(/\.$/, '');
+    try {
+      await mailProvider(p, stage === 3 ? 'Lejárt a felelősségbiztosítása' : 'Hamarosan lejár a felelősségbiztosítása', [
+        stage === 3
+          ? `A profiljában megadott szakmai felelősségbiztosítás lejárt (lejárat: ${dateText}.).`
+          : `A profiljában megadott szakmai felelősségbiztosítás hamarosan lejár (lejárat: ${dateText}.).`,
+        required
+          ? 'Könyvvizsgálói és ügyvédi igényre csak érvényes kötvénnyel adhat ajánlatot. Kérjük, a megújítás után frissítse a kötvény adatait a profiljában.'
+          : 'Kérjük, a megújítás után frissítse a kötvény adatait a profiljában, hogy az ügyfelek továbbra is lássák.',
+        `Profil szerkesztése: ${link(p.user?.market ?? p.country, '/szolgaltato')}`,
+      ]);
+      sent++;
+    } catch (e) {
+      console.error('Biztosítási emlékeztető sikertelen:', e);
+    }
+  }
+  return sent;
+}
+
 export async function processWorkflow(now = new Date(), opts: { forceDigest?: boolean } = {}) {
   const digests = await sendDigests(now, !!opts.forceDigest);
   const { reminders, closed } = await runDecisionPhase(now);
+  const insurance = await insuranceReminders(now);
   // Megőrzés: a lezárt igények kérdés-válasz üzenetei 1 év után törlődnek (adatvédelmi tájékoztató!).
   await prisma.requestMessage.deleteMany({
     where: { serviceRequest: { status: 'CLOSED', closedAt: { lt: new Date(now.getTime() - 365 * DAY) } } },
   });
   // Lejárt egykattintásos linkek törlése.
   await prisma.actionToken.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
-  return { digests, reminders, closed };
+  return { digests, reminders, closed, insurance };
 }
