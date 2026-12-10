@@ -1,0 +1,6 @@
+[Unit]
+Description=ProVelar – napi adatbázis- és fájlmentés
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/provelar-backup

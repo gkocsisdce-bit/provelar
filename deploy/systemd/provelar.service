@@ -1,0 +1,23 @@
+[Unit]
+Description=ProVelar webalkalmazás
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=provelar
+Group=provelar
+WorkingDirectory=/opt/provelar
+EnvironmentFile=/etc/provelar/provelar.env
+ExecStart=/opt/provelar/node_modules/.bin/next start -p 3000 -H 127.0.0.1
+Restart=always
+RestartSec=5
+# Védelem: az alkalmazás csak a saját könyvtáraiba írhat.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/provelar /opt/provelar/.next
+
+[Install]
+WantedBy=multi-user.target

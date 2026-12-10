@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+storage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-error.log*
+.yarn/*
+!.yarn/releases
