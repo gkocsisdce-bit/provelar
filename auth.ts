@@ -39,6 +39,18 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     }),
   ],
   callbacks: {
+    // Átirányítás mindig relatív címre: a szerver egy proxy mögött a belső címén (127.0.0.1:3000) fut,
+    // ezért az abszolút cím rossz domainre vihetné a böngészőt. Külső címre soha nem irányítunk.
+    async redirect({ url, baseUrl }: { url: string; baseUrl: string }) {
+      if (url.startsWith('/') && !url.startsWith('//')) return url;
+      try {
+        const u = new URL(url);
+        if (u.origin === new URL(baseUrl).origin) return `${u.pathname}${u.search}${u.hash}`;
+      } catch {
+        /* érvénytelen cím */
+      }
+      return '/';
+    },
     async jwt({ token, user }: any) {
       if (user) {
         token.id = user.id;
