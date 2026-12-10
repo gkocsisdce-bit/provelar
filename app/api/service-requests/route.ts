@@ -7,55 +7,10 @@ import { logAudit } from '@/lib/audit';
 import { COOPERATION_BY_BRANCH } from '@/lib/constants';
 import { isRequestExpired } from '@/lib/deadline';
 import { notifyMatchingProfessionals, type MatchableRequest } from '@/lib/matching';
-import { fileUrl } from '@/lib/storage';
+import { requesterView, attachProviderExtras } from '@/lib/request-views';
 import { getCurrentMarket, getMarketConfig, isMarketCode, requestLanguagesFor } from '@/lib/markets';
 import { isEligible } from '@/lib/eligibility';
 import { formKeyFor } from '@/lib/forms/registry';
-
-// Az ügyfélnek visszaadott ajánlatokhoz hozzáfűzi a szolgáltató publikus logó-URL-jét.
-async function withOfferProfiles<T>(r: T): Promise<T> {
-  const req: any = r;
-  if (Array.isArray(req?.offers)) {
-    req.offers = await Promise.all(
-      req.offers.map(async (o: any) => {
-        const prof = o?.professional;
-        if (prof?.logoPath && prof?.logoIsPublic) {
-          try {
-            prof.logoUrl = fileUrl(prof.logoPath);
-          } catch {
-            prof.logoUrl = null;
-          }
-        }
-        return o;
-      }),
-    );
-  }
-  return req;
-}
-
-// A tárolt státuszt effektív státuszra képezi: ha a megkeresés a 16:00-os zárás után van,
-// akkor ACTIVE/EXTENDED helyett EXPIRED-ként jelenik meg (még mielőtt a napi automatizmus átírná).
-function withEffectiveStatus<T extends { status: string; deadline: Date | null; extendedDeadline: Date | null }>(r: T): T {
-  if ((r.status === 'ACTIVE' || r.status === 'EXTENDED') && isRequestExpired(r.deadline, r.extendedDeadline)) {
-    return { ...r, status: 'EXPIRED' };
-  }
-  return r;
-}
-
-// Az ajánlatlistában csak a nyilvános szolgáltatói adatok mennek ki. Az elérhetőséget (e-mail, telefon)
-// az ügyfél az ajánlat megnyitásakor kapja meg (/api/offers/[id]/read); jelszóhash és tokenek soha.
-const OFFER_PROFESSIONAL_PUBLIC = {
-  select: {
-    id: true,
-    companyName: true,
-    logoPath: true,
-    logoIsPublic: true,
-    introText: true,
-    website: true,
-    isVatPayer: true,
-    user: { select: { name: true } },
-  },
-} as const;
 
 const FEE_ENUM = ['HOURLY', 'MONTHLY', 'YEARLY', 'PROJECT', 'PERCENTAGE', 'ADVISOR_SUGGESTED'];
 const COOP_ENUM = ['CONTINUOUS', 'ONE_TIME', 'UNKNOWN'];
@@ -306,12 +261,7 @@ export async function GET(request: Request) {
 
     // Saját leadott keresések (ügyfélként vagy szolgáltatóként is indíthat igényt).
     if (mine) {
-      const requests = await prisma.serviceRequest.findMany({
-        where: { userId },
-        include: { offers: { include: { professional: OFFER_PROFESSIONAL_PUBLIC } } },
-        orderBy: { createdAt: 'desc' },
-      });
-      return NextResponse.json(await Promise.all(requests.map((r) => withOfferProfiles(withEffectiveStatus(r)))));
+      return NextResponse.json(await requesterView(userId));
     }
 
     if (role === 'ADMIN') {
@@ -323,12 +273,7 @@ export async function GET(request: Request) {
     }
 
     if (role === 'CLIENT') {
-      const requests = await prisma.serviceRequest.findMany({
-        where: { userId },
-        include: { offers: { include: { professional: OFFER_PROFESSIONAL_PUBLIC } } },
-        orderBy: { createdAt: 'desc' },
-      });
-      return NextResponse.json(await Promise.all(requests.map((r) => withOfferProfiles(withEffectiveStatus(r)))));
+      return NextResponse.json(await requesterView(userId));
     }
 
     // Professional: get matching requests
@@ -353,7 +298,6 @@ export async function GET(request: Request) {
         ],
       },
       include: {
-        user: { select: { name: true } },
         offers: { where: { professionalId: professional.id } },
       },
       orderBy: { createdAt: 'desc' },
@@ -366,16 +310,8 @@ export async function GET(request: Request) {
       // Közös szabály (lib/eligibility): célország, szakterület, nyelv, határon átnyúló kérés, terület.
       return isEligible(r, professional);
     });
-    // Az ügyfél neve csak akkor látszik a szolgáltatónak, ha az ügyfél az ő ajánlatát elfogadta
-    // (addig az ügyfél névtelen – ezt ígérjük a főoldalon is).
-    return NextResponse.json(
-      filtered.map((r: any) => {
-        const out: any = withEffectiveStatus(r);
-        const accepted = (r.offers ?? []).some((o: any) => o.status === 'ACCEPTED');
-        if (!accepted) out.user = null;
-        return out;
-      }),
-    );
+    // Névtelenítés, kiegészítések, saját beszélgetés (lib/request-views.ts).
+    return NextResponse.json(await attachProviderExtras(filtered, professional.id));
   } catch (error: any) {
     console.error('Service request fetch error:', error);
     return NextResponse.json({ error: 'Szerverhiba' }, { status: 500 });

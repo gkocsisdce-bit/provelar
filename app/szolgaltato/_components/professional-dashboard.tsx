@@ -28,6 +28,8 @@ import { CATEGORY_MAP, feeUnit, FEE_LABELS, LICENSE_TYPES } from '@/lib/constant
 import { SafeDate } from '@/components/safe-format';
 import { ProfileEditor } from './profile-editor';
 import { RequestDetails } from '@/components/request-details';
+import { RequesterPanel } from '@/components/requester-panel';
+import { MessageThread } from '@/components/message-thread';
 
 const REQ_STATUS_LABELS: Record<string, string> = {
   DRAFT: 'Piszkozat',
@@ -52,14 +54,16 @@ const LICENSE_LABELS: Record<string, string> = Object.fromEntries(
 // Saját (elküldött) ajánlat állapot-címkéi a szolgáltató szemszögéből.
 const MY_OFFER_STATUS: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive'; hint: string }> = {
   SENT: { label: 'Elküldve', variant: 'secondary', hint: 'Az ügyfél még nem nyitotta meg az ajánlatát.' },
-  READ: { label: 'Ügyfél megnyitotta', variant: 'default', hint: 'Az ügyfél elolvasta az ajánlatát, döntésre vár.' },
-  ACCEPTED: { label: 'Elfogadva', variant: 'default', hint: 'Gratulálunk! Az ügyfél az Ön ajánlatát választotta.' },
-  DECLINED: { label: 'Nem választották', variant: 'outline', hint: 'Az ügyfél másik ajánlatot választott, vagy lezárta a keresést.' },
+  READ: { label: 'Ügyfél megnyitotta', variant: 'default', hint: 'Az ügyfél elolvasta az ajánlatát. Ha egyeztetne Önnel, kapcsolatfelvételt kezdeményez.' },
+  CONTACTED: { label: 'Kapcsolatban', variant: 'default', hint: 'Az ügyfél egyeztetne Önnel: kicserélték az elérhetőségeket. A döntést még nem hozta meg.' },
+  RELEASED: { label: 'Nem folytatja', variant: 'outline', hint: 'Az ügyfél a kapcsolatfelvétel után nem folytatja Önnel az egyeztetést.' },
+  ACCEPTED: { label: 'Megbízást kapott', variant: 'default', hint: 'Gratulálunk! Az ügyfél Önt bízta meg.' },
+  DECLINED: { label: 'Lezárva', variant: 'outline', hint: 'Az igény lezárult: az ügyfél mást választott, vagy a portálon nem jelölt meg választást.' },
 };
 
-// Az ügyfél megnevezése a szolgáltatói nézetben: név csak elfogadott ajánlat után, addig a típusa.
+// Az ügyfél megnevezése a szolgáltatói nézetben: név csak kapcsolatfelvétel/megbízás után, addig a típusa.
 function clientLabel(req: any): string {
-  if (req?.user?.name) return req.user.name;
+  if (req?.client?.name) return req.client.name;
   return req?.entityType === 'ORG' ? 'Vállalkozás' : req?.entityType === 'INDIVIDUAL' ? 'Magánszemély' : 'Ügyfél';
 }
 
@@ -74,11 +78,11 @@ export function ProfessionalDashboard() {
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
   const [mode, setMode] = useState<'offer' | 'seek'>('offer');
-  const [myRequests, setMyRequests] = useState<any[]>([]);
-  const [myLoaded, setMyLoaded] = useState(false);
-  const [selectedOffer, setSelectedOffer] = useState<any>(null);
   const [editorOpen, setEditorOpen] = useState(false);
   const [selectedMyOffer, setSelectedMyOffer] = useState<any>(null);
+  const [threadReq, setThreadReq] = useState<any>(null);
+  // Ajánlat szerkesztése (amíg az ügyfél meg nem nyitotta): a küldési párbeszédablakot használja.
+  const [editingOfferId, setEditingOfferId] = useState<string | null>(null);
   // Elutasítás utáni kommunikáció
   const [messages, setMessages] = useState<any[]>([]);
   const [messageText, setMessageText] = useState('');
@@ -161,6 +165,15 @@ export function ProfessionalDashboard() {
   const isJointRequest = (req: any) =>
     (req?.categories ?? []).includes('ACCOUNTANT') && (req?.categories ?? []).includes('TAX_ADVISOR');
 
+  const startEdit = (offer: any, req: any) => {
+    setEditingOfferId(offer.id);
+    setOfferText(offer.description ?? '');
+    setOfferPrice(offer.priceAccounting == null ? String(offer.priceNet ?? '') : '');
+    setOfferPriceAcc(offer.priceAccounting != null ? String(offer.priceAccounting) : '');
+    setOfferPriceTax(offer.priceTaxAdvisor != null ? String(offer.priceTaxAdvisor) : '');
+    setSelectedRequest(req);
+  };
+
   const sendOffer = async () => {
     if (!selectedRequest) return;
     if ((offerText?.length ?? 0) < 200) {
@@ -179,8 +192,8 @@ export function ProfessionalDashboard() {
     }
     setSending(true);
     try {
-      const res = await fetch('/api/offers', {
-        method: 'POST',
+      const res = await fetch(editingOfferId ? `/api/offers/${editingOfferId}` : '/api/offers', {
+        method: editingOfferId ? 'PATCH' : 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           serviceRequestId: selectedRequest.id,
@@ -195,8 +208,9 @@ export function ProfessionalDashboard() {
       if (!res.ok) {
         toast.error(data?.error || 'Hiba az ajánlat küldése során');
       } else {
-        toast.success('Ajánlat sikeresen elküldve!');
+        toast.success(editingOfferId ? 'Ajánlat módosítva' : 'Ajánlat sikeresen elküldve!');
         setSelectedRequest(null);
+        setEditingOfferId(null);
         setOfferText('');
         setOfferPrice('');
         setOfferPriceAcc('');
@@ -212,31 +226,7 @@ export function ProfessionalDashboard() {
     }
   };
 
-  const loadMyRequests = async () => {
-    try {
-      const data = await fetch('/api/service-requests?mine=1').then((r) => r.json());
-      setMyRequests(Array.isArray(data) ? data : []);
-    } catch {
-      toast.error('Hiba a saját keresések betöltése során');
-    } finally {
-      setMyLoaded(true);
-    }
-  };
-
-  const switchMode = (m: 'offer' | 'seek') => {
-    setMode(m);
-    if (m === 'seek' && !myLoaded) loadMyRequests();
-  };
-
-  const openOffer = async (offerId: string) => {
-    try {
-      const res = await fetch(`/api/offers/${offerId}/read`, { method: 'POST' });
-      const data = await res.json();
-      setSelectedOffer(data);
-    } catch {
-      toast.error('Hiba az ajánlat megnyitása során');
-    }
-  };
+  const switchMode = (m: 'offer' | 'seek') => setMode(m);
 
   if (loading) return <div className="text-center py-12 text-muted-foreground">Betöltés...</div>;
 
@@ -508,19 +498,17 @@ export function ProfessionalDashboard() {
                             <CardTitle className="text-base">
                               {(req?.categories ?? []).map((c: string) => CATEGORY_MAP[c] ?? c).join(', ')}
                             </CardTitle>
-                            <div className="flex items-center gap-2">
-                              {hasOffer && myOffer?.status === 'ACCEPTED' && (
-                                <Badge variant="default"><CheckCircle className="mr-1 h-3 w-3" /> Ajánlatát elfogadták</Badge>
+                            <div className="flex flex-wrap items-center gap-2">
+                              {hasOffer && (
+                                <Badge variant={(MY_OFFER_STATUS[myOffer?.status] ?? MY_OFFER_STATUS.SENT).variant}>
+                                  {myOffer?.status === 'ACCEPTED' && <CheckCircle className="mr-1 h-3 w-3" />}
+                                  {(MY_OFFER_STATUS[myOffer?.status] ?? MY_OFFER_STATUS.SENT).label}
+                                </Badge>
                               )}
-                              {hasOffer && myOffer?.status === 'DECLINED' && (
-                                <Badge variant="outline">Nem választották</Badge>
-                              )}
-                              {hasOffer && myOffer?.status !== 'ACCEPTED' && myOffer?.status !== 'DECLINED' && (
-                                <Badge variant="secondary"><CheckCircle className="mr-1 h-3 w-3" /> Ajánlatot küldött</Badge>
-                              )}
+                              {req?.thread?.unread > 0 && <Badge variant="secondary">{req.thread.unread} új üzenet</Badge>}
                               <span className="text-xs text-muted-foreground flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
-                                {deadline ? <SafeDate date={deadline} options={{ dateStyle: 'medium' }} /> : 'Nincs határidő'}
+                                {req?.status === 'CLOSED' ? 'Lezárva' : deadline ? <>Ajánlattétel: <SafeDate date={deadline} options={{ dateStyle: 'medium' }} />, 16:00-ig</> : 'Nincs határidő'}
                               </span>
                             </div>
                           </div>
@@ -540,11 +528,38 @@ export function ProfessionalDashboard() {
                               <RequestDetails req={req} />
                             </div>
                           </details>
-                          {canOffer && (
-                            <Button size="sm" className="mt-3" onClick={() => setSelectedRequest(req)}>
-                              <Send className="mr-1 h-3.5 w-3.5" /> Ajánlatot küldök
-                            </Button>
+                          {(req?.supplements ?? []).length > 0 && (
+                            <div className="mt-3 space-y-1">
+                              <p className="text-sm font-medium">Az ügyfél kiegészítései</p>
+                              {req.supplements.map((sp: any) => (
+                                <p key={sp.id} className="rounded bg-muted/50 p-2 text-sm whitespace-pre-wrap break-words">
+                                  <span className="text-xs text-muted-foreground"><SafeDate date={sp.createdAt} options={{ dateStyle: 'medium' }} />: </span>
+                                  {sp.body}
+                                </p>
+                              ))}
+                            </div>
                           )}
+                          {req?.client && (
+                            <div className="mt-3 rounded border p-3 text-sm">
+                              <p className="font-medium">Az ügyfél elérhetősége</p>
+                              <p>{req.client.name}</p>
+                              {req.client.email && <p><a className="text-primary underline break-all" href={`mailto:${req.client.email}`}>{req.client.email}</a></p>}
+                              {req.client.phone && <p><a className="text-primary underline" href={`tel:${req.client.phone}`}>{req.client.phone}</a></p>}
+                            </div>
+                          )}
+                          <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+                            {canOffer && (
+                              <Button size="sm" onClick={() => setSelectedRequest(req)}>
+                                <Send className="mr-1 h-3.5 w-3.5" /> Ajánlatot küldök
+                              </Button>
+                            )}
+                            {(req?.status !== 'CLOSED' || req?.thread?.count > 0) && (
+                              <Button size="sm" variant="outline" onClick={() => setThreadReq(req)}>
+                                <MessageSquare className="mr-1 h-3.5 w-3.5" />
+                                {req?.thread?.count > 0 ? `Kérdés-válasz (${req.thread.count})` : 'Kérdés az ügyfélnek'}
+                              </Button>
+                            )}
+                          </div>
                         </CardContent>
                       </Card>
                     </StaggerItem>
@@ -590,15 +605,15 @@ export function ProfessionalDashboard() {
                     </div>
                     <div className="rounded-lg border bg-card p-3">
                       <p className="text-2xl font-bold text-emerald-600">{counts['ACCEPTED'] ?? 0}</p>
-                      <p className="text-xs text-muted-foreground">Elfogadva</p>
+                      <p className="text-xs text-muted-foreground">Megbízást kapott</p>
                     </div>
                     <div className="rounded-lg border bg-card p-3">
-                      <p className="text-2xl font-bold">{(counts['SENT'] ?? 0) + (counts['READ'] ?? 0)}</p>
+                      <p className="text-2xl font-bold">{(counts['SENT'] ?? 0) + (counts['READ'] ?? 0) + (counts['CONTACTED'] ?? 0)}</p>
                       <p className="text-xs text-muted-foreground">Folyamatban</p>
                     </div>
                     <div className="rounded-lg border bg-card p-3">
-                      <p className="text-2xl font-bold text-muted-foreground">{counts['DECLINED'] ?? 0}</p>
-                      <p className="text-xs text-muted-foreground">Nem választották</p>
+                      <p className="text-2xl font-bold text-muted-foreground">{(counts['DECLINED'] ?? 0) + (counts['RELEASED'] ?? 0)}</p>
+                      <p className="text-xs text-muted-foreground">Lezárva</p>
                     </div>
                   </div>
 
@@ -633,9 +648,14 @@ export function ProfessionalDashboard() {
                                     )}
                                   </p>
                                 </div>
-                                <Button size="sm" variant="outline" onClick={() => setSelectedMyOffer({ ...offer, request: req })}>
-                                  <Eye className="mr-1 h-3.5 w-3.5" /> Részletek
-                                </Button>
+                                <div className="flex flex-wrap gap-2">
+                                  {offer?.status === 'SENT' && !offer?.readAt && req?.status !== 'CLOSED' && (
+                                    <Button size="sm" variant="outline" onClick={() => startEdit(offer, req)}>Szerkesztés</Button>
+                                  )}
+                                  <Button size="sm" variant="outline" onClick={() => setSelectedMyOffer({ ...offer, request: req })}>
+                                    <Eye className="mr-1 h-3.5 w-3.5" /> Részletek
+                                  </Button>
+                                </div>
                               </div>
                             </CardContent>
                           </Card>
@@ -650,7 +670,7 @@ export function ProfessionalDashboard() {
         </Tabs>
         )}
 
-        {/* Szolgáltatót keresek mód */}
+        {/* Szolgáltatót keresek mód: ugyanaz a felület, mint az ügyfeleknek */}
         {mode === 'seek' && (
           <div className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -661,94 +681,18 @@ export function ProfessionalDashboard() {
                 <Button><Plus className="mr-1 h-4 w-4" /> Új keresés indítása</Button>
               </Link>
             </div>
-
-            {!myLoaded ? (
-              <div className="text-center py-12 text-muted-foreground">Betöltés...</div>
-            ) : myRequests.length === 0 ? (
-              <Card>
-                <CardContent className="py-12 text-center">
-                  <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                  <p className="text-lg font-medium">Még nincs saját keresése</p>
-                  <p className="text-muted-foreground mb-4">Indítson keresést, hogy ajánlatokat kapjon más szakértőktől.</p>
-                  <Link href="/igeny"><Button>Új keresés indítása</Button></Link>
-                </CardContent>
-              </Card>
-            ) : (
-              <Stagger className="space-y-4" staggerDelay={0.05}>
-                {myRequests.map((req: any) => (
-                  <StaggerItem key={req?.id}>
-                    <Card className="shadow-[var(--shadow-md)]">
-                      <CardHeader className="pb-3">
-                        <div className="flex flex-wrap items-center justify-between gap-3">
-                          <CardTitle className="text-lg">
-                            {(req?.categories ?? []).map((c: string) => CATEGORY_MAP[c] ?? c).join(', ')}
-                          </CardTitle>
-                          <Badge variant={req?.status === 'ACTIVE' ? 'default' : 'secondary'}>
-                            {REQ_STATUS_LABELS[req?.status] ?? req?.status}
-                          </Badge>
-                        </div>
-                        <div className="flex gap-4 text-sm text-muted-foreground">
-                          <span className="flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5" />
-                            Határidő: {req?.deadline ? <SafeDate date={req.deadline} options={{ dateStyle: 'medium' }} /> : 'Nincs'}
-                          </span>
-                          <span className="flex items-center gap-1">
-                            <MessageSquare className="h-3.5 w-3.5" />
-                            {(req?.offers ?? []).length} ajánlat
-                          </span>
-                        </div>
-                      </CardHeader>
-                      {(req?.offers ?? []).length > 0 && (
-                        <CardContent>
-                          <Table>
-                            <TableHeader>
-                              <TableRow>
-                                <TableHead>Ajánlattevő</TableHead>
-                                <TableHead>Nettó ár</TableHead>
-                                <TableHead></TableHead>
-                              </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                              {(req?.offers ?? []).map((offer: any) => (
-                                <TableRow key={offer?.id}>
-                                  <TableCell className="font-medium">
-                                    {offer?.professional?.user?.name ?? 'Szolgáltató'}
-                                  </TableCell>
-                                  <TableCell>
-                                    {offer?.priceAccounting != null && offer?.priceTaxAdvisor != null ? (
-                                      <div className="text-sm">
-                                        <div>Könyvelés: {(offer.priceAccounting).toLocaleString('hu-HU')} {feeUnit(offer?.feeType, offer?.currency)}</div>
-                                        <div>Adótanácsadás: {(offer.priceTaxAdvisor).toLocaleString('hu-HU')} {feeUnit(offer?.feeType, offer?.currency)}</div>
-                                        <div className="text-muted-foreground">Összesen: {(offer?.priceNet ?? 0).toLocaleString('hu-HU')} {feeUnit(offer?.feeType, offer?.currency)} (nettó)</div>
-                                      </div>
-                                    ) : (
-                                      <>{(offer?.priceNet ?? 0).toLocaleString('hu-HU')} {feeUnit(offer?.feeType, offer?.currency)} (nettó)</>
-                                    )}
-                                  </TableCell>
-                                  <TableCell>
-                                    <Button size="sm" variant="outline" aria-label="Részletek" onClick={() => openOffer(offer?.id)}>
-                                      <Eye className="h-3.5 w-3.5 min-[400px]:mr-1" /><span className="hidden min-[400px]:inline">Részletek</span>
-                                    </Button>
-                                  </TableCell>
-                                </TableRow>
-                              ))}
-                            </TableBody>
-                          </Table>
-                        </CardContent>
-                      )}
-                    </Card>
-                  </StaggerItem>
-                ))}
-              </Stagger>
-            )}
+            <RequesterPanel
+              endpoint="/api/service-requests?mine=1"
+              emptyCta={{ href: '/igeny', label: 'Új keresés indítása', text: 'Indítson keresést, hogy ajánlatokat kapjon más szakértőktől.' }}
+            />
           </div>
         )}
 
         {/* Send offer dialog */}
-        <Dialog open={!!selectedRequest} onOpenChange={() => setSelectedRequest(null)}>
+        <Dialog open={!!selectedRequest} onOpenChange={(v) => { if (!v) { setSelectedRequest(null); if (editingOfferId) { setEditingOfferId(null); setOfferText(''); setOfferPrice(''); setOfferPriceAcc(''); setOfferPriceTax(''); } } }}>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle className="font-display">Ajánlat küldése</DialogTitle>
+              <DialogTitle className="font-display">{editingOfferId ? 'Ajánlat módosítása' : 'Ajánlat küldése'}</DialogTitle>
             </DialogHeader>
             {selectedRequest && (
               <div className="space-y-4">
@@ -770,6 +714,11 @@ export function ProfessionalDashboard() {
                     placeholder="Részletes ajánlat..."
                   />
                   <p className="text-xs text-muted-foreground mt-1">{offerText?.length ?? 0}/200 karakter</p>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    Az ügyfél névtelenül látja az ajánlatát (az ellenőrzött engedélyeivel együtt). Nevét és elérhetőségét akkor kapja meg,
+                    ha kapcsolatba lép Önnel – ezért az ajánlatban ne adjon meg e-mail-címet, telefonszámot vagy webcímet.
+                    Az ajánlat addig módosítható, amíg az ügyfél meg nem nyitja.
+                  </p>
                 </div>
                 {isJointRequest(selectedRequest) ? (
                   <div className="space-y-3">
@@ -817,67 +766,21 @@ export function ProfessionalDashboard() {
                   disabled={sending || (offerText?.length ?? 0) < 200 || (isJointRequest(selectedRequest) ? (!offerPriceAcc || !offerPriceTax) : !offerPrice)}
                   loading={sending}
                 >
-                  <Send className="mr-1 h-4 w-4" /> Ajánlat küldése
+                  <Send className="mr-1 h-4 w-4" /> {editingOfferId ? 'Módosítás mentése' : 'Ajánlat küldése'}
                 </Button>
               </div>
             )}
           </DialogContent>
         </Dialog>
 
-        {/* Kapott ajánlat részletei (seek mód) */}
-        <Dialog open={!!selectedOffer} onOpenChange={() => setSelectedOffer(null)}>
+        {/* Kérdés-válasz az ügyféllel */}
+        <Dialog open={!!threadReq} onOpenChange={(v) => { if (!v) { setThreadReq(null); loadAll(); } }}>
           <DialogContent className="max-w-lg">
             <DialogHeader>
-              <DialogTitle className="font-display">Ajánlat részletei</DialogTitle>
+              <DialogTitle className="font-display">Kérdés-válasz az ügyféllel</DialogTitle>
             </DialogHeader>
-            {selectedOffer && (
-              <div className="space-y-4">
-                <div>
-                  <p className="text-sm text-muted-foreground">Ajánlattevő</p>
-                  <p className="font-medium">{selectedOffer?.professional?.user?.name}</p>
-                </div>
-                <div>
-                  <p className="text-sm text-muted-foreground">Ajánlat</p>
-                  <p className="whitespace-pre-wrap text-sm">{selectedOffer?.description}</p>
-                </div>
-                {selectedOffer?.priceAccounting != null && selectedOffer?.priceTaxAdvisor != null && (
-                  <div className="rounded-lg border p-3 text-sm space-y-1">
-                    <p className="text-muted-foreground">Területenkénti nettó díjak</p>
-                    <p>Könyvelés: <strong>{(selectedOffer.priceAccounting).toLocaleString('hu-HU')} {feeUnit(selectedOffer?.feeType, selectedOffer?.currency)}</strong></p>
-                    <p>Adótanácsadás: <strong>{(selectedOffer.priceTaxAdvisor).toLocaleString('hu-HU')} {feeUnit(selectedOffer?.feeType, selectedOffer?.currency)}</strong></p>
-                  </div>
-                )}
-                <div className="grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
-                  <div>
-                    <p className="text-sm text-muted-foreground">Nettó ár{selectedOffer?.priceAccounting != null ? ' (összesen)' : ''}</p>
-                    <p className="font-bold text-lg">{(selectedOffer?.priceNet ?? 0).toLocaleString('hu-HU')} {feeUnit(selectedOffer?.feeType, selectedOffer?.currency)}</p>
-                  </div>
-                  <div>
-                    <p className="text-sm text-muted-foreground">Bruttó ár</p>
-                    <p className="font-bold text-lg">
-                      {selectedOffer?.isVatPayer
-                        ? Math.round((selectedOffer?.priceNet ?? 0) * 1.27).toLocaleString('hu-HU')
-                        : (selectedOffer?.priceNet ?? 0).toLocaleString('hu-HU')
-                      } {feeUnit(selectedOffer?.feeType, selectedOffer?.currency)}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {selectedOffer?.isVatPayer ? 'ÁFA-alany (27%)' : 'ÁFA-mentes'}
-                    </p>
-                  </div>
-                </div>
-                <div className="p-4 bg-muted/50 rounded-lg space-y-2">
-                  <p className="font-semibold text-sm">Elérhetőségek</p>
-                  <p className="text-sm">Email: <span suppressHydrationWarning>{selectedOffer?.professional?.user?.email}</span></p>
-                  {selectedOffer?.professional?.user?.phone && (
-                    <p className="text-sm">Telefon: <span suppressHydrationWarning>{selectedOffer?.professional?.user?.phone}</span></p>
-                  )}
-                </div>
-                <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-800">
-                  <p className="text-xs text-amber-800 dark:text-amber-200">
-                    A megadott díjak tájékoztató jellegűek. A végleges díjat a megbízási szerződés tartalmazza.
-                  </p>
-                </div>
-              </div>
+            {threadReq && (
+              <MessageThread requestId={threadReq.id} role="PROVIDER" otherLabel={clientLabel(threadReq)} />
             )}
           </DialogContent>
         </Dialog>

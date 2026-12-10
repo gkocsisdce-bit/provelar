@@ -18,6 +18,8 @@ seed_all
 say "Build"
 as_app "NODE_OPTIONS=--max-old-space-size=1536 yarn build"
 install -m 644 "$APP_DIR/deploy/staging/provelar-staging.service" /etc/systemd/system/
+install -m 644 "$APP_DIR/deploy/staging/provelar-staging-cron.service" "$APP_DIR/deploy/staging/provelar-staging-cron.timer" /etc/systemd/system/
 systemctl daemon-reload
+systemctl enable --now provelar-staging-cron.timer >/dev/null
 systemctl restart provelar-staging.service
 say "Kész: $(git -C "$APP_DIR" log -1 --format='%h %s')"

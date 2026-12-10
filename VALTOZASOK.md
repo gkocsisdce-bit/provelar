@@ -129,3 +129,14 @@
 - Kitalált tesztfiókok (admin, 2 ügyfél, 3 jóváhagyott szolgáltató, 1 jóváhagyásra váró): deploy/staging/test-accounts.json, scripts/seed-staging.ts (csak APP_ENV=staging mellett fut).
 - Szkriptek: deploy/staging/install.sh, update.sh, reset.sh.
 - Munkamenet: a fejlesztés a „staging” ágra megy; ha ott rendben van, átkerül a „main” ágra (éles).
+
+## Kapcsolatfelvétel, döntési szakasz, kérdés-válasz (tesztkörnyezetben)
+- Kölcsönös névtelenség: az ügyfél az ajánlattevőt álnéven („Ajánlattevő 7F3K”) és ellenőrzött engedélyeivel látja; név és elérhetőség csak kapcsolatfelvétel vagy megbízás után cserélődik, mindkét irányban.
+- Kapcsolatfelvétel: egyszerre legfeljebb 3 ajánlattevővel; elengedéssel hely szabadul fel. Megbízás kapcsolatfelvétel nélkül is lehetséges.
+- Döntési szakasz: az ajánlattételi határidő után 30 nap, egyszer +30 nap. Emlékeztetők a 7., 14., 21. és 29. napon, egykattintásos választással (megerősítő oldallal). A végén automatikus lezárás.
+- Lezárás választás nélkül gombbal is. A szolgáltatók tényszerű, semleges levelet kapnak; akikkel az ügyfél kapcsolatban volt, „Kapott megbízást?” kérdést is.
+- Az 5 perces várakozás megszűnt. Helyette: semleges ajánlat-sorrend (ár szerint rendezhető), és az ügyfél naponta legfeljebb háromszor (9, 13, 17 óra) kap összesítő levelet az új ajánlatokról.
+- Ajánlat szerkesztése, amíg az ügyfél meg nem nyitotta.
+- Kérdés-válasz: ajánlattevőnként privát szál, ajánlat előtt is; egyszerre egy nyitott kérdés; csatolmány nincs (magyarázattal); elérhetőség-szűrő a kapcsolatfelvétel előtt (üzenetben és ajánlatban is).
+- Igény kiegészítése: minden ajánlattevő látja, a kérdező kiléte nélkül.
+- Tesztkörnyezet: /admin/teszt-eszkozok (idő előretekerése), ütemezett feladatok időzítője.

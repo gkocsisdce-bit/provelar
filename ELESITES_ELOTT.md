@@ -9,7 +9,9 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 ## Jogi
 - [ ] ÁSZF, adatvédelmi tájékoztató, impresszum: a sárga „[kitöltendő]” részek kitöltése.
 - [ ] Jogi szövegek ügyvédi átnézése.
-- [ ] Adatvédelmi tájékoztató: a portálon belüli üzenetek kezelése és megőrzési ideje (ha az üzenetküldés elkészül).
+- [ ] Adatvédelmi tájékoztató: a portálon belüli kérdés-válasz üzenetek kezelése (megőrzés: a lezárt igény után 1 év), a kölcsönös névtelenség és a kapcsolatfelvétel leírása.
+- [ ] ÁSZF: döntési szakasz (30 nap, egyszer +30), kapcsolatfelvétel (egyszerre legfeljebb 3), automatikus lezárás.
+- [ ] Elérhetőség-szűrő (üzenetek, ajánlatok) gyakorlati átnézése.
 - [ ] Árazás előtt: kamarai szabályok ellenőrzése (ügyvédek, adótanácsadók – fizethetnek-e ügyfélszerzésért).
 
 ## Üzemeltetés

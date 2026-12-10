@@ -4,13 +4,10 @@ import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
-import { sendNotificationEmail } from '@/lib/notifications';
-import { CATEGORY_MAP } from '@/lib/constants';
 import { isRequestExpired } from '@/lib/deadline';
 import { isSubscriptionActive } from '@/lib/subscription';
 import { ineligibilityReason } from '@/lib/eligibility';
-import { BRAND_NAME } from '@/lib/brand';
-import { marketUrl } from '@/lib/markets';
+import { contactInfoError } from '@/lib/workflow';
 
 export async function POST(request: Request) {
   try {
@@ -40,8 +37,10 @@ export async function POST(request: Request) {
     if (!description || (description?.length ?? 0) < 200) {
       return NextResponse.json({ error: 'Az ajánlat leírása legalább 200 karakter kell legyen' }, { status: 400 });
     }
+    // Kölcsönös névtelenség: az ajánlatban még nem lehet elérhetőség.
+    const contactErr = contactInfoError(description);
+    if (contactErr) return NextResponse.json({ error: contactErr }, { status: 400 });
 
-    // Check 5-min wait
     const sr = await prisma.serviceRequest.findUnique({ where: { id: serviceRequestId } });
     if (!sr || sr.status === 'DRAFT') {
       return NextResponse.json({ error: 'Igény nem található' }, { status: 404 });
@@ -82,10 +81,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Kérjük, adjon meg érvényes díjat' }, { status: 400 });
       }
     }
-    const fiveMinAgo = new Date(sr.createdAt.getTime() + 5 * 60 * 1000);
-    if (new Date() < fiveMinAgo) {
-      return NextResponse.json({ error: 'Ajánlat beküldése az igény beérkezésétől számított 5 percen belül nem lehetséges' }, { status: 400 });
-    }
+    // (A korábbi 5 perces várakozás megszűnt: a gyorsaság helyett a semleges sorrend és az
+    // összesítő értesítés biztosítja, hogy ne az első ajánlat kerüljön előnybe.)
 
     // Lejárat ellenőrzése: a határidő napján 16:00 (Europe/Budapest) után nem lehet ajánlatot tenni.
     if (sr.status === 'EXPIRED' || sr.status === 'CLOSED' || isRequestExpired(sr.deadline, sr.extendedDeadline)) {
@@ -122,29 +119,8 @@ export async function POST(request: Request) {
       userId,
     });
 
-    // Ügyfél értesítése: új ajánlat érkezett a kérésére.
-    try {
-      const owner = await prisma.user.findUnique({
-        where: { id: sr.userId },
-        select: { email: true, name: true },
-      });
-      if (owner?.email) {
-        const link = marketUrl(sr.originMarket, '/ugyfel');
-        await sendNotificationEmail({
-          notificationId: process.env.NOTIF_ID_J_AJNLAT_RKEZETT || '',
-          recipientEmail: owner.email,
-          subject: `Új ajánlat érkezett a kérésére – ${BRAND_NAME}`,
-          body: `
-            <p>Kedves ${owner.name || 'Ügyfél'}!</p>
-            <p>Új ajánlat érkezett a leadott igényére (<strong>${(sr.categories ?? []).map((c) => CATEGORY_MAP[c] ?? c).join(', ')}</strong>).</p>
-            <p>A <strong>${professional.companyName || professional.responsiblePerson || 'egy szolgáltató'}</strong> küldött ajánlatot. Az ajánlat részleteit és az elérhetőséget a vezérlőpulton tekintheti meg${link ? `: <a href="${link}">${link}</a>` : '.'}</p>
-            <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
-          `,
-        });
-      }
-    } catch (e) {
-      console.error('New offer notification failed:', e);
-    }
+    // Az ügyfél nem minden ajánlatról kap külön levelet: naponta legfeljebb háromszor egy
+    // összesítőt (lib/workflow-jobs.ts), így nem az elsőként beérkező ajánlat kapja a figyelmét.
 
     return NextResponse.json({ success: true, id: offer.id });
   } catch (error: any) {

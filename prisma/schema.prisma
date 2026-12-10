@@ -55,8 +55,10 @@ enum OfferStatus {
   DRAFT
   SENT
   READ
-  ACCEPTED
-  DECLINED
+  CONTACTED   // az ügyfél kapcsolatba lépett vele (szűkebb kör): elérhetőségek kicserélve
+  RELEASED    // az ügyfél a kapcsolatfelvétel után nem folytatja vele
+  ACCEPTED    // megbízást kapott
+  DECLINED    // lezárás: nem ő kapta a megbízást, vagy az ügyfél nem jelölt választást
 }
 
 enum CooperationType {
@@ -199,6 +201,7 @@ model Professional {
   offers              Offer[]
   subscription        Subscription?
   validationMessages  ValidationMessage[]
+  requestMessages     RequestMessage[]
 
   @@index([status])
   @@index([primaryCategory])
@@ -359,7 +362,19 @@ model ServiceRequest {
   createdAt           DateTime            @default(now())
   updatedAt           DateTime            @updatedAt
 
+  // Döntési szakasz: az ajánlattételi határidő után az ügyfélnek ennyi ideje van dönteni
+  // (alapból 30 nap, egyszer meghosszabbítható). Ha null, az ajánlattételi zárástól számoljuk.
+  decisionDeadline    DateTime?
+  decisionExtended    Boolean             @default(false)
+  reminderStage       Int                 @default(0)   // hány döntési emlékeztető ment ki az aktuális szakaszban
+  lastDigestAt        DateTime?                         // utolsó összesítő levél az ügyfélnek az új ajánlatokról
+  closedAt            DateTime?
+  closeReason         String?             // AWARDED | NO_SELECTION | AUTO_TIMEOUT
+  clientOutcome       String?             // AWARDED_OFFSITE | NONE | LATER – egykattintásos visszajelzés
+
   offers              Offer[]
+  messages            RequestMessage[]
+  supplements         RequestSupplement[]
 
   @@index([status])
   @@index([userId])
@@ -384,6 +399,11 @@ model Offer {
   status          OfferStatus  @default(SENT)
   readAt          DateTime?
   acceptedAt      DateTime?
+  contactedAt     DateTime?    // kapcsolatfelvétel (elérhetőségek kicserélése)
+  releasedAt      DateTime?
+  clientNotifiedAt DateTime?   // az ügyfél összesítő levele már tartalmazta
+  providerOutcome String?      // YES | NO – „Kapott megbízást?” válasz a lezárás után
+  providerOutcomeAt DateTime?
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
@@ -461,4 +481,47 @@ model EmailOutbox {
 
   @@index([status, nextAttemptAt])
   @@index([sentAt])
+}
+
+// Kérdés-válasz az ügyfél és egy szolgáltató között egy igényhez (szálanként: igény + szolgáltató).
+// Csak szöveg, csatolmány nincs. A kapcsolatfelvétel előtt elérhetőség nem küldhető (szűrő).
+model RequestMessage {
+  id               String         @id @default(cuid())
+  serviceRequestId String
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  professionalId   String
+  professional     Professional   @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  senderRole       String         // CLIENT | PROVIDER
+  body             String
+  readAt           DateTime?
+  createdAt        DateTime       @default(now())
+
+  @@index([serviceRequestId, professionalId])
+}
+
+// Az ügyfél kiegészítése az igényhez: minden ajánlattevő látja.
+model RequestSupplement {
+  id               String         @id @default(cuid())
+  serviceRequestId String
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id], onDelete: Cascade)
+  body             String
+  createdAt        DateTime       @default(now())
+
+  @@index([serviceRequestId])
+}
+
+// Egykattintásos levél-linkek (bejelentkezés nélkül): az ügyfél döntése, a szolgáltató visszajelzése.
+// A link egy megerősítő oldalt nyit; a művelet csak a gomb megnyomására történik meg.
+model ActionToken {
+  id               String    @id            // véletlen, 32 bájtos hex
+  kind             String                   // CLIENT_DECISION | PROVIDER_OUTCOME
+  serviceRequestId String
+  offerId          String?
+  userId           String
+  expiresAt        DateTime
+  usedAt           DateTime?
+  result           String?
+  createdAt        DateTime  @default(now())
+
+  @@index([serviceRequestId])
 }
