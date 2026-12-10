@@ -11,7 +11,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
   const { token } = await params;
   const form = await request.formData().catch(() => null);
   const v = String(form?.get('v') ?? '');
-  const back = (q: string) => NextResponse.redirect(new URL(`/d/${token}?${q}`, request.url), 303);
+  // Relatív átirányítás: a szerver mögött (nginx) a kérés belső címe nem a nyilvános domain.
+  const back = (q: string) => new NextResponse(null, { status: 303, headers: { Location: `/d/${token}?${q}` } });
   try {
     const t = await prisma.actionToken.findUnique({ where: { id: token } });
     if (!t || t.expiresAt < new Date()) return back('err=expired');

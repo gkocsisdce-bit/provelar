@@ -95,7 +95,7 @@ export default async function ActionPage({
     const o = sr.offers.find((x) => x.id === v.slice(6));
     if (!o) return <Box title="Visszajelzés"><p>Ez a link nem érvényes.</p></Box>;
     const name = o.professional?.companyName || o.professional?.user?.name || aliasFor(sr.id, o.professionalId);
-    text = `Őt bíztam meg: ${name}. Az igényt lezárjuk, a többi ajánlattevőt tájékoztatjuk.`;
+    text = `Őt bíztam meg: ${name}${/[.!?]$/.test(name) ? '' : '.'} Az igényt lezárjuk, a többi ajánlattevőt tájékoztatjuk.`;
   } else return <Box title="Visszajelzés"><p>Ez a link nem érvényes.</p></Box>;
 
   return (

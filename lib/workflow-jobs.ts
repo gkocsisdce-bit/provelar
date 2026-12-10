@@ -100,10 +100,11 @@ async function decisionReminder(sr: any, dayInWindow: number, deadline: Date) {
     return `<a href="${base}?v=award:${o.id}">Őt bíztam meg: ${name}</a>`;
   });
   const last = dayInWindow >= REMINDER_DAYS[REMINDER_DAYS.length - 1];
-  const deadlineText = deadline.toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', dateStyle: 'long' });
+  // „2026. december 31-ig” – a dátum végi pontot a rag elől elhagyjuk.
+  const deadlineText = deadline.toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', dateStyle: 'long' }).replace(/\.$/, '');
   await mailClient(sr.user, last ? 'Holnap lezárjuk az igényét' : 'Döntött már az ajánlatokról?', [
     last
-      ? `A(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényére a döntési idő holnap (${deadlineText}) lejár, ezután az igényt lezárjuk, és az ajánlattevőket tájékoztatjuk.`
+      ? `A(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényére a döntési idő holnap (${deadlineText}.) lejár, ezután az igényt lezárjuk, és az ajánlattevőket tájékoztatjuk.`
       : `A(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényére ${sr.offers.length} ajánlat érkezett. A döntési idő ${deadlineText}-ig tart.`,
     'Ha már döntött, egy kattintással jelezheti (belépés nem kell):',
     [...choices, `<a href="${base}?v=later">Még nem döntöttem</a>`, `<a href="${base}?v=none">Egyik ajánlatot sem választom</a>`].join('<br/>'),
