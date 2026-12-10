@@ -133,6 +133,84 @@
           "isPrimary": true
         }
       ]
+    },
+    {
+      "key": "adotanacsado2",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "adotanacsado2@staging.provelar.hu",
+      "name": "Teszt Adótanácsadó Kettő",
+      "password": "mwxpW9vpBSLvpxKkJraK",
+      "companyName": "Kettő Adó Kft.",
+      "taxNumber": "56789012-2-43",
+      "zipCode": "1117",
+      "city": "Budapest",
+      "streetName": "Próba utca",
+      "houseNumber": "10",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "TAX_ADVISOR"
+      ],
+      "isVatPayer": true,
+      "licenses": [
+        {
+          "licenseType": "ADOTANACSADO",
+          "licenseNumber": "TESZT-600002",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "key": "adotanacsado3",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "adotanacsado3@staging.provelar.hu",
+      "name": "Teszt Adótanácsadó Három",
+      "password": "9W0qOkQcV8akQYdQp4vS",
+      "companyName": "Három Tax Bt.",
+      "taxNumber": "67890123-1-13",
+      "zipCode": "2030",
+      "city": "Érd",
+      "streetName": "Próba utca",
+      "houseNumber": "11",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "TAX_ADVISOR"
+      ],
+      "isVatPayer": true,
+      "licenses": [
+        {
+          "licenseType": "ADOTANACSADO",
+          "licenseNumber": "TESZT-600003",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "key": "adotanacsado4",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "adotanacsado4@staging.provelar.hu",
+      "name": "Teszt Adótanácsadó Négy",
+      "password": "p3Q5lIyHxfS4FsCzLqP1",
+      "companyName": "Négy Adóiroda Kft.",
+      "taxNumber": "78901234-2-06",
+      "zipCode": "6720",
+      "city": "Szeged",
+      "streetName": "Próba utca",
+      "houseNumber": "12",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "TAX_ADVISOR"
+      ],
+      "isVatPayer": true,
+      "licenses": [
+        {
+          "licenseType": "ADOTANACSADO",
+          "licenseNumber": "TESZT-600004",
+          "isPrimary": true
+        }
+      ]
     }
   ]
 }
