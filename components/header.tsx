@@ -11,6 +11,12 @@ import { useT } from '@/components/i18n-provider';
 
 export function Header() {
   const t = useT();
+  // Kijelentkezés után a böngésző maga navigál a főoldalra (relatív cím), így a proxy mögött
+  // futó szerver belső címe (localhost:3000) nem kerülhet az átirányításba.
+  const logout = async () => {
+    await signOut({ redirect: false });
+    window.location.assign('/');
+  };
   const { data: session } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
   const role = (session?.user as any)?.role;
@@ -48,7 +54,7 @@ export function Header() {
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuItem onClick={() => signOut({ redirectTo: '/' })}>
+                  <DropdownMenuItem onClick={() => logout()}>
                     <LogOut className="mr-2 h-4 w-4" /> Kijelentkezés
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -77,7 +83,7 @@ export function Header() {
               <Link href={role === 'PROFESSIONAL' ? '/szolgaltato' : role === 'ADMIN' ? '/admin' : '/ugyfel'} className="block" onClick={() => setMobileOpen(false)}>
                 <Button variant="ghost" className="w-full justify-start">Vezérlőpult</Button>
               </Link>
-              <Button variant="ghost" className="w-full justify-start" onClick={() => { setMobileOpen(false); signOut({ redirectTo: '/' }); }}>
+              <Button variant="ghost" className="w-full justify-start" onClick={() => { setMobileOpen(false); logout(); }}>
                 <LogOut className="mr-2 h-4 w-4" /> Kijelentkezés
               </Button>
             </>
