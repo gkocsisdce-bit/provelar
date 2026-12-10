@@ -164,3 +164,7 @@
 - Strukturált ajánlat: mit tartalmaz, mit nem, végeredmény, vállalt határidő, az ár feltételezései, további megjegyzés (összesen legalább 200 karakter; elérhetőség-szűrő minden mezőn).
 - Ajánlatok összehasonlítása: asztali gépen táblázat, telefonon kártyák; megnyitáskor olvasottnak jelöli az ajánlatokat.
 - Nyitóoldal: füles minta négy szakterülettel (pénzügyi átvilágítás, ingatlan apport, üzletrész-adásvétel, könyvelőváltás); telefonon nézetváltóval.
+
+## Új logó (magasabb P-szár)
+- A felhasználó PPT-ben készített új logója alapján újrarajzolt vektoros (SVG) logó: jel, világos változat, teljes logó, favicon.
+- Az ikonok (192, 512, Apple, 32 px) és a megosztási kép (og-image) újragenerálva.
