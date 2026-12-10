@@ -91,7 +91,8 @@ async function sendDigests(now: Date, force = false): Promise<number> {
 }
 
 async function decisionReminder(sr: any, dayInWindow: number, deadline: Date) {
-  const contacted = sr.offers.filter((o: any) => o.status === 'CONTACTED');
+  // Megbízni csak olyat lehet, akivel volt kapcsolatfelvétel (az elengedettet is).
+  const contacted = sr.offers.filter((o: any) => !!o.contactedAt && (o.status === 'CONTACTED' || o.status === 'RELEASED'));
   const token = await createActionToken({ kind: 'CLIENT_DECISION', serviceRequestId: sr.id, userId: sr.userId, validDays: 90 });
   const base = marketUrl(sr.originMarket, `/d/${token}`);
   const choices = contacted.map((o: any) => {

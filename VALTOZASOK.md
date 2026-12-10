@@ -140,3 +140,12 @@
 - Kérdés-válasz: ajánlattevőnként privát szál, ajánlat előtt is; egyszerre egy nyitott kérdés; csatolmány nincs (magyarázattal); elérhetőség-szűrő a kapcsolatfelvétel előtt (üzenetben és ajánlatban is).
 - Igény kiegészítése: minden ajánlattevő látja, a kérdező kiléte nélkül.
 - Tesztkörnyezet: /admin/teszt-eszkozok (idő előretekerése), ütemezett feladatok időzítője.
+
+## Pontosítások (2026-12-10 délután)
+- Kapcsolatfelvétel: igényenként összesen 3 (piaconként állítható: CONTACT_LIMIT_HU); az elengedés nem ad vissza helyet. Egy korábban elengedett ajánlattevőhöz visszatérni nem fogyaszt újat.
+- Az ügyfélnél hangsúlyos tájékoztató („még X ingyenes kapcsolatfelvétel”) és megerősítő kérdés minden kapcsolatfelvétel előtt.
+- Megbízni csak kapcsolatfelvétel után lehet (az elengedettet is).
+- A szolgáltató a kapcsolatfelvételkor levélben és a vezérlőpulton is megtudja: bekerült a legfeljebb 3 fős szűkebb körbe.
+- Ajánlat módosíthatósága: „Elküldve. Amíg az ügyfél nem nyitja meg, módosíthatja.”; a kiegészítés után mindenki egyszer módosíthat (a már megnyitott ajánlat is), az ügyfél ezt „A kiegészítés után módosítva” jelzéssel látja.
+- Kérdés-válasz: az ügyfél válaszmezője alatt tájékoztató és „Kiegészítést írok” gomb.
+- Tesztkörnyezet önfrissítése 5 percenként (deploy/staging/autoupdate.sh), alacsony prioritású építéssel.

@@ -8,6 +8,8 @@ import { categoryLabel, contactInfoError, link, mailProvider } from '@/lib/workf
 
 // Az igény kiegészítése: minden ajánlattevő látja. Akik már ajánlatot adtak vagy kérdeztek,
 // levelet is kapnak róla (a kiegészítés szövege nélkül – azt a portálon olvassák).
+// Méltányosság: a kiegészítés után minden beküldött ajánlat egyszer újra módosítható,
+// akkor is, ha az ügyfél már megnyitotta (különben a korábban megnyitottak hátrányba kerülnének).
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const userId = await currentUserId();
@@ -23,6 +25,10 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     if (err) return NextResponse.json({ error: err }, { status: 400 });
 
     const supp = await prisma.requestSupplement.create({ data: { serviceRequestId: id, body } });
+    await prisma.offer.updateMany({
+      where: { serviceRequestId: id, status: { in: ['SENT', 'READ', 'CONTACTED', 'RELEASED'] } },
+      data: { editUnlockedAt: new Date() },
+    });
     await logAudit({ action: 'REQUEST_SUPPLEMENTED', entityType: 'ServiceRequest', entityId: id, userId });
 
     try {
@@ -35,9 +41,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         where: { id: { in: ids } },
         include: { user: { select: { name: true, email: true, market: true } } },
       });
+      const withOffer = new Set(offerProfs.map((x) => x.professionalId));
       for (const p of profs) {
         await mailProvider(p, 'Az ügyfél kiegészítette az igényét', [
           `Az ügyfél kiegészítést fűzött a(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényéhez.`,
+          ...(withOffer.has(p.id) ? ['<strong>Ajánlatát egyszer módosíthatja.</strong>'] : []),
           `A kiegészítést a vezérlőpulton, az igény részletei között olvashatja: ${link(p.user?.market ?? sr.originMarket, '/szolgaltato')}`,
         ]);
       }

@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       } else if (v.startsWith('award:')) {
         const offerId = v.slice(6);
         const offer = await prisma.offer.findUnique({ where: { id: offerId } });
-        if (!offer || offer.serviceRequestId !== sr.id) return back('err=bad');
+        if (!offer || offer.serviceRequestId !== sr.id || !offer.contactedAt) return back('err=bad');
         const res = await closeRequest(sr.id, 'AWARDED', offerId);
         if (!res.ok) return back('err=closed');
       } else {

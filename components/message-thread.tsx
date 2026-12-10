@@ -19,12 +19,15 @@ export function MessageThread({
   role,
   otherLabel,
   onChange,
+  onSupplement,
 }: {
   requestId: string;
   professionalId?: string;
   role: 'CLIENT' | 'PROVIDER';
   otherLabel: string;
   onChange?: () => void;
+  /** Ügyfélnél: a válasz átvitele az igény kiegészítésébe (mindenki látja). */
+  onSupplement?: (text: string) => void;
 }) {
   const [messages, setMessages] = useState<Msg[]>([]);
   const [meta, setMeta] = useState<{ canSend: boolean; waitingForClient: boolean; revealed: boolean; closed: boolean } | null>(null);
@@ -135,6 +138,26 @@ export function MessageThread({
               <Send className="mr-1 h-4 w-4" /> Küldés
             </Button>
           </div>
+          {role === 'CLIENT' && onSupplement && (
+            <div className="rounded border bg-muted/40 p-3 text-xs text-muted-foreground space-y-2">
+              <p>
+                Ezt a választ csak a kérdező kapja meg. Ha az információ a többi ajánlattevőnek is fontos lehet, megírhatja az igény
+                kiegészítéseként is: azt mindenki látja, a kérdező kiléte és kérdése nélkül.
+              </p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="w-full sm:w-auto"
+                onClick={() => {
+                  const lastOwn = [...messages].reverse().find((m) => m.senderRole === 'CLIENT')?.body ?? '';
+                  onSupplement(text.trim() || lastOwn);
+                }}
+              >
+                Kiegészítést írok
+              </Button>
+            </div>
+          )}
         </div>
       ) : null}
     </div>

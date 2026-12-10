@@ -6,8 +6,9 @@ import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { contactInfoError } from '@/lib/workflow';
 
-// Ajánlat szerkesztése a szolgáltató által – csak amíg az ügyfél meg nem nyitotta (SENT, olvasatlan),
-// és az igény még nyitott. Utána az ajánlat végleges.
+// Ajánlat szerkesztése a szolgáltató által, amíg az igény nyitott:
+//  - amíg az ügyfél meg nem nyitotta (SENT, olvasatlan), tetszőlegesen;
+//  - az ügyfél kiegészítése után egyszer, akkor is, ha már megnyitotta (editUnlockedAt).
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const session = await auth();
@@ -21,7 +22,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     if (!offer || offer.professional.userId !== userId) {
       return NextResponse.json({ error: 'Ajánlat nem található' }, { status: 404 });
     }
-    if (offer.status !== 'SENT' || offer.readAt) {
+    const unopened = offer.status === 'SENT' && !offer.readAt;
+    const unlocked = !!offer.editUnlockedAt && ['SENT', 'READ', 'CONTACTED', 'RELEASED'].includes(offer.status);
+    if (!unopened && !unlocked) {
       return NextResponse.json({ error: 'Az ügyfél már megnyitotta az ajánlatot, ezért nem módosítható' }, { status: 400 });
     }
     if (offer.serviceRequest.status === 'CLOSED') {
@@ -51,8 +54,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       data = { ...data, priceNet: net };
     }
 
-    // Csak akkor írjuk át, ha közben sem nyitotta meg az ügyfél.
-    const updated = await prisma.offer.updateMany({ where: { id, status: 'SENT', readAt: null }, data });
+    // Versenyhelyzet ellen: a feltételt az íráskor újra ellenőrizzük.
+    const updated = unopened
+      ? await prisma.offer.updateMany({ where: { id, status: 'SENT', readAt: null }, data })
+      : await prisma.offer.updateMany({
+          where: { id, editUnlockedAt: { not: null } },
+          data: { ...data, editUnlockedAt: null, revisedAfterSupplementAt: new Date() },
+        });
     if (updated.count === 0) {
       return NextResponse.json({ error: 'Az ügyfél közben megnyitotta az ajánlatot, ezért már nem módosítható' }, { status: 409 });
     }

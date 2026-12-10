@@ -25,8 +25,9 @@ import { SafeDate } from '@/components/safe-format';
 import { MessageThread } from '@/components/message-thread';
 
 // Az igénylő nézete (ügyfél, vagy kereső szolgáltató): igények, névtelen ajánlatok semleges
-// sorrendben, kapcsolatfelvétel (egyszerre legfeljebb 3), megbízás, lezárás, kérdés-válasz,
-// az igény kiegészítése. A szabályok a szerveren vannak (lib/workflow.ts); ez csak a felület.
+// sorrendben, kapcsolatfelvétel (igényenként összesen 3 ingyenes), megbízás (csak kapcsolatfelvétel
+// után), lezárás, kérdés-válasz, az igény kiegészítése. A szabályok a szerveren vannak
+// (lib/workflow.ts); ez csak a felület.
 
 const OFFER_BADGE: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' }> = {
   SENT: { label: 'Új', variant: 'default' },
@@ -74,6 +75,16 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
   const [openThread, setOpenThread] = useState<{ req: any; professionalId: string; alias: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const [suppText, setSuppText] = useState<Record<string, string>>({});
+  const [suppOpen, setSuppOpen] = useState<Record<string, boolean>>({});
+
+  // A kérdés-válaszból: a válasz átvitele az igény kiegészítésébe (átfogalmazható).
+  const startSupplement = (reqId: string, text: string) => {
+    setSuppText((s) => ({ ...s, [reqId]: text }));
+    setSuppOpen((s) => ({ ...s, [reqId]: true }));
+    setOpenOffer(null);
+    setOpenThread(null);
+    setTimeout(() => document.getElementById(`supp-${reqId}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 150);
+  };
 
   const load = async () => {
     try {
@@ -181,7 +192,7 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
   const o = openOffer?.offer;
   const oReq = openOffer ? requests.find((r) => r.id === openOffer.req.id) ?? openOffer.req : null;
   const reqClosed = oReq?.status === 'CLOSED';
-  const slotsFull = (oReq?.activeContacts ?? 0) >= (oReq?.maxContacts ?? 3);
+  const contactsLeft = Math.max(0, (oReq?.contactLimit ?? 3) - (oReq?.contactsUsed ?? 0));
 
   return (
     <div className="space-y-6">
@@ -224,12 +235,31 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                       <span className="flex items-center gap-1"><MessageSquare className="h-3.5 w-3.5" /> {offers.length} ajánlat</span>
                       {!closed && (
                         <span className="flex items-center gap-1">
-                          <Users className="h-3.5 w-3.5" /> Kapcsolatban: {req.activeContacts}/{req.maxContacts}
+                          <Users className="h-3.5 w-3.5" /> Kapcsolatfelvétel: {req.contactsUsed}/{req.contactLimit}
                         </span>
                       )}
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    {!closed && offers.length > 0 && (() => {
+                      const left = Math.max(0, req.contactLimit - req.contactsUsed);
+                      return (
+                        <div className={`rounded border p-3 text-sm ${left > 0 ? 'border-primary/30 bg-primary/5' : 'bg-muted/50'}`}>
+                          <p className="font-semibold">
+                            {left > 0
+                              ? `Ennél az igénynél ${req.contactLimit} ajánlattevővel léphet kapcsolatba ingyenesen – még ${left}.`
+                              : `Mind a ${req.contactLimit} ingyenes kapcsolatfelvételt felhasználta ennél az igénynél.`}
+                          </p>
+                          {left > 0 && (
+                            <p className="mt-1 text-muted-foreground">
+                              Válogasson körültekintően: kapcsolatfelvétel előtt kérdezhet az ajánlattevőktől, és az ajánlatokat ár szerint is
+                              rendezheti. Kapcsolatfelvételkor kicserélik az elérhetőségeket – megbízni csak olyan ajánlattevőt lehet, akivel kapcsolatba lépett.
+                            </p>
+                          )}
+                        </div>
+                      );
+                    })()}
+
                     {offers.length > 0 && (
                       <div className="space-y-2">
                         <div className="flex items-center justify-between gap-2">
@@ -255,6 +285,7 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                                     <span className="font-medium break-words">{providerTitle(of.provider)}</span>
                                     {OFFER_BADGE[of.status] && <Badge variant={OFFER_BADGE[of.status].variant}>{OFFER_BADGE[of.status].label}</Badge>}
                                     {of.unreadMessages > 0 && <Badge variant="secondary">{of.unreadMessages} új üzenet</Badge>}
+                                    {of.revisedAfterSupplementAt && <Badge variant="outline">A kiegészítés után módosítva</Badge>}
                                   </div>
                                   <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
                                     <ShieldCheck className="h-3.5 w-3.5" /> {(of.provider?.credentials ?? []).join(', ') || 'Ellenőrzött szakember'}
@@ -304,11 +335,19 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                     )}
 
                     {!closed && (
-                      <details className="rounded border p-3">
+                      <details
+                        id={`supp-${req.id}`}
+                        className="rounded border p-3"
+                        open={!!suppOpen[req.id]}
+                        onToggle={(e) => {
+                          const isOpen = (e.currentTarget as HTMLDetailsElement).open;
+                          setSuppOpen((s) => (s[req.id] === isOpen ? s : { ...s, [req.id]: isOpen }));
+                        }}
+                      >
                         <summary className="cursor-pointer text-sm font-medium">Igény kiegészítése</summary>
                         <p className="mt-2 text-xs text-muted-foreground">
-                          Ha több ajánlattevő ugyanazt kérdezi, itt egyszer válaszolhat mindenkinek. A kiegészítést minden ajánlattevő látja;
-                          a kérdező neve és kérdése nem derül ki belőle.
+                          A kiegészítést minden ajánlattevő látja, a kérdező kiléte és kérdése nélkül – ezért úgy fogalmazza meg, hogy kérdés nélkül
+                          is érthető legyen. A kiegészítés után minden ajánlattevő egyszer módosíthatja az ajánlatát, a már megnyitottakat is.
                         </p>
                         <Textarea
                           className="mt-2"
@@ -426,7 +465,14 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
               <details className="rounded border p-3" open={false}>
                 <summary className="cursor-pointer text-sm font-medium">Kérdés-válasz ezzel az ajánlattevővel</summary>
                 <div className="mt-3">
-                  <MessageThread requestId={oReq.id} professionalId={o.professionalId} role="CLIENT" otherLabel={providerTitle(o.provider)} onChange={load} />
+                  <MessageThread
+                    requestId={oReq.id}
+                    professionalId={o.professionalId}
+                    role="CLIENT"
+                    otherLabel={providerTitle(o.provider)}
+                    onChange={load}
+                    onSupplement={reqClosed ? undefined : (t) => startSupplement(oReq.id, t)}
+                  />
                 </div>
               </details>
 
@@ -439,42 +485,73 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                 <p className="rounded border p-3 text-sm text-muted-foreground">Az igény lezárult.</p>
               ) : (
                 <div className="space-y-2">
-                  {o.status !== 'CONTACTED' && (
+                  {o.status !== 'CONTACTED' && (() => {
+                    const recontact = !!o.contactedAt; // korábban elengedett: nem fogyaszt újabb kapcsolatfelvételt
+                    const blocked = !recontact && contactsLeft === 0;
+                    return (
+                      <>
+                        <AlertDialog>
+                          <AlertDialogTrigger asChild>
+                            <Button className="w-full" variant={recontact ? 'outline' : 'default'} disabled={busy || blocked}>
+                              {recontact ? 'Újra kapcsolatba lépek vele' : 'Kapcsolatfelvétel'}
+                            </Button>
+                          </AlertDialogTrigger>
+                          <AlertDialogContent>
+                            <AlertDialogHeader>
+                              <AlertDialogTitle>{recontact ? 'Újra kapcsolatba lép vele?' : 'Kapcsolatba lép ezzel az ajánlattevővel?'}</AlertDialogTitle>
+                              <AlertDialogDescription>
+                                {recontact
+                                  ? 'Az elérhetőségeket korábban már kicserélték, így ez nem használ fel újabb kapcsolatfelvételt.'
+                                  : `Kicserélik az elérhetőségeket: Ön megkapja az ajánlattevőét, ő pedig az Önét. Ezzel felhasznál 1-et a ${oReq.contactLimit} ingyenes kapcsolatfelvételből – utána még ${contactsLeft - 1} marad. Ez nem vonható vissza.`}
+                              </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                              <AlertDialogCancel>Mégsem</AlertDialogCancel>
+                              <AlertDialogAction onClick={() => act(`/api/offers/${o.id}/contact`, 'Kapcsolatfelvétel kész – kicserélték az elérhetőségeket', o.id)}>
+                                Igen, kapcsolatba lépek
+                              </AlertDialogAction>
+                            </AlertDialogFooter>
+                          </AlertDialogContent>
+                        </AlertDialog>
+                        <p className="text-xs text-muted-foreground">
+                          {blocked
+                            ? `Ennél az igénynél mind a ${oReq.contactLimit} kapcsolatfelvételt felhasználta.`
+                            : recontact
+                              ? 'Korábban már kapcsolatban voltak, ezért az elérhetősége látszik. Megbízni közvetlenül is megbízhatja.'
+                              : `Megbízni csak kapcsolatfelvétel után lehet. Még ${contactsLeft} ingyenes kapcsolatfelvétele van ennél az igénynél.`}
+                        </p>
+                      </>
+                    );
+                  })()}
+                  {o.contactedAt && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button className="w-full" disabled={busy}><CheckCircle className="mr-1 h-4 w-4" /> Őt bízom meg</Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Őt bízza meg?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Az igénye lezárul, és a többi ajánlattevő értesítést kap, hogy másik ajánlatot választott. Ez a lépés nem vonható vissza.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Mégsem</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => act(`/api/offers/${o.id}/accept`, 'Rögzítettük: őt bízta meg. Az igény lezárult.', o.id)}>Igen, őt bízom meg</AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
+                  {o.status === 'CONTACTED' && (
                     <>
-                      <Button className="w-full" variant="outline" disabled={busy || slotsFull}
-                        onClick={() => act(`/api/offers/${o.id}/contact`, 'Kapcsolatfelvétel kész – kicserélték az elérhetőségeket', o.id)}>
-                        Kapcsolatfelvétel
+                      <Button className="w-full" variant="ghost" disabled={busy}
+                        onClick={() => act(`/api/offers/${o.id}/release`, 'Rendben – az ajánlattevőt tájékoztattuk', o.id)}>
+                        Nem folytatom vele
                       </Button>
                       <p className="text-xs text-muted-foreground">
-                        {slotsFull
-                          ? `Egyszerre legfeljebb ${oReq.maxContacts} ajánlattevővel lehet kapcsolatban. Ha valamelyikkel nem folytatja, engedje el, és felszabadul egy hely.`
-                          : 'Kapcsolatfelvételkor Ön megkapja az ajánlattevő elérhetőségét, ő pedig az Önét – így egyeztethetnek. Ez még nem megbízás.'}
+                        Ezzel udvariasan tájékoztatja az ajánlattevőt, hogy nem folytatja vele. A felhasznált kapcsolatfelvételt nem adja vissza.
                       </p>
                     </>
-                  )}
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button className="w-full" disabled={busy}><CheckCircle className="mr-1 h-4 w-4" /> Őt bízom meg</Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Őt bízza meg?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          Az igénye lezárul, a többi ajánlattevő értesítést kap, hogy másik ajánlatot választott, és a kiválasztott szakember megkapja az elérhetőségét.
-                          Ez a lépés nem vonható vissza.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Mégsem</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => act(`/api/offers/${o.id}/accept`, 'Rögzítettük: őt bízta meg. Az igény lezárult.', o.id)}>Igen, őt bízom meg</AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                  {o.status === 'CONTACTED' && (
-                    <Button className="w-full" variant="ghost" disabled={busy}
-                      onClick={() => act(`/api/offers/${o.id}/release`, 'Elengedte – felszabadult egy hely', o.id)}>
-                      Nem folytatom vele (elengedés)
-                    </Button>
                   )}
                 </div>
               )}
@@ -491,7 +568,14 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
             <DialogDescription>Kérdés-válasz egy ajánlattevővel, aki még nem küldött ajánlatot.</DialogDescription>
           </DialogHeader>
           {openThread && (
-            <MessageThread requestId={openThread.req.id} professionalId={openThread.professionalId} role="CLIENT" otherLabel={openThread.alias} onChange={load} />
+            <MessageThread
+              requestId={openThread.req.id}
+              professionalId={openThread.professionalId}
+              role="CLIENT"
+              otherLabel={openThread.alias}
+              onChange={load}
+              onSupplement={(t) => startSupplement(openThread.req.id, t)}
+            />
           )}
         </DialogContent>
       </Dialog>

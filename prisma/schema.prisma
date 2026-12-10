@@ -402,6 +402,8 @@ model Offer {
   contactedAt     DateTime?    // kapcsolatfelvétel (elérhetőségek kicserélése)
   releasedAt      DateTime?
   clientNotifiedAt DateTime?   // az ügyfél összesítő levele már tartalmazta
+  editUnlockedAt  DateTime?    // az ügyfél kiegészítése után egyszer újra módosítható (megnyitott ajánlat is)
+  revisedAfterSupplementAt DateTime? // a kiegészítés után módosítva (az ügyfél ezt látja)
   providerOutcome String?      // YES | NO – „Kapott megbízást?” válasz a lezárás után
   providerOutcomeAt DateTime?
   createdAt       DateTime     @default(now())

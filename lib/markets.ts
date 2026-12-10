@@ -36,6 +36,11 @@ export type MarketConfig = {
    * be, ha már elég szolgáltató van. Amíg false, ide csak a saját piacáról lehet kérést feladni.
    */
   acceptsCrossBorder: boolean;
+  /**
+   * Hány ajánlattevővel léphet kapcsolatba az ügyfél egy igényen belül ingyenesen (összesen; az
+   * elengedés nem ad vissza helyet). Környezeti változóval felülírható: CONTACT_LIMIT_HU=5.
+   */
+  contactLimitPerRequest: number;
 };
 
 const env = (key: string) => (typeof process !== 'undefined' ? process.env[key] : undefined);
@@ -58,6 +63,7 @@ export const MARKETS: Record<MarketCode, MarketConfig> = {
     trialMonths: 3,
     live: true,
     acceptsCrossBorder: false,
+    contactLimitPerRequest: Number(env('CONTACT_LIMIT_HU') || 3),
   },
 };
 

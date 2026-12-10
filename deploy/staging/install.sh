@@ -101,8 +101,9 @@ ok "build kész"
 say "Szolgáltatás és webszerver"
 install -m 644 "$APP_DIR/deploy/staging/provelar-staging.service" /etc/systemd/system/
 install -m 644 "$APP_DIR/deploy/staging/provelar-staging-cron.service" "$APP_DIR/deploy/staging/provelar-staging-cron.timer" /etc/systemd/system/
+install -m 644 "$APP_DIR/deploy/staging/provelar-staging-autoupdate.service" "$APP_DIR/deploy/staging/provelar-staging-autoupdate.timer" /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now provelar-staging.service provelar-staging-cron.timer >/dev/null
+systemctl enable --now provelar-staging.service provelar-staging-cron.timer provelar-staging-autoupdate.timer >/dev/null
 systemctl restart provelar-staging.service
 install -m 644 "$APP_DIR/deploy/staging/nginx-staging.conf" /etc/nginx/sites-available/provelar-staging.conf
 ln -sf /etc/nginx/sites-available/provelar-staging.conf /etc/nginx/sites-enabled/provelar-staging.conf

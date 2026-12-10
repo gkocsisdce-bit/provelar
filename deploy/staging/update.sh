@@ -16,10 +16,11 @@ say "Függőségek és adatbázis-séma"
 as_app "yarn install && npx prisma generate && npx prisma db push --skip-generate --accept-data-loss"
 seed_all
 say "Build"
-as_app "NODE_OPTIONS=--max-old-space-size=1536 yarn build"
+as_app "NODE_OPTIONS=--max-old-space-size=1536 nice -n 15 yarn build"
 install -m 644 "$APP_DIR/deploy/staging/provelar-staging.service" /etc/systemd/system/
 install -m 644 "$APP_DIR/deploy/staging/provelar-staging-cron.service" "$APP_DIR/deploy/staging/provelar-staging-cron.timer" /etc/systemd/system/
+install -m 644 "$APP_DIR/deploy/staging/provelar-staging-autoupdate.service" "$APP_DIR/deploy/staging/provelar-staging-autoupdate.timer" /etc/systemd/system/
 systemctl daemon-reload
-systemctl enable --now provelar-staging-cron.timer >/dev/null
+systemctl enable --now provelar-staging-cron.timer provelar-staging-autoupdate.timer >/dev/null
 systemctl restart provelar-staging.service
 say "Kész: $(git -C "$APP_DIR" log -1 --format='%h %s')"

@@ -2,7 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { fileUrl } from '@/lib/storage';
 import { isRequestExpired } from '@/lib/deadline';
 import {
-  MAX_ACTIVE_CONTACTS,
+  contactLimitFor,
   PROFESSIONAL_FOR_CLIENT,
   aliasFor,
   decisionDeadlineOf,
@@ -67,6 +67,7 @@ export async function requesterView(userId: string) {
           isVatPayer: o.isVatPayer,
           readAt: o.readAt,
           contactedAt: o.contactedAt,
+          revisedAfterSupplementAt: o.revisedAfterSupplementAt,
           createdAt: o.createdAt,
           provider,
           unreadMessages: t?.unread ?? 0,
@@ -88,8 +89,8 @@ export async function requesterView(userId: string) {
       phase: phaseOf(r),
       offerCutoff: offerCutoff(r),
       decisionDeadline: r.status === 'CLOSED' ? null : decisionDeadlineOf(r),
-      activeContacts: offers.filter((o: any) => o.status === 'CONTACTED').length,
-      maxContacts: MAX_ACTIVE_CONTACTS,
+      contactsUsed: offers.filter((o: any) => !!o.contactedAt).length,
+      contactLimit: contactLimitFor(r.originMarket),
       supplements: supplements.map((s: any) => ({ id: s.id, body: s.body, createdAt: s.createdAt })),
       offers: offerViews,
       questionThreads,

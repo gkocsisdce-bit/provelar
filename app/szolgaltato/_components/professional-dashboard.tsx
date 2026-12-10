@@ -53,9 +53,9 @@ const LICENSE_LABELS: Record<string, string> = Object.fromEntries(
 
 // Saját (elküldött) ajánlat állapot-címkéi a szolgáltató szemszögéből.
 const MY_OFFER_STATUS: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive'; hint: string }> = {
-  SENT: { label: 'Elküldve', variant: 'secondary', hint: 'Az ügyfél még nem nyitotta meg az ajánlatát.' },
-  READ: { label: 'Ügyfél megnyitotta', variant: 'default', hint: 'Az ügyfél elolvasta az ajánlatát. Ha egyeztetne Önnel, kapcsolatfelvételt kezdeményez.' },
-  CONTACTED: { label: 'Kapcsolatban', variant: 'default', hint: 'Az ügyfél egyeztetne Önnel: kicserélték az elérhetőségeket. A döntést még nem hozta meg.' },
+  SENT: { label: 'Elküldve', variant: 'secondary', hint: 'Elküldve. Amíg az ügyfél nem nyitja meg, módosíthatja.' },
+  READ: { label: 'Ügyfél megnyitotta', variant: 'default', hint: 'Az ügyfél megnyitotta, már nem módosítható. Ha egyeztetne Önnel, kapcsolatfelvételt kezdeményez.' },
+  CONTACTED: { label: 'Szűkebb körben', variant: 'default', hint: 'Bekerült a szűkebb körbe: az ügyfél igényenként legfeljebb 3 ajánlattevővel léphet kapcsolatba, és Önt választotta közéjük. Kicserélték az elérhetőségeket; a döntést még nem hozta meg.' },
   RELEASED: { label: 'Nem folytatja', variant: 'outline', hint: 'Az ügyfél a kapcsolatfelvétel után nem folytatja Önnel az egyeztetést.' },
   ACCEPTED: { label: 'Megbízást kapott', variant: 'default', hint: 'Gratulálunk! Az ügyfél Önt bízta meg.' },
   DECLINED: { label: 'Lezárva', variant: 'outline', hint: 'Az igény lezárult: az ügyfél mást választott, vagy a portálon nem jelölt meg választást.' },
@@ -208,7 +208,7 @@ export function ProfessionalDashboard() {
       if (!res.ok) {
         toast.error(data?.error || 'Hiba az ajánlat küldése során');
       } else {
-        toast.success(editingOfferId ? 'Ajánlat módosítva' : 'Ajánlat sikeresen elküldve!');
+        toast.success(editingOfferId ? 'Ajánlat módosítva' : 'Elküldve. Amíg az ügyfél nem nyitja meg, módosíthatja.');
         setSelectedRequest(null);
         setEditingOfferId(null);
         setOfferText('');
@@ -539,6 +539,12 @@ export function ProfessionalDashboard() {
                               ))}
                             </div>
                           )}
+                          {hasOffer && myOffer?.editUnlockedAt && req?.status !== 'CLOSED' && (
+                            <div className="mt-3 flex flex-col gap-2 rounded border border-primary/30 bg-primary/5 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
+                              <span>Az ügyfél kiegészítette az igényét. Ajánlatát egyszer módosíthatja.</span>
+                              <Button size="sm" variant="outline" onClick={() => startEdit(myOffer, req)}>Ajánlat módosítása</Button>
+                            </div>
+                          )}
                           {req?.client && (
                             <div className="mt-3 rounded border p-3 text-sm">
                               <p className="font-medium">Az ügyfél elérhetősége</p>
@@ -647,9 +653,18 @@ export function ProfessionalDashboard() {
                                       <span>Ajánlott nettó díj: <strong>{(offer?.priceNet ?? 0).toLocaleString('hu-HU')} {unit}</strong></span>
                                     )}
                                   </p>
+                                  {req?.status !== 'CLOSED' && (
+                                    <p className="text-xs mt-1 text-muted-foreground">
+                                      {offer?.editUnlockedAt
+                                        ? 'Az ügyfél kiegészítette az igényét. Ajánlatát egyszer módosíthatja.'
+                                        : offer?.status === 'SENT' && !offer?.readAt
+                                          ? 'Még módosítható: az ügyfél nem nyitotta meg.'
+                                          : 'Az ügyfél megnyitotta, már nem módosítható.'}
+                                    </p>
+                                  )}
                                 </div>
                                 <div className="flex flex-wrap gap-2">
-                                  {offer?.status === 'SENT' && !offer?.readAt && req?.status !== 'CLOSED' && (
+                                  {req?.status !== 'CLOSED' && ((offer?.status === 'SENT' && !offer?.readAt) || offer?.editUnlockedAt) && (
                                     <Button size="sm" variant="outline" onClick={() => startEdit(offer, req)}>Szerkesztés</Button>
                                   )}
                                   <Button size="sm" variant="outline" onClick={() => setSelectedMyOffer({ ...offer, request: req })}>
@@ -715,9 +730,9 @@ export function ProfessionalDashboard() {
                   />
                   <p className="text-xs text-muted-foreground mt-1">{offerText?.length ?? 0}/200 karakter</p>
                   <p className="text-xs text-muted-foreground mt-1">
-                    Az ügyfél névtelenül látja az ajánlatát (az ellenőrzött engedélyeivel együtt). Nevét és elérhetőségét akkor kapja meg,
-                    ha kapcsolatba lép Önnel – ezért az ajánlatban ne adjon meg e-mail-címet, telefonszámot vagy webcímet.
-                    Az ajánlat addig módosítható, amíg az ügyfél meg nem nyitja.
+                    Az ügyfél névtelenül látja az ajánlatát (az ellenőrzött engedélyeivel együtt). Igényenként legfeljebb 3 ajánlattevővel
+                    léphet kapcsolatba: csak ők kapják meg egymás nevét és elérhetőségét – ezért az ajánlatban ne adjon meg e-mail-címet,
+                    telefonszámot vagy webcímet. Amíg az ügyfél nem nyitja meg, az ajánlatot módosíthatja.
                   </p>
                 </div>
                 {isJointRequest(selectedRequest) ? (

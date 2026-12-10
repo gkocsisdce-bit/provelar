@@ -4,10 +4,11 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { currentUserId, offerOwnedByRequester } from '@/lib/request-access';
-import { MAX_ACTIVE_CONTACTS, categoryLabel, contactLines, link, mailProvider } from '@/lib/workflow';
+import { categoryLabel, contactLimitFor, contactLines, link, mailProvider } from '@/lib/workflow';
 
 // Kapcsolatfelvétel: az ügyfél és a szolgáltató elérhetősége kicserélődik.
-// Egyszerre legfeljebb MAX_ACTIVE_CONTACTS aktív kapcsolatfelvétel lehet egy igényen.
+// Igényenként összesen contactLimit (alapból 3) ajánlattevővel. Egy korábban elengedett
+// ajánlattevőhöz visszatérni nem számít újnak (az elérhetőséget már kicserélték).
 export async function POST(_request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
     const userId = await currentUserId();
@@ -21,12 +22,15 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
     if (!['SENT', 'READ', 'RELEASED'].includes(offer.status)) {
       return NextResponse.json({ error: 'Ezzel az ajánlattal már nem lehet kapcsolatot felvenni' }, { status: 400 });
     }
-    const active = await prisma.offer.count({ where: { serviceRequestId: sr.id, status: 'CONTACTED' } });
-    if (active >= MAX_ACTIVE_CONTACTS) {
-      return NextResponse.json(
-        { error: `Egyszerre legfeljebb ${MAX_ACTIVE_CONTACTS} ajánlattevővel lehet kapcsolatban. Ha valamelyikkel nem folytatja, előbb engedje el.` },
-        { status: 400 },
-      );
+    const limit = contactLimitFor(sr.originMarket);
+    if (!offer.contactedAt) {
+      const used = await prisma.offer.count({ where: { serviceRequestId: sr.id, contactedAt: { not: null } } });
+      if (used >= limit) {
+        return NextResponse.json(
+          { error: `Ennél az igénynél már felhasználta mind a ${limit} kapcsolatfelvételt.` },
+          { status: 400 },
+        );
+      }
     }
     const now = new Date();
     await prisma.offer.update({
@@ -37,7 +41,8 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
 
     try {
       await mailProvider(offer.professional, 'Az ügyfél kapcsolatba lépne Önnel', [
-        `Az ügyfél a(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényére beküldött ajánlata alapján szeretne egyeztetni Önnel. A döntést még nem hozta meg.`,
+        `Az ügyfél a(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényére beküldött ajánlata alapján szeretne egyeztetni Önnel.`,
+        `Az ügyfél igényenként legfeljebb ${limit} ajánlattevővel léphet kapcsolatba – <strong>Ön bekerült közéjük.</strong> A végső döntést még nem hozta meg.`,
         `Az ügyfél elérhetősége:<br/>${contactLines(sr.user ?? {})}`,
         `Kérjük, vegye fel vele a kapcsolatot. Az igény és az ajánlata: ${link(offer.professional.user?.market ?? sr.originMarket, '/szolgaltato')}`,
       ]);

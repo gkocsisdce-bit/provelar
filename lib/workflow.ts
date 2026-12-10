@@ -4,7 +4,7 @@ import { getOfferCutoff } from '@/lib/deadline';
 import { findCredentialType } from '@/lib/credentials';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { BRAND_NAME } from '@/lib/brand';
-import { marketUrl } from '@/lib/markets';
+import { getMarketConfig, marketUrl } from '@/lib/markets';
 import { sendNotificationEmail } from '@/lib/notifications';
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -19,13 +19,18 @@ import { sendNotificationEmail } from '@/lib/notifications';
 //  Ajánlat: SENT → READ → CONTACTED (kapcsolatfelvétel) → ACCEPTED / RELEASED / DECLINED
 //
 //  Kölcsönös névtelenség: az ügyfél a szolgáltató nevét és elérhetőségét, a szolgáltató az
-//  ügyfélét csak a kapcsolatfelvétel (vagy a megbízás) után látja. Egyszerre legfeljebb
-//  MAX_ACTIVE_CONTACTS kapcsolatfelvétel lehet aktív; elengedéssel hely szabadul fel.
+//  ügyfélét csak a kapcsolatfelvétel után látja. Igényenként összesen contactLimit (alapból 3)
+//  ajánlattevővel lehet kapcsolatba lépni; az elengedés nem ad vissza helyet. Megbízni csak
+//  olyat lehet, akivel volt kapcsolatfelvétel (az elengedettet is).
 // ─────────────────────────────────────────────────────────────────────────────
 
 export const DECISION_DAYS = 30;
 export const REMINDER_DAYS = [7, 14, 21, 29];
-export const MAX_ACTIVE_CONTACTS = 3;
+/** Igényenként ennyi ajánlattevővel léphet kapcsolatba az ügyfél (piaconként állítható). */
+export function contactLimitFor(market: string | null | undefined): number {
+  const n = getMarketConfig(market).contactLimitPerRequest;
+  return Number.isFinite(n) && n > 0 ? n : 3;
+}
 const DAY = 24 * 60 * 60 * 1000;
 
 export type Phase = 'OFFERS' | 'DECISION' | 'CLOSED';
@@ -228,8 +233,10 @@ export async function closeRequest(
   });
   if (!sr) return { ok: false, error: 'Igény nem található' };
   if (sr.status === 'CLOSED') return { ok: false, error: 'Ez az igény már lezárult' };
-  if (reason === 'AWARDED' && !sr.offers.some((o) => o.id === awardedOfferId)) {
-    return { ok: false, error: 'Ajánlat nem található' };
+  if (reason === 'AWARDED') {
+    const aw = sr.offers.find((o) => o.id === awardedOfferId);
+    if (!aw) return { ok: false, error: 'Ajánlat nem található' };
+    if (!aw.contactedAt) return { ok: false, error: 'Megbízni csak olyan ajánlattevőt lehet, akivel előbb kapcsolatba lépett' };
   }
 
   const now = new Date();
