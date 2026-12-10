@@ -25,3 +25,8 @@
 - Újraindítás: `systemctl restart provelar`
 - Beállítások: `/etc/provelar/provelar.env` (módosítás után újraindítás kell)
 - Mentések: `/var/backups/provelar` (14 nap), plusz a Hetzner napi mentése
+
+## Fejlesztés alatti jelszavas védelem
+
+    bash /opt/provelar/deploy/preview.sh on     # bekapcsolás
+    bash /opt/provelar/deploy/preview.sh off    # kikapcsolás (élesítéskor)
