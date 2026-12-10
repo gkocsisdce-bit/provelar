@@ -52,6 +52,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={market.locale} suppressHydrationWarning>
       <body className={`${dmSans.variable} ${jakartaSans.variable} ${jetbrainsMono.variable} font-sans`}>
+        {process.env.APP_ENV === 'staging' && (
+          <div className="bg-amber-400 px-4 py-1.5 text-center text-xs font-medium text-black">
+            TESZTKÖRNYEZET – kitalált adatok, kimenő levél nincs ·{' '}
+            <a href="/admin/teszt-levelek" className="underline underline-offset-2">Teszt-levelek</a>
+          </div>
+        )}
         <StructuredData market={market} />
         <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
           <Providers>

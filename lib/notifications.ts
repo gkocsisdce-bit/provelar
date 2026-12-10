@@ -9,6 +9,8 @@ import { getMarketConfig } from '@/lib/markets';
 //   SMTP_HOST, SMTP_PORT (587), SMTP_USER, SMTP_PASS, SMTP_SECURE (true csak 465-ös portnál)
 //   MAIL_FROM_HU = "ProVelar <ertesites@provelar.hu>"   – piaconként; hiányában MAIL_FROM
 //   MAIL_MAX_PER_HOUR = 150  – a levelezőszerver óránkénti korlátja alatt maradunk (0 = nincs korlát)
+//   MAIL_MODE = capture      – tesztkörnyezet: semmi nem megy ki, a levelek csak az adatbázisba
+//                              kerülnek, és az adminból (/admin/teszt-levelek) olvashatók
 //
 // Minden levél előbb a kimenő sorba (EmailOutbox) kerül, majd azonnal megpróbáljuk elküldeni.
 // Ha nem sikerül, vagy elértük az óránkénti korlátot, a sor később újrapróbálja
@@ -54,7 +56,17 @@ async function hourlyLimitReached(): Promise<boolean> {
 
 type OutboxRow = { id: string; to: string; replyTo: string | null; subject: string; html: string; market: string | null; attempts: number };
 
+export function isMailCaptureMode(): boolean {
+  return process.env.MAIL_MODE === 'capture';
+}
+
 async function deliver(row: OutboxRow): Promise<boolean> {
+  if (isMailCaptureMode()) {
+    // Tesztkörnyezet: nem küldjük el, csak „elküldöttnek” jelöljük, hogy a felületen olvasható legyen.
+    await prisma.emailOutbox.update({ where: { id: row.id }, data: { status: 'SENT', sentAt: new Date(), attempts: row.attempts + 1, lastError: 'capture' } });
+    console.log(`[teszt-levél] ${row.to}: ${row.subject}`);
+    return true;
+  }
   const t = getTransporter();
   const attempts = row.attempts + 1;
   try {
@@ -115,6 +127,7 @@ export async function sendNotificationEmail({
   } catch (e: any) {
     // Ha a sorba írás nem sikerül, legalább egy közvetlen küldést megpróbálunk.
     console.error('E-mail sorba írása sikertelen, közvetlen küldés:', e?.message || e);
+    if (isMailCaptureMode()) return { success: false, error: 'capture mode' };
     const t = getTransporter();
     if (!t) return { success: false, error: 'SMTP not configured' };
     try {

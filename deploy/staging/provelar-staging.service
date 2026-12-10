@@ -1,0 +1,24 @@
+[Unit]
+Description=ProVelar TESZTKÖRNYEZET (staging.provelar.hu)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=provelar-staging
+Group=provelar-staging
+WorkingDirectory=/opt/provelar-staging
+EnvironmentFile=/etc/provelar/staging.env
+ExecStart=/opt/provelar-staging/node_modules/.bin/next start -p 3001 -H 127.0.0.1
+Restart=always
+RestartSec=5
+# Kevesebb memóriát kaphat, mint az éles oldal, hogy azt soha ne szorítsa ki.
+MemoryMax=900M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/var/lib/provelar-staging /opt/provelar-staging/.next
+
+[Install]
+WantedBy=multi-user.target

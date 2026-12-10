@@ -121,3 +121,11 @@
 - Nagyobb érintési felületek: lábléc-linkek, belépési linkek, rádiógombok és jelölőnégyzetek feliratai.
 - Hosszú magyar összetett szavak elválasztása (hyphens) mobilon.
 - A főoldal akkor is megjelenik, ha az adatbázis átmenetileg nem elérhető.
+
+## Tesztkörnyezet (staging.provelar.hu)
+- Külön példány ugyanazon a szerveren: saját kód („staging” ág), adatbázis, felhasználó, port (3001).
+- Kimenő levél nincs (MAIL_MODE=capture): a levelek az adminban, a /admin/teszt-levelek oldalon olvashatók.
+- Jelszavas belépő oldal (PREVIEW_MODE=form), keresők elől teljesen elzárva; sárga „TESZTKÖRNYEZET” sáv.
+- Kitalált tesztfiókok (admin, 2 ügyfél, 3 jóváhagyott szolgáltató, 1 jóváhagyásra váró): deploy/staging/test-accounts.json, scripts/seed-staging.ts (csak APP_ENV=staging mellett fut).
+- Szkriptek: deploy/staging/install.sh, update.sh, reset.sh.
+- Munkamenet: a fejlesztés a „staging” ágra megy; ha ott rendben van, átkerül a „main” ágra (éles).

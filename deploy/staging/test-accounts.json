@@ -1,0 +1,138 @@
+{
+  "_megjegyzes": "CSAK a tesztkörnyezethez (staging.provelar.hu). Kitalált fiókok, kitalált adatok; élesben soha nem használhatók. A seed-staging szkript ebből hozza létre őket.",
+  "previewPassword": "oMebXXrf3mLWfDyBTrNq",
+  "accounts": [
+    {
+      "key": "admin",
+      "role": "ADMIN",
+      "email": "admin@staging.provelar.hu",
+      "name": "Teszt Admin",
+      "password": "1lS5WiYtHeUyxopNbptW"
+    },
+    {
+      "key": "client",
+      "role": "CLIENT",
+      "email": "ugyfel@staging.provelar.hu",
+      "name": "Teszt Ügyfél",
+      "phone": "+36 30 000 0001",
+      "password": "CnPSoiDYTDKg5l28EVk4"
+    },
+    {
+      "key": "client2",
+      "role": "CLIENT",
+      "email": "ugyfel2@staging.provelar.hu",
+      "name": "Második Teszt Ügyfél",
+      "phone": "+36 30 000 0002",
+      "password": "rhax3CDJ1n0jg2lpDP4w"
+    },
+    {
+      "key": "prov_acc_tax",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "konyvelo@staging.provelar.hu",
+      "name": "Teszt Könyvelő",
+      "password": "NNelNTuUCY5pLcEnjT5g",
+      "companyName": "Teszt Könyvelő és Adótanácsadó Kft.",
+      "taxNumber": "12345678-2-41",
+      "zipCode": "1051",
+      "city": "Budapest",
+      "streetName": "Teszt utca",
+      "houseNumber": "1",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "ACCOUNTANT",
+        "TAX_ADVISOR"
+      ],
+      "isVatPayer": true,
+      "licenses": [
+        {
+          "licenseType": "MERLEG",
+          "licenseNumber": "TESZT-100001",
+          "isPrimary": true
+        },
+        {
+          "licenseType": "ADOTANACSADO",
+          "licenseNumber": "TESZT-200001"
+        }
+      ]
+    },
+    {
+      "key": "prov_auditor",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "konyvvizsgalo@staging.provelar.hu",
+      "name": "Teszt Könyvvizsgáló",
+      "password": "HPhrtYsjzkP5bE2Dq5Wq",
+      "companyName": "Teszt Audit Kft.",
+      "taxNumber": "23456789-2-08",
+      "zipCode": "9021",
+      "city": "Győr",
+      "streetName": "Próba tér",
+      "houseNumber": "2",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "AUDITOR"
+      ],
+      "isVatPayer": true,
+      "licenses": [
+        {
+          "licenseType": "MKVK",
+          "licenseNumber": "TESZT-300001",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "key": "prov_lawyer",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "ugyved@staging.provelar.hu",
+      "name": "Dr. Teszt Ügyvéd",
+      "password": "xWV9zpElJS1QPtfxJp2F",
+      "companyName": "Dr. Teszt Ügyvédi Iroda",
+      "taxNumber": "34567890-1-09",
+      "zipCode": "4024",
+      "city": "Debrecen",
+      "streetName": "Minta utca",
+      "houseNumber": "3",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "LAWYER"
+      ],
+      "isVatPayer": false,
+      "licenses": [
+        {
+          "licenseType": "UGYVEDI",
+          "licenseNumber": "TESZT-400001",
+          "isPrimary": true
+        }
+      ]
+    },
+    {
+      "key": "prov_pending",
+      "role": "PROFESSIONAL",
+      "status": "PENDING_VALIDATION",
+      "email": "uj-szolgaltato@staging.provelar.hu",
+      "name": "Új Teszt Szolgáltató",
+      "password": "d7m1jJYBHGxVKClxQoMj",
+      "companyName": "Új Teszt Adószakértő Bt.",
+      "taxNumber": "45678901-1-13",
+      "zipCode": "2000",
+      "city": "Szentendre",
+      "streetName": "Várakozó utca",
+      "houseNumber": "4",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "TAX_ADVISOR"
+      ],
+      "isVatPayer": false,
+      "licenses": [
+        {
+          "licenseType": "ADOSZAKERTO",
+          "licenseNumber": "TESZT-500001",
+          "isPrimary": true
+        }
+      ]
+    }
+  ]
+}
