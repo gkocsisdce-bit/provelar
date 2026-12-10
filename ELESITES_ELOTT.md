@@ -18,3 +18,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Előnézeti jelszó kikapcsolása az éles oldalon (deploy/preview.sh off).
 - [ ] SSH: kulcsos belépés, jelszavas belépés tiltása.
 - [ ] DMARC szigorítása (quarantine), nem küldő domainek SPF/DMARC védelme.
+
+## Bevételi lehetőségek (később)
+- [ ] „Partneri ajánlatok” menüpont: biztosítók (és más partnerek) napidíjért tehetik fel kedvezményes ajánlataikat. Adat nem kerül át a partnerhez; a szolgáltató maga lép kapcsolatba. Hirdetésként jelölni; ügyvédi átnézés (reklámszabályok, biztosításközvetítés).
+- [ ] Ha a partneri ajánlatokról e-mailt is küldünk: külön, nem kötelező hírlevél-hozzájárulás a regisztrációban.
