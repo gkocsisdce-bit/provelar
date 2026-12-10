@@ -31,7 +31,7 @@ export function Footer() {
           </nav>
         </div>
         <p className="mt-8 border-t border-white/10 pt-6 text-center text-xs text-[#F4F5EF]/55 md:text-left">
-          © {new Date().getFullYear()} {BRAND_NAME}. {t('footer.rights')} · {t('footer.geonames')}
+          © {new Date().getFullYear()} {BRAND_NAME}. {t('footer.rights')}
         </p>
       </div>
     </footer>

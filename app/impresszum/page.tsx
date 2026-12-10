@@ -57,7 +57,7 @@ export default function ImprintPage() {
       </p>
 
       <h2>Adatforrások</h2>
-      <p>A településadatok forrása: GeoNames (geonames.org), Creative Commons Nevezd meg! 4.0 licenc alatt.</p>
+      <p>A településadatok forrása: GeoNames (<a href="https://www.geonames.org" target="_blank" rel="noopener noreferrer">geonames.org</a>), Creative Commons Nevezd meg! 4.0 licenc (<a href="https://creativecommons.org/licenses/by/4.0/deed.hu" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>) alatt.</p>
     </LegalPage>
   );
 }
