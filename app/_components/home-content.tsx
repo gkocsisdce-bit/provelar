@@ -1,285 +1,267 @@
 'use client';
 
-import { Calculator, TrendingUp, ShieldCheck, Scale, ChevronRight, Search, UserPlus, BadgeCheck, Lock, FileCheck2 } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { FadeIn, SlideIn, Stagger, StaggerItem, HoverLift } from '@/components/ui/animate';
 import Link from 'next/link';
-import { useState } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { ChevronRight, ShieldCheck, MapPin } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { FadeIn } from '@/components/ui/animate';
 
-const TILES = [
+// Nyitóoldal – visszafogott, „privátbanki” arculat: petrol, törtfehér, arany; serif címek,
+// vékony vonalak, kevés lekerekítés, ikonok és illusztrációk nélkül.
+//
+// VISSZAÁLLÍTÁS: ha a „Szakértő vagyok” rész újra a nyitóképben legyen (két egyenrangú oszlop),
+// állítsd a PROVIDER_IN_HERO értékét true-ra. Ekkor a lenti külön szakértői szekció eltűnik.
+const PROVIDER_IN_HERO = false;
+
+// A sorrend szándékos: a könyvelés ugyanazon a szigorú mércén, a többi szakterület mellett áll.
+const AREAS = [
+  { title: 'Könyvvizsgálók', desc: 'Kötelező és önkéntes könyvvizsgálat, pénzügyi átvilágítás, apportértékelés.' },
+  { title: 'Adózási szakértők', desc: 'Adótervezés, NAV előtti képviselet, szakértői állásfoglalások, tranzakciók adózása.' },
+  { title: 'Ügyvédek', desc: 'Cégalapítás, szerződések, ingatlanjog, munkajog, peres és nemperes képviselet.' },
+  { title: 'Könyvelők', desc: 'Egyszeres és kettős könyvvitel, bérszámfejtés, bevallások, beszámolókészítés.' },
+];
+
+const STEPS = [
   {
-    id: 'ACCOUNTANT',
-    icon: Calculator,
-    title: 'Könyvelők',
-    description: 'Egyszeres és kettős könyvvitel, bérszámfejtés, adóbevallások, mérlegkészítés.',
-    color: 'from-blue-500/10 to-blue-600/5',
-    iconColor: 'text-blue-600',
+    n: '01',
+    title: 'Írja le az igényét',
+    desc: 'Strukturált űrlapon adja meg, miben kér ajánlatot. A szakemberek pontosan látják, mire válaszolnak – az Ön nevét és elérhetőségét viszont nem.',
   },
   {
-    id: 'TAX_ADVISOR',
-    icon: TrendingUp,
-    title: 'Adózási szakértők',
-    description: 'Adótervezés, adóoptimalizálás, NAV előtti képviselet, szakértői állásfoglalások.',
-    color: 'from-emerald-500/10 to-emerald-600/5',
-    iconColor: 'text-emerald-600',
+    n: '02',
+    title: 'Ajánlatokat kap ellenőrzött szakemberektől',
+    desc: 'Csak tevékenységi engedéllyel rendelkező, ellenőrzött szakemberek adhatnak ajánlatot. Az ajánlat előtt kérdezhetnek is Öntől, névtelenül.',
   },
   {
-    id: 'AUDITOR',
-    icon: ShieldCheck,
-    title: 'Könyvvizsgálók',
-    description: 'Kötelező és önkéntes könyvvizsgálat, pénzügyi átvilágítás, apportértékelés.',
-    color: 'from-violet-500/10 to-violet-600/5',
-    iconColor: 'text-violet-600',
-  },
-  {
-    id: 'LAWYER',
-    icon: Scale,
-    title: 'Ügyvédek',
-    description: 'Cégalapítás, szerződések, ingatlanjog, munkaügy, peres és nemperes képviselet.',
-    color: 'from-amber-500/10 to-amber-600/5',
-    iconColor: 'text-amber-600',
+    n: '03',
+    title: 'Szűkebb kört választ, majd dönt',
+    desc: 'Legfeljebb három ajánlattevővel veszi fel a kapcsolatot, egyeztet velük, és Ön dönti el, kit bíz meg.',
   },
 ];
 
-const CATEGORY_LABELS: Record<string, string> = {
-  ACCOUNTANT: 'könyvelő',
-  TAX_ADVISOR: 'adózási szakértő',
-  AUDITOR: 'könyvvizsgáló',
-  LAWYER: 'ügyvéd',
-};
+const TRUST = [
+  {
+    title: 'Ellenőrzött szakemberek',
+    desc: 'Minden szolgáltatót egyenként ellenőrzünk: tevékenységi engedély, nyilvántartási szám és felelős személy alapján, mielőtt ajánlatot adhatna.',
+  },
+  {
+    title: 'Az Ön adatai védettek',
+    desc: 'Nincs nyilvános adatlap. Elérhetőségét csak az a legfeljebb három szakember kapja meg, akivel Ön maga lép kapcsolatba.',
+  },
+  {
+    title: 'Átlátható döntés',
+    desc: 'Az ajánlatokat egy helyen, egyértelmű díjakkal hasonlíthatja össze – semleges sorrendben, nem az érkezés szerint.',
+  },
+];
 
-export function HomeContent({ counts }: { counts: Record<string, number> }) {
-  const [openDialog, setOpenDialog] = useState<string | null>(null);
-  const [proDialog, setProDialog] = useState(false);
+function SectionTitle({ eyebrow, title, intro, dark }: { eyebrow?: string; title: string; intro?: string; dark?: boolean }) {
+  return (
+    <div className="mx-auto mb-10 max-w-2xl text-center md:mb-14">
+      <span className="gold-rule" />
+      {eyebrow && <p className="eyebrow mb-3">{eyebrow}</p>}
+      <h2 className="font-display text-3xl font-semibold md:text-4xl">{title}</h2>
+      {intro && <p className={`mt-4 text-base md:text-lg ${dark ? 'text-[#F4F5EF]/75' : 'text-muted-foreground'}`}>{intro}</p>}
+    </div>
+  );
+}
 
+export function HomeContent(_props: { counts?: Record<string, number> }) {
   return (
     <>
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-primary/5 via-background to-accent/5 py-20 md:py-28">
-        <div className="mx-auto max-w-[1200px] px-4 text-center">
+      {/* Nyitókép */}
+      <section className="section-dark relative overflow-hidden">
+        {/* Finom, álló fényfolt a háttérben (nincs animáció). */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'radial-gradient(80% 60% at 50% 0%, rgba(199,159,87,0.10), transparent 70%)' }}
+        />
+        <div className="relative mx-auto max-w-[1200px] px-4 py-16 text-center sm:py-20 md:py-28">
           <FadeIn>
-            <h1 className="font-display text-4xl md:text-5xl font-bold tracking-tight text-foreground">
-              Találja meg a <span className="text-primary">legjobb szakértőt</span>
+            <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl md:text-6xl">
+              Találja meg a legjobb szakértőt
             </h1>
-            <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto">
-              Könyvelők, adózási szakértők, könyvvizsgálók és ügyvédek – egy helyen, ellenőrzött minőségben.
+            <p className="mx-auto mt-5 max-w-xl text-base text-[#F4F5EF]/80 sm:text-lg">
+              Könyvvizsgálók, adózási szakértők, ügyvédek és könyvelők – egy helyen, ellenőrzött minőségben.
             </p>
           </FadeIn>
 
-          {/* Két fő belépési pont */}
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 max-w-3xl mx-auto">
-            <HoverLift>
-              <Card
-                className="h-full cursor-pointer border-0 bg-gradient-to-br from-primary/10 to-primary/5 shadow-[var(--shadow-md)] transition-all"
-                onClick={() => (window.location.href = '/igeny')}
-              >
-                <CardContent className="p-8 text-center flex flex-col items-center">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-background shadow-sm text-primary">
-                    <Search className="h-8 w-8" />
-                  </div>
-                  <h3 className="font-display text-xl font-bold mb-2">Szakértőt keresek</h3>
-                  <p className="text-sm text-muted-foreground mb-5">
-                    Írja le, milyen szakértőt keres, és kérjen személyre szabott ajánlatokat.
-                  </p>
-                  <div className="mt-auto w-full flex flex-col items-center gap-2">
-                    <Link href="/igeny" className="w-full">
-                      <Button size="lg" className="w-full text-base">
-                        Kezdjük el <ChevronRight className="ml-1 h-4 w-4" />
-                      </Button>
-                    </Link>
-                    <Link
-                      href="/bejelentkezes?callbackUrl=/igeny"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-block py-2 text-sm text-muted-foreground hover:text-primary underline underline-offset-4"
-                    >
-                      Már van fiókom? Belépek
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            </HoverLift>
-
-            <HoverLift>
-              <Card
-                className="h-full cursor-pointer border-0 bg-gradient-to-br from-accent/10 to-accent/5 shadow-[var(--shadow-md)] transition-all"
-                onClick={() => setProDialog(true)}
-              >
-                <CardContent className="p-8 text-center flex flex-col items-center">
-                  <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-background shadow-sm text-accent">
-                    <UserPlus className="h-8 w-8" />
-                  </div>
-                  <h3 className="font-display text-xl font-bold mb-2">Szakértő vagyok</h3>
-                  <p className="text-sm text-muted-foreground mb-5">
-                    Csatlakozzon a platformhoz, és fogadjon új ügyfeleket szakterületén.
-                  </p>
-                  <div className="mt-auto w-full flex flex-col items-center gap-2">
-                    <Button size="lg" variant="outline" className="w-full text-base" onClick={(e) => { e.stopPropagation(); setProDialog(true); }}>
-                      Tudjon meg többet <ChevronRight className="ml-1 h-4 w-4" />
-                    </Button>
-                    <Link
-                      href="/bejelentkezes"
-                      onClick={(e) => e.stopPropagation()}
-                      className="inline-block py-2 text-sm text-muted-foreground hover:text-primary underline underline-offset-4"
-                    >
-                      Már van fiókom? Belépek
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-            </HoverLift>
-          </div>
-        </div>
-      </section>
-
-      {/* Szakértő vagyok dialog */}
-      <Dialog open={proDialog} onOpenChange={setProDialog}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="font-display">Szakértő vagyok</DialogTitle>
-          </DialogHeader>
-          <div className="py-2">
-            <p className="text-sm text-muted-foreground text-center">
-              Regisztráljon szolgáltatóként, töltse fel bemutatkozását, és küldjön ajánlatokat az Önhöz illő ügyféligényekre.
-            </p>
-            <div className="mt-6 flex flex-col items-center gap-3">
-              <Link href="/szolgaltato-regisztracio" className="w-full">
-                <Button size="lg" className="w-full text-base">
-                  <UserPlus className="mr-1 h-4 w-4" /> Ingyenesen regisztrálok
+          {PROVIDER_IN_HERO ? (
+            <div className="mx-auto mt-12 grid max-w-3xl grid-cols-1 md:grid-cols-2">
+              <div className="px-4 py-6 md:border-r md:border-white/15 md:px-8">
+                <p className="eyebrow mb-3">Ajánlatkérés</p>
+                <h2 className="font-display text-2xl font-semibold">Szakértőt keresek</h2>
+                <p className="mt-3 text-sm text-[#F4F5EF]/75">Írja le, milyen szakértőt keres, és kérjen személyre szabott ajánlatokat.</p>
+                <Link href="/igeny" className="mt-6 block">
+                  <Button variant="gold" size="lg" className="w-full">Kezdjük el <ChevronRight className="ml-1" /></Button>
+                </Link>
+              </div>
+              <div className="border-t border-white/15 px-4 py-6 md:border-t-0 md:px-8">
+                <p className="eyebrow mb-3">Szakmai platform</p>
+                <h2 className="font-display text-2xl font-semibold">Szakértő vagyok</h2>
+                <p className="mt-3 text-sm text-[#F4F5EF]/75">Csatlakozzon a platformhoz, és fogadjon új ügyfeleket szakterületén.</p>
+                <Link href="/szolgaltato-regisztracio" className="mt-6 block">
+                  <Button variant="outline-light" size="lg" className="w-full">Tudjon meg többet <ChevronRight className="ml-1" /></Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-4">
+              <Link href="/igeny" className="w-full sm:w-auto">
+                <Button variant="gold" size="lg" className="w-full px-10 sm:w-auto">
+                  Ajánlatot kérek <ChevronRight className="ml-1" />
                 </Button>
               </Link>
-              <Link href="/bejelentkezes" className="inline-block py-2 text-sm text-muted-foreground hover:text-primary underline underline-offset-4">
-                Már van fiókod? Belépek
-              </Link>
+              <p className="text-sm text-[#F4F5EF]/65">
+                Ingyenes az ajánlatkérőknek · névtelen, amíg Ön nem dönt
+              </p>
+              <a href="#szakertoknek" className="py-2 text-sm text-[#C79F57] underline-offset-4 hover:underline">
+                Szakértő? Csatlakozzon a platformhoz
+              </a>
             </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Category tiles */}
-      <section className="py-16 md:py-20">
-        <div className="mx-auto max-w-[1200px] px-4">
-          <FadeIn>
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-center mb-10">
-              Válasszon szakterületet
-            </h2>
-          </FadeIn>
-          <Stagger className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6" staggerDelay={0.1}>
-            {TILES.map((tile) => {
-              const Icon = tile.icon;
-              const count = counts?.[tile.id] ?? 0;
-              return (
-                <StaggerItem key={tile.id}>
-                  <HoverLift>
-                    <Card
-                      className={`cursor-pointer bg-gradient-to-br ${tile.color} border-0 shadow-[var(--shadow-md)] transition-all`}
-                      onClick={() => setOpenDialog(tile.id)}
-                    >
-                      <CardContent className="p-6 text-center">
-                        <div className={`mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-xl bg-background shadow-sm ${tile.iconColor}`}>
-                          <Icon className="h-7 w-7" />
-                        </div>
-                        <h3 className="font-display text-lg font-bold mb-2">{tile.title}</h3>
-                        <p className="text-sm text-muted-foreground">{tile.description}</p>
-                      </CardContent>
-                    </Card>
-                  </HoverLift>
-                </StaggerItem>
-              );
-            })}
-          </Stagger>
+          )}
         </div>
       </section>
 
-      {/* Dialog for anonymous view */}
-      <Dialog open={!!openDialog} onOpenChange={() => setOpenDialog(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="font-display">
-              {openDialog ? TILES.find((t) => t.id === openDialog)?.title : ''}
-            </DialogTitle>
-          </DialogHeader>
-          <div className="py-4">
-            <p className="text-base text-center">
-              Jelenleg <span className="font-bold text-primary text-lg">{counts?.[openDialog ?? ''] ?? 0}</span>{' '}
-              {CATEGORY_LABELS[openDialog ?? ''] ?? 'szakértő'} érhető el a platformon.
-            </p>
-            <p className="text-sm text-muted-foreground text-center mt-3">
-              A részletes adatok és az ajánlatkérés regisztráció után elérhető.
-            </p>
-            <div className="mt-6 flex justify-center gap-3">
-              <Link href="/igeny">
-                <Button>Szakértőt keresek</Button>
+      {/* Szakterületek */}
+      <section className="py-16 md:py-24">
+        <div className="mx-auto max-w-[1000px] px-4">
+          <SectionTitle title="Szakterületek" />
+          <div className="grid grid-cols-1 sm:grid-cols-2">
+            {AREAS.map((a, i) => (
+              <Link
+                key={a.title}
+                href="/igeny"
+                className={[
+                  'group block border-border py-6 sm:px-8',
+                  i > 0 ? 'border-t' : '',
+                  i === 1 ? 'sm:border-t-0' : '',
+                  i % 2 === 0 ? 'sm:border-r sm:pl-0' : 'sm:pr-0',
+                ].join(' ')}
+              >
+                <h3 className="font-display text-xl font-semibold group-hover:text-gold-text">{a.title}</h3>
+                <p className="mt-2 text-sm text-muted-foreground">{a.desc}</p>
               </Link>
-              <Button variant="outline" onClick={() => setOpenDialog(null)}>Bezárás</Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* How it works */}
-      <section className="py-16 bg-muted/30">
-        <div className="mx-auto max-w-[1200px] px-4">
-          <FadeIn>
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-center mb-10">
-              Hogyan működik?
-            </h2>
-          </FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              { step: '1', title: 'Írja le igényét', desc: 'Töltse ki az űrlapot és adja meg, milyen szakértőt keres.' },
-              { step: '2', title: 'Kapjon ajánlatokat', desc: 'Ellenőrzött szakértők személyre szabott ajánlatokat küldenek.' },
-              { step: '3', title: 'Válasszon', desc: 'Hasonlítsa össze az ajánlatokat és válassza a legjobbat.' },
-            ].map((item) => (
-              <SlideIn key={item.step} from="bottom">
-                <Card className="text-center border-0 shadow-[var(--shadow-md)]">
-                  <CardContent className="p-6">
-                    <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary text-primary-foreground font-display font-bold text-xl">
-                      {item.step}
-                    </div>
-                    <h3 className="font-display text-lg font-bold mb-2">{item.title}</h3>
-                    <p className="text-sm text-muted-foreground">{item.desc}</p>
-                  </CardContent>
-                </Card>
-              </SlideIn>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Miért megbízható? */}
-      <section className="py-16 md:py-20">
-        <div className="mx-auto max-w-[1200px] px-4">
-          <FadeIn>
-            <h2 className="font-display text-2xl md:text-3xl font-bold tracking-tight text-center mb-3">
-              Miért megbízható?
-            </h2>
-            <p className="mx-auto mb-10 max-w-2xl text-center text-muted-foreground">
-              A háttérben mi gondoskodunk arról, hogy csak valódi, ellenőrzött szakemberek lássák az ön igényét – önnek nem kell keresgetnie.
-            </p>
-          </FadeIn>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {[
-              { icon: BadgeCheck, title: 'Ellenőrzött szakemberek', desc: 'Minden szolgáltatót kézzel ellenőrzünk: tevékenységi engedély, nyilvántartási szám és felelős személy alapján, mielőtt ajánlatot adhatnának.' },
-              { icon: Lock, title: 'Az ön adatai védettek', desc: 'Nincs nyilvános adatlap és kereshető profil. Elérhetőségeit csak az a szakember látja, akinek ajánlatát ön elfogadja.' },
-              { icon: FileCheck2, title: 'Átlátható ajánlatok', desc: 'Az ajánlatokat egy helyen, egyértelmű díjakkal hasonlíthatja össze, majd nyugodtan választhatja ki a legjobbat.' },
-            ].map((item) => (
-              <SlideIn key={item.title} from="bottom">
-                <Card className="h-full border-0 shadow-[var(--shadow-md)]">
-                  <CardContent className="p-6">
-                    <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                      <item.icon className="h-6 w-6" />
-                    </div>
-                    <h3 className="font-display text-lg font-bold mb-2">{item.title}</h3>
-                    <p className="text-sm text-muted-foreground">{item.desc}</p>
-                  </CardContent>
-                </Card>
-              </SlideIn>
+      {/* Hogyan működik */}
+      <section className="border-y border-border bg-card py-16 md:py-24">
+        <div className="mx-auto max-w-[1100px] px-4">
+          <SectionTitle title="Hogyan működik?" />
+          <ol className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+            {STEPS.map((s) => (
+              <li key={s.n} className="border-t border-primary pt-5">
+                <p className="font-display text-sm font-semibold text-gold-text">{s.n}</p>
+                <h3 className="mt-2 font-display text-xl font-semibold">{s.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{s.desc}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </section>
+
+      {/* Mintanézet: így néz ki a gyakorlatban */}
+      <section className="py-16 md:py-24">
+        <div className="mx-auto max-w-[1100px] px-4">
+          <SectionTitle
+            title="Így néz ki a gyakorlatban"
+            intro="Az ajánlatkérő ellenőrzött szakembereket lát, a szakemberek pedig strukturált igényt – a kapcsolatfelvételig mindkét fél névtelen."
+          />
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div className="rounded-lg border bg-card p-5 sm:p-6">
+              <p className="eyebrow mb-4">Minta · amit az ajánlatkérő lát</p>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="font-display text-lg font-semibold">Ajánlattevő 7F3K</p>
+                <p className="text-sm"><strong>450 000 Ft</strong> <span className="text-muted-foreground">nettó, egyszeri</span></p>
+              </div>
+              <dl className="mt-4 space-y-2 border-t pt-4 text-sm">
+                <div className="flex gap-2"><dt className="flex items-center gap-1.5 text-muted-foreground"><ShieldCheck className="h-4 w-4 text-gold-text" /> Ellenőrzött szakember</dt></div>
+                <div className="flex flex-wrap gap-x-2"><dt className="text-muted-foreground">Engedély:</dt><dd>adótanácsadó, nyilvántartásban szerepel</dd></div>
+                <div className="flex flex-wrap gap-x-2"><dt className="text-muted-foreground">Felelős személy:</dt><dd>ellenőrizve</dd></div>
+                <div className="flex items-center gap-1.5 text-muted-foreground"><MapPin className="h-4 w-4" /> Budapest</div>
+              </dl>
+              <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
+                Név és elérhetőség a kapcsolatfelvétel után. Igényenként legfeljebb három kapcsolatfelvétel.
+              </p>
+            </div>
+            <div className="rounded-lg border bg-card p-5 sm:p-6">
+              <p className="eyebrow mb-4">Minta · amit a szakember lát</p>
+              <p className="font-display text-lg font-semibold">Adózási szakértő · vállalkozás</p>
+              <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2 border-t pt-4 text-sm min-[400px]:grid-cols-2">
+                <div><dt className="text-muted-foreground">Cégforma</dt><dd>Kft., működő</dd></div>
+                <div><dt className="text-muted-foreground">Megbízás</dt><dd>eseti, projektdíj</dd></div>
+                <div><dt className="text-muted-foreground">Érintett terület</dt><dd>ingatlan apportja</dd></div>
+                <div><dt className="text-muted-foreground">Együttműködés</dt><dd>online</dd></div>
+                <div><dt className="text-muted-foreground">NAV-eljárás</dt><dd>nincs folyamatban</dd></div>
+                <div><dt className="text-muted-foreground">Ajánlattétel</dt><dd>7 napig, 16:00-ig</dd></div>
+              </dl>
+              <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
+                Az ügyfél neve és elérhetősége csak akkor látszik, ha az ügyfél kapcsolatba lép a szakemberrel.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Bizalom */}
+      <section className="border-t border-border bg-card py-16 md:py-24">
+        <div className="mx-auto max-w-[1100px] px-4">
+          <SectionTitle title="Miért megbízható?" />
+          <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+            {TRUST.map((t) => (
+              <div key={t.title} className="border-t border-border pt-5">
+                <h3 className="font-display text-xl font-semibold">{t.title}</h3>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{t.desc}</p>
+              </div>
             ))}
           </div>
         </div>
       </section>
+
+      {/* Szakértőknek */}
+      {!PROVIDER_IN_HERO && (
+        <section id="szakertoknek" className="section-dark scroll-mt-20 py-16 md:py-24">
+          <div className="mx-auto max-w-[1100px] px-4">
+            <SectionTitle
+              dark
+              eyebrow="Szakmai platform"
+              title="Szakértőknek"
+              intro="Komoly megbízások, ellenőrzött szakmai közegben. Ide csak tevékenységi engedéllyel rendelkező szakemberek kerülhetnek be."
+            />
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+              {[
+                {
+                  title: 'Strukturált igények',
+                  desc: 'Nem egy félmondatot kap, hanem részletes igényt: cégforma, megbízás jellege, érintett terület, határidő. Ha valami hiányzik, az ajánlat előtt kérdezhet.',
+                },
+                {
+                  title: 'Szűkebb kör, valódi esély',
+                  desc: 'Az ügyfél igényenként legfeljebb három ajánlattevővel léphet kapcsolatba. Ha Önnel lép kapcsolatba, Ön a legjobb három között van.',
+                },
+                {
+                  title: 'Egyenrangú szakmai közeg',
+                  desc: 'Könyvvizsgálók, adószakértők, ügyvédek és könyvelők – mindenki ugyanazon az ellenőrzésen megy át, mielőtt ajánlatot adhatna.',
+                },
+              ].map((p) => (
+                <div key={p.title} className="border-t border-white/15 pt-5">
+                  <h3 className="font-display text-xl font-semibold">{p.title}</h3>
+                  <p className="mt-3 text-sm leading-relaxed text-[#F4F5EF]/75">{p.desc}</p>
+                </div>
+              ))}
+            </div>
+            <div className="mx-auto mt-12 flex max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
+              <Link href="/szolgaltato-regisztracio" className="w-full sm:w-auto">
+                <Button variant="gold" size="lg" className="w-full">Szolgáltatóként csatlakozom</Button>
+              </Link>
+              <Link href="/bejelentkezes" className="w-full sm:w-auto">
+                <Button variant="outline-light" size="lg" className="w-full">Már van fiókom</Button>
+              </Link>
+            </div>
+          </div>
+        </section>
+      )}
     </>
   );
 }

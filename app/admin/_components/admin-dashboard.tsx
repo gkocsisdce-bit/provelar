@@ -154,9 +154,9 @@ export function AdminDashboard() {
         {/* Stats */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {[
-            { label: 'Szolgáltatók', value: stats?.professionals ?? 0, icon: Users, color: 'text-blue-600' },
+            { label: 'Szolgáltatók', value: stats?.professionals ?? 0, icon: Users, color: 'text-primary' },
             { label: 'Ügyfelek', value: stats?.clients ?? 0, icon: Users, color: 'text-emerald-600' },
-            { label: 'Aktív igények', value: stats?.activeRequests ?? 0, icon: FileText, color: 'text-violet-600' },
+            { label: 'Aktív igények', value: stats?.activeRequests ?? 0, icon: FileText, color: 'text-primary' },
             { label: 'Jóváhagyásra vár', value: stats?.pendingValidation ?? 0, icon: Clock, color: 'text-amber-600' },
           ].map((s) => (
             <Card key={s.label}>
@@ -364,7 +364,7 @@ export function AdminDashboard() {
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-center gap-3">
-                    <Eye className="h-8 w-8 text-sky-600" />
+                    <Eye className="h-8 w-8 text-gold-text" />
                     <div>
                       <p className="text-3xl font-bold">{analytics?.visitsSinceLaunch ?? 0}</p>
                       <p className="text-sm text-muted-foreground">Látogatás indulás óta</p>
@@ -376,7 +376,7 @@ export function AdminDashboard() {
               <Card>
                 <CardContent className="p-5">
                   <div className="flex items-center gap-3">
-                    <FileText className="h-8 w-8 text-violet-600" />
+                    <FileText className="h-8 w-8 text-primary" />
                     <div>
                       <p className="text-3xl font-bold">{analytics?.requestsTotal ?? 0}</p>
                       <p className="text-sm text-muted-foreground">Feladott keresések összesen</p>

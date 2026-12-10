@@ -22,14 +22,14 @@ export function Header() {
   const role = (session?.user as any)?.role;
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-lg">
+    <header className="section-dark sticky top-0 z-50 w-full border-b border-white/10">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark.svg" alt="" aria-hidden="true" className="h-8 w-auto" />
+          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="h-8 w-auto" />
           <span className="flex flex-col leading-tight">
-            <span className="font-display text-lg font-bold tracking-tight text-primary">{BRAND_NAME}</span>
-            <span className="hidden sm:block text-[11px] text-muted-foreground">{t('brand.tagline')}</span>
+            <span className="font-display text-lg font-semibold text-[#F4F5EF]">{BRAND_NAME}</span>
+            <span className="hidden sm:block text-xs text-[#F4F5EF]/65">{t('brand.tagline')}</span>
           </span>
         </Link>
 
@@ -38,19 +38,19 @@ export function Header() {
           {!session ? (
             <>
               <Link href="/bejelentkezes">
-                <Button size="sm">Bejelentkezés</Button>
+                <Button size="sm" variant="gold">Bejelentkezés</Button>
               </Link>
             </>
           ) : (
             <>
               <Link href={role === 'PROFESSIONAL' ? '/szolgaltato' : role === 'ADMIN' ? '/admin' : '/ugyfel'}>
-                <Button variant="ghost" size="sm">
+                <Button variant="ghost" size="sm" className="text-[#F4F5EF] hover:bg-white/10 hover:text-[#F4F5EF]">
                   <LayoutDashboard className="mr-1 h-4 w-4" /> Vezérlőpult
                 </Button>
               </Link>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline-light" size="sm">
                     <User className="mr-1 h-4 w-4" /> {session?.user?.name ?? 'Fiók'}
                   </Button>
                 </DropdownMenuTrigger>
@@ -65,26 +65,26 @@ export function Header() {
         </nav>
 
         {/* Mobile menu button */}
-        <button type="button" className="md:hidden -mr-2 p-3" aria-label={mobileOpen ? 'Menü bezárása' : 'Menü'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
+        <button type="button" className="md:hidden -mr-2 p-3 text-[#F4F5EF]" aria-label={mobileOpen ? 'Menü bezárása' : 'Menü'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
 
       {/* Mobile nav */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-border bg-background px-4 py-3 space-y-2">
+        <div className="md:hidden border-t border-white/10 px-4 py-3 space-y-2">
           {!session ? (
             <>
               <Link href="/bejelentkezes" className="block" onClick={() => setMobileOpen(false)}>
-                <Button className="w-full">Bejelentkezés</Button>
+                <Button variant="gold" className="w-full">Bejelentkezés</Button>
               </Link>
             </>
           ) : (
             <>
               <Link href={role === 'PROFESSIONAL' ? '/szolgaltato' : role === 'ADMIN' ? '/admin' : '/ugyfel'} className="block" onClick={() => setMobileOpen(false)}>
-                <Button variant="ghost" className="w-full justify-start">Vezérlőpult</Button>
+                <Button variant="ghost" className="w-full justify-start text-[#F4F5EF] hover:bg-white/10 hover:text-[#F4F5EF]">Vezérlőpult</Button>
               </Link>
-              <Button variant="ghost" className="w-full justify-start" onClick={() => { setMobileOpen(false); logout(); }}>
+              <Button variant="ghost" className="w-full justify-start text-[#F4F5EF] hover:bg-white/10 hover:text-[#F4F5EF]" onClick={() => { setMobileOpen(false); logout(); }}>
                 <LogOut className="mr-2 h-4 w-4" /> Kijelentkezés
               </Button>
             </>

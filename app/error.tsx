@@ -17,7 +17,7 @@ export default function Error({ error, reset }: { error: Error & { digest?: stri
       <Header />
       <main className="flex-1 flex items-center justify-center px-4 py-20">
         <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-lg bg-destructive/10 text-destructive">
             <AlertTriangle className="h-10 w-10" />
           </div>
           <h1 className="font-display text-2xl font-bold tracking-tight">Hiba történt</h1>

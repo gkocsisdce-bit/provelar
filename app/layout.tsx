@@ -1,4 +1,4 @@
-import { DM_Sans, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Inter, Source_Serif_4, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { ThemeProvider } from '@/components/theme-provider';
 import { Toaster } from '@/components/ui/sonner';
@@ -12,8 +12,8 @@ import { I18nProvider } from '@/components/i18n-provider';
 
 export const dynamic = 'force-dynamic';
 
-const dmSans = DM_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-sans' });
-const jakartaSans = Plus_Jakarta_Sans({ subsets: ['latin', 'latin-ext'], variable: '--font-display' });
+const dmSans = Inter({ subsets: ['latin', 'latin-ext'], variable: '--font-sans' });
+const jakartaSans = Source_Serif_4({ subsets: ['latin', 'latin-ext'], variable: '--font-display' });
 const jetbrainsMono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-mono' });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -59,7 +59,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           </div>
         )}
         <StructuredData market={market} />
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange>
+        <ThemeProvider attribute="class" defaultTheme="light" forcedTheme="light" disableTransitionOnChange>
           <Providers>
             <I18nProvider language={market.language}>
             {children}

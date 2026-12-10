@@ -10,7 +10,7 @@ export default function NotFound() {
       <Header />
       <main className="flex-1 flex items-center justify-center px-4 py-20">
         <div className="mx-auto max-w-md text-center">
-          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-2xl bg-primary/10 text-primary">
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Compass className="h-10 w-10" />
           </div>
           <p className="font-display text-5xl font-bold tracking-tight text-primary">404</p>

@@ -246,7 +246,7 @@ export function ProfessionalDashboard() {
           <button
             type="button"
             onClick={() => switchMode('offer')}
-            className={`flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all ${
+            className={`flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-all ${
               mode === 'offer' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
             }`}
           >
@@ -261,11 +261,11 @@ export function ProfessionalDashboard() {
           <button
             type="button"
             onClick={() => switchMode('seek')}
-            className={`flex items-center gap-3 rounded-xl border-2 p-4 text-left transition-all ${
+            className={`flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-all ${
               mode === 'seek' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
             }`}
           >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-background text-accent shadow-sm">
+            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-background text-gold-text">
               <Search className="h-5 w-5" />
             </div>
             <div>

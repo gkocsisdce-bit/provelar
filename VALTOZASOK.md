@@ -149,3 +149,10 @@
 - Ajánlat módosíthatósága: „Elküldve. Amíg az ügyfél nem nyitja meg, módosíthatja.”; a kiegészítés után mindenki egyszer módosíthat (a már megnyitott ajánlat is), az ügyfél ezt „A kiegészítés után módosítva” jelzéssel látja.
 - Kérdés-válasz: az ügyfél válaszmezője alatt tájékoztató és „Kiegészítést írok” gomb.
 - Tesztkörnyezet önfrissítése 5 percenként (deploy/staging/autoupdate.sh), alacsony prioritású építéssel.
+
+## Arculat: petrol – törtfehér – arany
+- Színek: petrol (#152324) fő szín, arany (#C79F57) csak kiemelésre, törtfehér alap, fehér kártyák vékony kerettel; árnyék nélkül, kis lekerekítéssel.
+- Betűk: Source Serif 4 a címekhez, Inter a szöveghez (magyar ékezetekkel).
+- Sötét fejléc és lábléc világos logóval (public/logo-mark-light.svg).
+- Új nyitóoldal: álló (nem animált) sötét nyitókép egy fő gombbal; szakterületek 2×2 vonalas rácsban; „Hogyan működik” az új folyamattal; mintanézet (névtelen ajánlat és strukturált igény); bizalom; külön sötét szekció a szakértőknek.
+- Visszaállítás: app/_components/home-content.tsx → PROVIDER_IN_HERO = true esetén a „Szakértő vagyok” újra a nyitóképben áll, két oszlopban.

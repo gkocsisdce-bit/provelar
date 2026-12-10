@@ -10,7 +10,7 @@ export default function Loading() {
         <div className="mx-auto max-w-[760px] px-4">
           <Skeleton className="mb-2 h-9 w-72 max-w-full" />
           <Skeleton className="mb-8 h-5 w-full" />
-          <div className="rounded-xl border bg-card p-6 shadow-sm">
+          <div className="rounded-lg border bg-card p-6 shadow-sm">
             <Skeleton className="mb-4 h-6 w-48" />
             <div className="space-y-4">
               {Array.from({ length: 5 }).map((_, i) => (
