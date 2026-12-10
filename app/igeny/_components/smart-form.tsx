@@ -376,6 +376,10 @@ export function SmartForm() {
     setForm((prev: FormData) => ({ ...prev, feeByBranch: { ...prev.feeByBranch, [branch]: val } }));
   };
 
+  // A dátumválasztó naptár kiválasztás után bezárul (mobilon különben a gombokat takarja).
+  const [deadlineOpen, setDeadlineOpen] = useState(false);
+  const [reportOpen, setReportOpen] = useState(false);
+
   const canNext = () => {
     // Item 6: NAV eljárás mező kötelező (ha könyvelés/adó ág); „Igen” esetén a leírás is.
     const navRequired = hasAccountant || hasTax;
@@ -967,7 +971,7 @@ export function SmartForm() {
 
         <div>
           <Label>Mikortól kéri a szolgáltatást?</Label>
-          <Input value={form.neededFrom} onChange={(e: any) => update('neededFrom', e.target.value)} placeholder="pl. azonnal / 2026. január" />
+          <Input value={form.neededFrom} onChange={(e: any) => update('neededFrom', e.target.value)} placeholder="pl. azonnal / jövő hónaptól" />
         </div>
 
         {(hasAccountant || hasTax) && (
@@ -1357,7 +1361,7 @@ export function SmartForm() {
       <div className="space-y-4">
         <Label className="text-base font-semibold">Ajánlati határidő</Label>
         <p className="text-sm text-muted-foreground">Meddig várja az ajánlatokat?</p>
-        <Popover>
+        <Popover open={deadlineOpen} onOpenChange={setDeadlineOpen}>
           <PopoverTrigger asChild>
             <Button variant="outline" className="w-full justify-start text-left">
               <CalendarIcon className="mr-2 h-4 w-4" />
@@ -1368,7 +1372,7 @@ export function SmartForm() {
             <Calendar
               mode="single"
               selected={selectedDate}
-              onSelect={(d: Date | undefined) => update('deadline', d?.toISOString() ?? '')}
+              onSelect={(d: Date | undefined) => { update('deadline', d?.toISOString() ?? ''); setDeadlineOpen(false); }}
               disabled={(date: Date) => date < new Date()}
             />
           </PopoverContent>
@@ -1381,7 +1385,7 @@ export function SmartForm() {
           <div className="space-y-2 pt-2">
             <Label className="text-base font-semibold">Teljesítés céldátuma</Label>
             <p className="text-sm text-muted-foreground">Mikorra kell elkészülnie a kért szakvéleménynek / jelentésnek / dokumentációnak? (opcionális)</p>
-            <Popover>
+            <Popover open={reportOpen} onOpenChange={setReportOpen}>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-start text-left">
                   <CalendarIcon className="mr-2 h-4 w-4" />
@@ -1392,7 +1396,7 @@ export function SmartForm() {
                 <Calendar
                   mode="single"
                   selected={reportDate}
-                  onSelect={(d: Date | undefined) => update('reportDeadline', d?.toISOString() ?? '')}
+                  onSelect={(d: Date | undefined) => { update('reportDeadline', d?.toISOString() ?? ''); setReportOpen(false); }}
                   disabled={(date: Date) => date < new Date()}
                 />
               </PopoverContent>
@@ -1626,7 +1630,7 @@ export function SmartForm() {
         </div>
         <div>
           <Label>Mikortól kéri a szolgáltatást?</Label>
-          <Input value={form.neededFrom} onChange={(e: any) => update('neededFrom', e.target.value)} placeholder="pl. azonnal / 2026. január" />
+          <Input value={form.neededFrom} onChange={(e: any) => update('neededFrom', e.target.value)} placeholder="pl. azonnal / jövő hónaptól" />
         </div>
         {form.hasTaxNumber && hasAccountant && (
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">

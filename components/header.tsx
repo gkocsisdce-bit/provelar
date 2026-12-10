@@ -65,7 +65,7 @@ export function Header() {
         </nav>
 
         {/* Mobile menu button */}
-        <button className="md:hidden p-2" onClick={() => setMobileOpen(!mobileOpen)}>
+        <button type="button" className="md:hidden -mr-2 p-3" aria-label={mobileOpen ? 'Menü bezárása' : 'Menü'} aria-expanded={mobileOpen} onClick={() => setMobileOpen(!mobileOpen)}>
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>

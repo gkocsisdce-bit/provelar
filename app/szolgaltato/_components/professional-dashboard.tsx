@@ -57,6 +57,12 @@ const MY_OFFER_STATUS: Record<string, { label: string; variant: 'default' | 'sec
   DECLINED: { label: 'Nem választották', variant: 'outline', hint: 'Az ügyfél másik ajánlatot választott, vagy lezárta a keresést.' },
 };
 
+// Az ügyfél megnevezése a szolgáltatói nézetben: név csak elfogadott ajánlat után, addig a típusa.
+function clientLabel(req: any): string {
+  if (req?.user?.name) return req.user.name;
+  return req?.entityType === 'ORG' ? 'Vállalkozás' : req?.entityType === 'INDIVIDUAL' ? 'Magánszemély' : 'Ügyfél';
+}
+
 export function ProfessionalDashboard() {
   const [profile, setProfile] = useState<any>(null);
   const [requests, setRequests] = useState<any[]>([]);
@@ -281,8 +287,8 @@ export function ProfessionalDashboard() {
 
         {/* Status card */}
         <Card>
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
+          <CardContent className="pt-4 sm:pt-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <ShieldCheck className="h-8 w-8 text-primary" />
                 <div>
@@ -294,7 +300,7 @@ export function ProfessionalDashboard() {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-4">
+              <div className="flex flex-wrap items-center gap-4">
                 {profile?.subscription && (
                   <div className="text-right">
                     <p className="text-sm text-muted-foreground">Előfizetés</p>
@@ -498,7 +504,7 @@ export function ProfessionalDashboard() {
                     <StaggerItem key={req?.id}>
                       <Card className="shadow-[var(--shadow-sm)]">
                         <CardHeader className="pb-2">
-                          <div className="flex items-center justify-between">
+                          <div className="flex flex-wrap items-center justify-between gap-3">
                             <CardTitle className="text-base">
                               {(req?.categories ?? []).map((c: string) => CATEGORY_MAP[c] ?? c).join(', ')}
                             </CardTitle>
@@ -519,7 +525,7 @@ export function ProfessionalDashboard() {
                             </div>
                           </div>
                           <CardDescription className="mt-1">
-                            {req?.user?.name} &middot; {FEE_LABELS[req?.feeType] ?? req?.feeType}
+                            {clientLabel(req)} &middot; {FEE_LABELS[req?.feeType] ?? req?.feeType}
                           </CardDescription>
                         </CardHeader>
                         <CardContent>
@@ -614,7 +620,7 @@ export function ProfessionalDashboard() {
                                     <Badge variant={st.variant}>{st.label}</Badge>
                                   </div>
                                   <p className="text-sm text-muted-foreground mt-0.5">
-                                    {req?.user?.name} &middot; Beküldve: <SafeDate date={offer?.createdAt} options={{ dateStyle: 'medium' }} />
+                                    {clientLabel(req)} &middot; Beküldve: <SafeDate date={offer?.createdAt} options={{ dateStyle: 'medium' }} />
                                   </p>
                                   <p className="text-sm mt-2">
                                     {joint ? (
@@ -647,7 +653,7 @@ export function ProfessionalDashboard() {
         {/* Szolgáltatót keresek mód */}
         {mode === 'seek' && (
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-muted-foreground">
                 Indítson saját keresést és kezelje a kapott ajánlatokat – ugyanúgy, mint egy ügyfél.
               </p>
@@ -673,7 +679,7 @@ export function ProfessionalDashboard() {
                   <StaggerItem key={req?.id}>
                     <Card className="shadow-[var(--shadow-md)]">
                       <CardHeader className="pb-3">
-                        <div className="flex items-center justify-between">
+                        <div className="flex flex-wrap items-center justify-between gap-3">
                           <CardTitle className="text-lg">
                             {(req?.categories ?? []).map((c: string) => CATEGORY_MAP[c] ?? c).join(', ')}
                           </CardTitle>
@@ -905,7 +911,7 @@ export function ProfessionalDashboard() {
                     <p className="text-sm text-muted-foreground">Megkeresés</p>
                     <p className="font-medium">
                       {(req?.categories ?? []).map((c: string) => CATEGORY_MAP[c] ?? c).join(', ')}
-                      {req?.user?.name ? ` · ${req.user.name}` : ''}
+                      {` · ${clientLabel(req)}`}
                     </p>
                     {req?.description && (
                       <p className="text-sm text-muted-foreground mt-1 whitespace-pre-wrap">{req.description}</p>

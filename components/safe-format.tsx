@@ -12,8 +12,9 @@ import { useMounted } from '@/components/client-only'
  * locale/timezone after mount (safe: wrapped in suppressHydrationWarning).
  */
 
-const DEFAULT_LOCALE = 'en-US'
-const DEFAULT_TIME_ZONE = 'UTC'
+// Alapértelmezés: magyar formátum és budapesti idő (más piacoknál a hívó adja meg a locale-t).
+const DEFAULT_LOCALE = 'hu-HU'
+const DEFAULT_TIME_ZONE = 'Europe/Budapest'
 
 type SafeDateProps = {
   date: Date | string | number

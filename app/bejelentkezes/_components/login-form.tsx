@@ -1,8 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { signIn } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { signIn, getSession } from 'next-auth/react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,7 +14,6 @@ export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +29,14 @@ export function LoginForm() {
       } else {
         toast.success('Sikeres bejelentkezés!');
         const callbackUrl = new URLSearchParams(window.location.search).get('callbackUrl');
-        router.replace(callbackUrl && callbackUrl.startsWith('/') ? callbackUrl : '/');
+        let target = callbackUrl && callbackUrl.startsWith('/') && !callbackUrl.startsWith('//') ? callbackUrl : '';
+        if (!target) {
+          const role = ((await getSession())?.user as any)?.role;
+          target = role === 'ADMIN' ? '/admin' : role === 'PROFESSIONAL' ? '/szolgaltato' : '/ugyfel';
+        }
+        // Teljes oldalbetöltés: így a fejléc és minden oldal biztosan a belépett állapotot mutatja.
+        window.location.assign(target);
+        return;
       }
     } catch {
       toast.error('Hiba történt a bejelentkezés során');

@@ -366,7 +366,16 @@ export async function GET(request: Request) {
       // Közös szabály (lib/eligibility): célország, szakterület, nyelv, határon átnyúló kérés, terület.
       return isEligible(r, professional);
     });
-    return NextResponse.json(filtered.map(withEffectiveStatus));
+    // Az ügyfél neve csak akkor látszik a szolgáltatónak, ha az ügyfél az ő ajánlatát elfogadta
+    // (addig az ügyfél névtelen – ezt ígérjük a főoldalon is).
+    return NextResponse.json(
+      filtered.map((r: any) => {
+        const out: any = withEffectiveStatus(r);
+        const accepted = (r.offers ?? []).some((o: any) => o.status === 'ACCEPTED');
+        if (!accepted) out.user = null;
+        return out;
+      }),
+    );
   } catch (error: any) {
     console.error('Service request fetch error:', error);
     return NextResponse.json({ error: 'Szerverhiba' }, { status: 500 });

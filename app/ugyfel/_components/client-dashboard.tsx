@@ -127,7 +127,7 @@ export function ClientDashboard() {
   return (
     <FadeIn>
       <div className="space-y-6">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-bold tracking-tight">Ügyfél vezérlőpult</h1>
             <p className="text-muted-foreground">Kövesse igényeit és a beérkező ajánlatokat</p>
@@ -161,7 +161,7 @@ export function ClientDashboard() {
                 {group.map((req: any) => (
                 <Card key={req?.id} className="shadow-[var(--shadow-md)]">
                   <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
                       <CardTitle className="text-lg">
                         {(req?.categories ?? []).map((c: string) => CATEGORY_MAP[c] ?? c).join(', ')}
                       </CardTitle>

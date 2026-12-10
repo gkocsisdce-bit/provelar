@@ -98,7 +98,8 @@ function buildSections(req: any): Section[] {
   if (req?.maxDistanceKm) geoParts.push(`max. ${req.maxDistanceKm} km`);
   push(base, 'Területi igény', geoParts.length ? geoParts.join(' – ') : null);
   if (req?.remoteAccepted) push(base, 'Munkavégzés módja', req.remoteAccepted === 'ONLINE' || req.remoteAccepted === 'online' ? 'Online is megfelel' : 'Csak személyes');
-  push(base, 'Teljesítés céldátuma', req?.deadline ? <SafeDate date={req.deadline} options={{ dateStyle: 'medium' }} /> : null);
+  push(base, 'Ajánlattételi határidő', req?.deadline ? <><SafeDate date={req.extendedDeadline || req.deadline} options={{ dateStyle: 'medium' }} />, 16:00</> : null);
+  push(base, 'Teljesítés céldátuma', req?.reportDeadline ? <SafeDate date={req.reportDeadline} options={{ dateStyle: 'medium' }} /> : null);
   push(base, 'Határon átnyúló vonatkozás', yesNo(req?.crossBorder));
   if (req?.crossBorder) push(base, 'Érintett ország(ok)', req?.crossBorderCountries);
   if (base.length) sections.push({ title: 'Alap adatok', items: base });
@@ -145,7 +146,6 @@ function buildSections(req: any): Section[] {
   // --- 4) Könyvvizsgálat ---
   const aud: Item[] = [];
   if ((req?.auditServices ?? []).length > 0) push(aud, 'Eseti szolgáltatások', req.auditServices.join(', '));
-  push(aud, 'Jelentés / szakvélemény határideje', req?.reportDeadline ? <SafeDate date={req.reportDeadline} options={{ dateStyle: 'medium' }} /> : null);
   if (aud.length) sections.push({ title: 'Könyvvizsgálat', items: aud });
 
   // --- 5) Jogi ---

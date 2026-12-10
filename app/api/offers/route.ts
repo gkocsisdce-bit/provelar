@@ -136,7 +136,7 @@ export async function POST(request: Request) {
           subject: `Új ajánlat érkezett a kérésére – ${BRAND_NAME}`,
           body: `
             <p>Kedves ${owner.name || 'Ügyfél'}!</p>
-            <p>Új ajánlat érkezett a leadott igényére a <strong>${(sr.categories ?? []).map((c) => CATEGORY_MAP[c] ?? c).join(', ')}</strong> területen.</p>
+            <p>Új ajánlat érkezett a leadott igényére (<strong>${(sr.categories ?? []).map((c) => CATEGORY_MAP[c] ?? c).join(', ')}</strong>).</p>
             <p>A <strong>${professional.companyName || professional.responsiblePerson || 'egy szolgáltató'}</strong> küldött ajánlatot. Az ajánlat részleteit és az elérhetőséget a vezérlőpulton tekintheti meg${link ? `: <a href="${link}">${link}</a>` : '.'}</p>
             <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
           `,
