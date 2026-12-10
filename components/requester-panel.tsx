@@ -220,16 +220,16 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                     </div>
                     <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted-foreground">
                       {closed ? (
-                        <span>{CLOSE_TEXT[req.closeReason] ?? 'Lezárva'}</span>
+                        <span>{CLOSE_TEXT[req.closeReason] ?? (offers.some((x: any) => x.status === 'ACCEPTED') ? CLOSE_TEXT.AWARDED : '')}</span>
                       ) : req.phase === 'DECISION' ? (
                         <span className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" /> Döntési idő:{' '}
-                          {req.decisionDeadline ? <SafeDate date={req.decisionDeadline} options={{ dateStyle: 'medium' }} /> : '–'}
+                          <Clock className="h-3.5 w-3.5" />
+                          <span>Döntési idő: {req.decisionDeadline ? <SafeDate date={req.decisionDeadline} options={{ dateStyle: 'medium' }} /> : '–'}</span>
                         </span>
                       ) : (
                         <span className="flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" /> Ajánlattétel:{' '}
-                          {req.offerCutoff ? <><SafeDate date={req.offerCutoff} options={{ dateStyle: 'medium' }} />, 16:00-ig</> : 'határidő nélkül'}
+                          <Clock className="h-3.5 w-3.5" />
+                          <span>Ajánlattétel: {req.offerCutoff ? <><SafeDate date={req.offerCutoff} options={{ dateStyle: 'medium' }} /> 16:00-ig</> : 'határidő nélkül'}</span>
                         </span>
                       )}
                       <span className="flex items-center gap-1"><MessageSquare className="h-3.5 w-3.5" /> {offers.length} ajánlat</span>

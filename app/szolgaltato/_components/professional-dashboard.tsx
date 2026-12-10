@@ -508,7 +508,7 @@ export function ProfessionalDashboard() {
                               {req?.thread?.unread > 0 && <Badge variant="secondary">{req.thread.unread} új üzenet</Badge>}
                               <span className="text-xs text-muted-foreground flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
-                                {req?.status === 'CLOSED' ? 'Lezárva' : deadline ? <>Ajánlattétel: <SafeDate date={deadline} options={{ dateStyle: 'medium' }} />, 16:00-ig</> : 'Nincs határidő'}
+                                {req?.status === 'CLOSED' ? 'Lezárva' : deadline ? <span>Ajánlattétel: <SafeDate date={deadline} options={{ dateStyle: 'medium' }} /> 16:00-ig</span> : 'Nincs határidő'}
                               </span>
                             </div>
                           </div>

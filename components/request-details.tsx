@@ -98,7 +98,7 @@ function buildSections(req: any): Section[] {
   if (req?.maxDistanceKm) geoParts.push(`max. ${req.maxDistanceKm} km`);
   push(base, 'Területi igény', geoParts.length ? geoParts.join(' – ') : null);
   if (req?.remoteAccepted) push(base, 'Munkavégzés módja', req.remoteAccepted === 'ONLINE' || req.remoteAccepted === 'online' ? 'Online is megfelel' : 'Csak személyes');
-  push(base, 'Ajánlattételi határidő', req?.deadline ? <><SafeDate date={req.extendedDeadline || req.deadline} options={{ dateStyle: 'medium' }} />, 16:00</> : null);
+  push(base, 'Ajánlattételi határidő', req?.deadline ? <><SafeDate date={req.extendedDeadline || req.deadline} options={{ dateStyle: 'medium' }} /> 16:00</> : null);
   push(base, 'Teljesítés céldátuma', req?.reportDeadline ? <SafeDate date={req.reportDeadline} options={{ dateStyle: 'medium' }} /> : null);
   push(base, 'Határon átnyúló vonatkozás', yesNo(req?.crossBorder));
   if (req?.crossBorder) push(base, 'Érintett ország(ok)', req?.crossBorderCountries);
