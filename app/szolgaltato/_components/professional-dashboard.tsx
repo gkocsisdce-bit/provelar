@@ -307,41 +307,53 @@ export function ProfessionalDashboard() {
           </CardContent>
         </Card>
 
-        {/* Engedélyek és felelős személyek */}
+        {/* Engedélyek és felelős személyek – alapból összecsukva, hogy telefonon ne tolja le az ügyféligényeket */}
         {(profile?.licenses ?? []).length > 0 && (
           <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <ShieldCheck className="h-4 w-4 text-primary" /> Engedélyeim és felelős személyek
-              </CardTitle>
-              <CardDescription>
-                A regisztráció során megadott tevékenységi engedélyek, nyilvántartási számok és az egyes engedélyekhez megadott felelős személyek. Módosításhoz használja a „Profil szerkesztése” gombot.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid gap-3 sm:grid-cols-2">
-                {[...(profile?.licenses ?? [])]
-                  .sort((a: any, b: any) => (b?.isPrimary ? 1 : 0) - (a?.isPrimary ? 1 : 0))
-                  .map((lic: any) => (
-                    <div key={lic?.id} className="rounded-lg border bg-muted/30 p-3">
-                      <div className="flex items-center justify-between gap-2">
-                        <p className="font-medium text-sm">{LICENSE_LABELS[lic?.licenseType] ?? lic?.licenseType}</p>
-                        {lic?.isPrimary && <Badge variant="secondary">Elsődleges</Badge>}
+            <details className="group">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-4 sm:p-6">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 font-semibold">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-primary" /> Engedélyeim és felelős személyek
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground break-words">
+                    {[...(profile?.licenses ?? [])]
+                      .sort((a: any, b: any) => (b?.isPrimary ? 1 : 0) - (a?.isPrimary ? 1 : 0))
+                      .map((lic: any) => LICENSE_LABELS[lic?.licenseType] ?? lic?.licenseType)
+                      .join(', ')}
+                  </p>
+                </div>
+                <span className="mt-0.5 shrink-0 text-sm text-primary group-open:hidden">Részletek ▾</span>
+                <span className="mt-0.5 hidden shrink-0 text-sm text-primary group-open:inline">Bezárás ▴</span>
+              </summary>
+              <CardContent className="pt-0">
+                <p className="mb-3 text-sm text-muted-foreground">
+                  A regisztráció során megadott tevékenységi engedélyek, nyilvántartási számok és az egyes engedélyekhez megadott felelős személyek. Módosításhoz használja a „Profil szerkesztése” gombot.
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[...(profile?.licenses ?? [])]
+                    .sort((a: any, b: any) => (b?.isPrimary ? 1 : 0) - (a?.isPrimary ? 1 : 0))
+                    .map((lic: any) => (
+                      <div key={lic?.id} className="rounded-lg border bg-muted/30 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-medium text-sm">{LICENSE_LABELS[lic?.licenseType] ?? lic?.licenseType}</p>
+                          {lic?.isPrimary && <Badge variant="secondary">Elsődleges</Badge>}
+                        </div>
+                        <dl className="mt-2 space-y-1 text-sm">
+                          <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
+                            <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Nyilvántartási szám:</dt>
+                            <dd className="font-medium">{lic?.licenseNumber || '—'}</dd>
+                          </div>
+                          <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
+                            <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Felelős személy:</dt>
+                            <dd className="font-medium">{lic?.responsiblePerson || '—'}</dd>
+                          </div>
+                        </dl>
                       </div>
-                      <dl className="mt-2 space-y-1 text-sm">
-                        <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
-                          <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Nyilvántartási szám:</dt>
-                          <dd className="font-medium">{lic?.licenseNumber || '—'}</dd>
-                        </div>
-                        <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
-                          <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Felelős személy:</dt>
-                          <dd className="font-medium">{lic?.responsiblePerson || '—'}</dd>
-                        </div>
-                      </dl>
-                    </div>
-                  ))}
-              </div>
-            </CardContent>
+                    ))}
+                </div>
+              </CardContent>
+            </details>
           </Card>
         )}
 
