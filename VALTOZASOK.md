@@ -173,3 +173,10 @@
 - Jelszószabályok (legalább 12 karakter, kis- és nagybetű, szám, nincs szóköz az elején/végén) élő zöld/piros jelzéssel; megerősítő mező egyezés-jelzéssel; szemecske; Caps Lock-figyelmeztetés. Ügyfél- és szolgáltatói regisztráció, jelszó-visszaállítás; belépésnél szemecske és Caps Lock. A szerver is ellenőrzi. Meglévő jelszavak érvényesek maradnak.
 - Jelszó-visszaállítás: érvénytelen/régebbi link azonnal látszik; sikeres csere után külön oldal, kiléptetés; értesítő levél a jelszó megváltozásáról.
 - Admin: „Felhasználók” fül – név/cég, típus, előfizetés, e-mail, szakterületek, regisztráció, legutóbb itt járt; keresés, szűrés, Excel (CSV) letöltés.
+
+## Megyénkénti indulás
+- Ügyfél: amíg nem minden megye nyitott, az ajánlatkérés elején megadja a megyéjét. Nyitott megyében jön az űrlap, zárt megyében feliratkozhat az indulási értesítésre (hozzájárulással, visszaigazoló levéllel, leiratkozással). A szerver is ellenőrzi.
+- Meghívó link: zárt megyéből is lehet ajánlatot kérni (kontrollált tesztelés). Az admin bármikor újat készíthet.
+- Szolgáltató: a regisztrációs oldalon és a vezérlőpulton tájékoztató a megyénkénti indulásról és a saját működési területének állapotáról; megnyitáskor automatikus levél.
+- Admin, „Indulás” fül: megyénként a szolgáltatók száma szakterületenként és a váró ügyfelek; egy kattintásos megnyitás (megyénként vagy országosan) értesítéssel; visszazárás; feliratkozók listája és CSV.
+- Adatvédelmi tájékoztató: új sor a feliratkozásról. Az értesítés után 30 nappal a cím törlődik.

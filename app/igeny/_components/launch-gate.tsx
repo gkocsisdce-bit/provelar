@@ -1,0 +1,181 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { CATEGORIES } from '@/lib/constants';
+import { SmartForm } from './smart-form';
+
+const KEY = 'pv_launch_county';
+
+/**
+ * Indulási kapu: amíg nem minden megye nyitott, az ügyfél előbb megadja a megyéjét.
+ * Nyitott megyében jön az ajánlatkérő űrlap, zárt megyében a feliratkozás az értesítésre.
+ */
+export function LaunchGate({ counties, openCounties }: { counties: string[]; openCounties: string[] }) {
+  const [county, setCounty] = useState('');
+  const [confirmed, setConfirmed] = useState(false);
+
+  // Oldalfrissítés után ne kelljen újra kiválasztani.
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(KEY);
+      if (saved && counties.includes(saved)) {
+        setCounty(saved);
+        setConfirmed(true);
+      }
+    } catch {
+      /* a böngésző tiltja a tárolást */
+    }
+  }, [counties]);
+
+  const confirm = () => {
+    if (!county) return;
+    try { sessionStorage.setItem(KEY, county); } catch { /* ignore */ }
+    setConfirmed(true);
+  };
+  const change = () => {
+    try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
+    setConfirmed(false);
+  };
+
+  if (confirmed && openCounties.includes(county)) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          Megye: <strong className="text-foreground">{county}</strong>{' '}
+          <button type="button" onClick={change} className="underline underline-offset-4 hover:text-foreground">módosítás</button>
+        </p>
+        <SmartForm launchCounty={county} />
+      </div>
+    );
+  }
+
+  if (confirmed) return <WaitlistForm county={county} onChange={change} />;
+
+  return (
+    <Card className="mx-auto max-w-lg">
+      <CardHeader>
+        <CardTitle className="font-display text-2xl">Szakértőt keresek</CardTitle>
+        <CardDescription>
+          A ProVelar megyénként indul. Kérjük, adja meg, melyik megyében működik a vállalkozása, illetve – magánszemélyként – hol él.
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div>
+          <Label htmlFor="launch-county">Megye *</Label>
+          <Select value={county} onValueChange={setCounty}>
+            <SelectTrigger id="launch-county" className="mt-1"><SelectValue placeholder="Válasszon megyét" /></SelectTrigger>
+            <SelectContent>
+              {counties.map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+        <Button className="w-full" onClick={confirm} disabled={!county}>Tovább</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
+function WaitlistForm({ county, onChange }: { county: string; onChange: () => void }) {
+  const [email, setEmail] = useState('');
+  const [cats, setCats] = useState<string[]>([]);
+  const [consent, setConsent] = useState(false);
+  const [website, setWebsite] = useState(''); // rejtett mező (robotszűrő)
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [done, setDone] = useState(false);
+
+  const toggle = (id: string) => setCats((p) => (p.includes(id) ? p.filter((c) => c !== id) : [...p, id]));
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setError('');
+    if (!consent) { setError('Kérjük, jelölje be, hogy értesítést kér.'); return; }
+    setBusy(true);
+    try {
+      const r = await fetch('/api/waitlist', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, county, categories: cats, consent, website }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok) setError(d?.error || 'Nem sikerült. Kérjük, próbálja újra.');
+      else setDone(true);
+    } catch {
+      setError('Nem sikerült. Kérjük, próbálja újra.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (done) {
+    return (
+      <Card className="mx-auto max-w-lg">
+        <CardHeader>
+          <CardTitle className="font-display text-2xl">Köszönjük, feliratkozott</CardTitle>
+          <CardDescription>
+            Amint {county} területén is kérhet ajánlatot, egyetlen levélben értesítjük. A feliratkozásról visszaigazoló levelet küldtünk.
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
+
+  return (
+    <Card className="mx-auto max-w-lg">
+      <CardHeader>
+        <CardTitle className="font-display text-2xl">Hamarosan indul: {county}</CardTitle>
+        <CardDescription className="space-y-2">
+          <span className="block">
+            A ProVelar most indul. Jelenleg a szakértők csatlakoznak, és amint {county} területén elegendő ellenőrzött szakember
+            regisztrált, itt is kérhet ajánlatot.
+          </span>
+          <span className="block">Ha megadja e-mail-címét, értesítjük, amint ajánlatot kérhet.</span>
+        </CardDescription>
+        <p className="text-sm">
+          <button type="button" onClick={onChange} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">Másik megyét választok</button>
+        </p>
+      </CardHeader>
+      <CardContent>
+        <form onSubmit={submit} className="space-y-4">
+          <div>
+            <Label htmlFor="wl-email">E-mail-cím *</Label>
+            <Input id="wl-email" type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} placeholder="pelda@email.hu" className="mt-1" autoComplete="email" />
+          </div>
+          <fieldset>
+            <legend className="text-sm font-medium">Milyen szakértőre lesz szüksége? <span className="font-normal text-muted-foreground">(nem kötelező)</span></legend>
+            <div className="mt-2 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
+              {CATEGORIES.map((c) => (
+                <label key={c.id} className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded border px-3 text-sm">
+                  <Checkbox checked={cats.includes(c.id)} onCheckedChange={() => toggle(c.id)} />
+                  {c.label}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div aria-hidden className="absolute left-[-10000px] h-0 w-0 overflow-hidden">
+            <label>Weboldal<input tabIndex={-1} autoComplete="off" value={website} onChange={(e) => setWebsite(e.target.value)} /></label>
+          </div>
+          <label className="flex cursor-pointer items-start gap-2 text-sm">
+            <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
+            <span>
+              Hozzájárulok, hogy a ProVelar e-mailben értesítsen, amikor megyémben elindul az ajánlatkérés. Az értesítés után a címet
+              töröljük; bármikor leiratkozhatok. Részletek: <Link href="/adatvedelem" target="_blank" className="underline">adatvédelmi tájékoztató</Link>.
+            </span>
+          </label>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <Button type="submit" className="w-full" disabled={busy}>Értesítést kérek</Button>
+        </form>
+        <p className="mt-6 border-t pt-4 text-sm text-muted-foreground">
+          Szakértő? <Link href="/szolgaltato-regisztracio" className="text-foreground underline underline-offset-4">Csatlakozzon szolgáltatóként</Link> – a regisztráció már nyitva van.
+        </p>
+      </CardContent>
+    </Card>
+  );
+}

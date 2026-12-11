@@ -209,5 +209,7 @@ export async function processWorkflow(now = new Date(), opts: { forceDigest?: bo
   });
   // Lejárt egykattintásos linkek törlése.
   await prisma.actionToken.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
+  // Indulási feliratkozók: az értesítés után 30 nappal töröljük a címet (adatvédelmi tájékoztató!).
+  await prisma.waitlist.deleteMany({ where: { notifiedAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
   return { digests, reminders, closed, insurance };
 }

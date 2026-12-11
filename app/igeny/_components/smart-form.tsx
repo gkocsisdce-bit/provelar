@@ -199,7 +199,7 @@ function PrivacyNote() {
   );
 }
 
-export function SmartForm() {
+export function SmartForm({ launchCounty, invite }: { launchCounty?: string; invite?: string } = {}) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormData>(defaultForm);
@@ -432,7 +432,7 @@ export function SmartForm() {
     const reqRes = await fetch('/api/service-requests', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form),
+      body: JSON.stringify({ ...form, launchCounty, invite }),
     });
     const reqData = await reqRes.json();
     if (!reqRes.ok) {

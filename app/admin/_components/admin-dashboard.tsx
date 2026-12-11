@@ -22,6 +22,7 @@ const PROF_STATUS: Record<string, { label: string; variant: 'default' | 'seconda
 };
 import { FadeIn } from '@/components/ui/animate';
 import { AdminUsers } from './admin-users';
+import { AdminLaunch } from './admin-launch';
 import { toast } from 'sonner';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { SafeDate } from '@/components/safe-format';
@@ -190,6 +191,7 @@ export function AdminDashboard() {
             <TabsTrigger value="pending">Jóváhagyás ({pendingProfessionals.length})</TabsTrigger>
             <TabsTrigger value="all" className="gap-1.5">Összes szolgáltató ({allProfessionals.length}){(stats?.unreadMessages ?? 0) > 0 && <Badge variant="destructive" className="px-1.5 py-0 text-[10px] leading-4">{stats.unreadMessages}</Badge>}</TabsTrigger>
             <TabsTrigger value="users">Felhasználók</TabsTrigger>
+            <TabsTrigger value="launch">Indulás</TabsTrigger>
             <TabsTrigger value="risk">Risk Flag ({riskFlags.length})</TabsTrigger>
             <TabsTrigger value="requests">Igények ({requests.length})</TabsTrigger>
             <TabsTrigger value="stats">Statisztika</TabsTrigger>
@@ -303,6 +305,10 @@ export function AdminDashboard() {
 
           <TabsContent value="users" className="mt-4">
             <AdminUsers />
+          </TabsContent>
+
+          <TabsContent value="launch" className="mt-4">
+            <AdminLaunch />
           </TabsContent>
 
           <TabsContent value="risk" className="mt-4">

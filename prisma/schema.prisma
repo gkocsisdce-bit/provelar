@@ -314,6 +314,9 @@ model ServiceRequest {
   feeType             FeeType             @default(MONTHLY)
   geoScope            String              @default("NATIONAL")
   geoCounties         String[]            @default([])
+  // Indulási kapu: az ügyfél által megadott megye (a megyénkénti megnyitáshoz); meghívóval feladott kérésnél is
+  clientCounty        String?
+  viaInvite           Boolean             @default(false)
   geoCities           String[]            @default([])
   maxDistanceKm       Int?
 
@@ -548,4 +551,33 @@ model ActionToken {
   createdAt        DateTime  @default(now())
 
   @@index([serviceRequestId])
+}
+
+// Egyszerű kulcs–érték beállítások (pl. a meghívó link kódja).
+model AppSetting {
+  key       String   @id
+  value     String
+  updatedAt DateTime @updatedAt
+}
+
+// Megyénkénti indulás: azok a megyék, ahol az ügyfelek már ajánlatot kérhetnek.
+model LaunchCounty {
+  county   String   @id
+  openedAt DateTime @default(now())
+  openedBy String?
+}
+
+// Indulás előtti feliratkozók („értesítsenek, ha ajánlatot kérhetek”).
+model Waitlist {
+  id               String    @id @default(cuid())
+  email            String    @unique
+  county           String
+  categories       String[]  @default([])
+  consentAt        DateTime  @default(now())
+  unsubscribeToken String    @unique
+  notifiedAt       DateTime?
+  unsubscribedAt   DateTime?
+  createdAt        DateTime  @default(now())
+
+  @@index([county])
 }

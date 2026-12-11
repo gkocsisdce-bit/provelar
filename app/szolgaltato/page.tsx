@@ -4,7 +4,8 @@ import { prisma } from '@/lib/prisma';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { ProfessionalDashboard } from './_components/professional-dashboard';
-import { BRAND_NAME } from '@/lib/brand';
+import { ProviderLaunchNotice } from '@/components/provider-launch-notice';
+import { ALL_COUNTIES, countiesCoveredBy, getLaunchState } from '@/lib/launch';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,11 +21,19 @@ export default async function ProfessionalPage() {
   if ((session.user as any).role !== 'PROFESSIONAL') redirect('/');
   const dbUser = await prisma.user.findUnique({ where: { id: (session.user as any).id }, select: { emailVerified: true, email: true } });
   if (dbUser && !dbUser.emailVerified) redirect(`/email-megerosites?email=${encodeURIComponent(dbUser.email)}`);
+  const [launch, prof] = await Promise.all([
+    getLaunchState(),
+    prisma.professional.findUnique({
+      where: { userId: (session.user as any).id },
+      select: { operatingArea: true, operatingCounties: true, operatingCities: true, city: true },
+    }),
+  ]);
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1 py-8">
         <div className="mx-auto max-w-[1200px] px-4">
+          <ProviderLaunchNotice openCounties={launch.openCounties} covered={prof ? countiesCoveredBy(prof) : undefined} allCount={ALL_COUNTIES.length} />
           <ProfessionalDashboard />
         </div>
       </main>

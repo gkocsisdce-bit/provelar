@@ -59,6 +59,12 @@ export default function PrivacyPage() {
             <td>a fiók törléséig</td>
           </tr>
           <tr>
+            <td>Értesítés az indulásról: e-mail-cím, megye, (ha megadja) a keresett szakterületek, a feliratkozás ideje</td>
+            <td>egyszeri értesítés arról, hogy az Ön megyéjében elindult az ajánlatkérés; a megyénkénti indulás tervezése (összesített számok)</td>
+            <td>hozzájárulás (GDPR 6. cikk (1) a); bármikor visszavonható a levelekben található leiratkozó linkkel</td>
+            <td>az értesítés elküldése után 30 nap, leiratkozáskor azonnali törlés</td>
+          </tr>
+          <tr>
             <td>Számlázási adatok (előfizetés esetén)</td>
             <td>számla kiállítása, megőrzése</td>
             <td>jogi kötelezettség (GDPR 6. cikk (1) c; a számvitelről szóló 2000. évi C. törvény 169. §)</td>

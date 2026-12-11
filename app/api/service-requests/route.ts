@@ -11,6 +11,7 @@ import { requesterView, attachProviderExtras } from '@/lib/request-views';
 import { getCurrentMarket, getMarketConfig, isMarketCode, requestLanguagesFor } from '@/lib/markets';
 import { isEligible } from '@/lib/eligibility';
 import { formKeyFor } from '@/lib/forms/registry';
+import { isKnownCounty, isValidInvite, requestGateError } from '@/lib/launch';
 
 const FEE_ENUM = ['HOURLY', 'MONTHLY', 'YEARLY', 'PROJECT', 'PERCENTAGE', 'ADVISOR_SUGGESTED'];
 const COOP_ENUM = ['CONTINUOUS', 'ONE_TIME', 'UNKNOWN'];
@@ -24,6 +25,11 @@ export async function POST(request: Request) {
     }
     const userId = (session.user as any).id;
     const body = await request.json();
+
+    // Megyénkénti indulás: zárt megyéből (meghívó nélkül) még nem lehet kérést feladni.
+    const gateError = await requestGateError(body, (session.user as any).role === 'ADMIN');
+    if (gateError) return NextResponse.json({ error: gateError }, { status: 403 });
+    const viaInvite = await isValidInvite(body.invite);
 
     // Célország és nyelv. Kérésenként pontosan egy célország; alapértelmezés a felület piaca.
     // Más ország csak akkor választható, ha az él és fogad határon átnyúló kérést.
@@ -65,6 +71,8 @@ export async function POST(request: Request) {
       userId,
       status: verified ? 'ACTIVE' : 'DRAFT',
       batchId,
+      clientCounty: isKnownCounty(body.launchCounty) ? body.launchCounty : null,
+      viaInvite,
       subCategories: body.subCategories ?? [],
       geoScope: body.remoteAccepted === 'online' ? 'NATIONAL' : (body.geoScope || 'NATIONAL'),
       geoCounties: body.remoteAccepted === 'online' ? [] : (body.geoCounties ?? []),
