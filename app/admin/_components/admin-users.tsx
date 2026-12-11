@@ -194,12 +194,19 @@ export function AdminUsers() {
                         {u.role !== 'PROFESSIONAL' ? (
                           <span className="text-muted-foreground">–</span>
                         ) : (
-                          <Badge variant={isActiveSub(u) ? 'default' : 'secondary'} className="whitespace-normal font-normal">
-                            {subscriptionText(u)}
-                          </Badge>
+                          u.subscription ? (
+                            <div>
+                              <Badge variant={isActiveSub(u) ? 'default' : 'secondary'} className="font-normal">
+                                {SUB_LABEL[u.subscription.status] ?? u.subscription.status}
+                              </Badge>
+                              <div className="mt-0.5 whitespace-nowrap text-xs text-muted-foreground">lejár: {fmtDate(u.subscription.endDate)}</div>
+                            </div>
+                          ) : (
+                            <span className="text-muted-foreground">Nincs</span>
+                          )
                         )}
                       </TableCell>
-                      <TableCell className="break-all">
+                      <TableCell className="whitespace-nowrap">
                         <a href={`mailto:${u.email}`} className="hover:underline">{u.email}</a>
                       </TableCell>
                       <TableCell className="min-w-[140px]">

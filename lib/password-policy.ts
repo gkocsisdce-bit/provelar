@@ -8,7 +8,7 @@ export const PASSWORD_RULES: PasswordRule[] = [
   { id: 'lower', label: 'Kisbetű (a–z)', test: (pw) => /\p{Ll}/u.test(pw) },
   { id: 'upper', label: 'Nagybetű (A–Z)', test: (pw) => /\p{Lu}/u.test(pw) },
   { id: 'digit', label: 'Szám (0–9)', test: (pw) => /\d/.test(pw) },
-  { id: 'space', label: 'Nincs az elején vagy a végén szóköz', test: (pw) => pw.length > 0 && pw === pw.trim() },
+  { id: 'space', label: 'Nincs szóköz az elején/végén', test: (pw) => pw.length > 0 && pw === pw.trim() },
 ];
 
 export function passwordOk(pw: string): boolean {
@@ -18,7 +18,7 @@ export function passwordOk(pw: string): boolean {
 /** Szerveroldali ellenőrzés: hibaszöveg, vagy null, ha megfelel. */
 export function passwordPolicyError(pw: unknown): string | null {
   if (typeof pw !== 'string') return 'Hiányzó jelszó';
-  const failed = PASSWORD_RULES.filter((r) => !r.test(pw)).map((r) => r.label.toLowerCase());
+  const failed = PASSWORD_RULES.filter((r) => !r.test(pw)).map((r) => r.label.charAt(0).toLowerCase() + r.label.slice(1));
   if (!failed.length) return null;
   return `A jelszó nem felel meg a szabályoknak: ${failed.join(', ')}`;
 }
