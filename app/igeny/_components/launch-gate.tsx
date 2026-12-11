@@ -165,7 +165,7 @@ function WaitlistForm({ county, onChange }: { county: string; onChange: () => vo
           <label className="flex cursor-pointer items-start gap-2 text-sm">
             <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
             <span>
-              Hozzájárulok, hogy a ProVelar e-mailben értesítsen, amikor megyémben elindul az ajánlatkérés. Az értesítés után a címet
+              Hozzájárulok, hogy a ProVelar e-mailben értesítsen, amikor megyémben elindul az ajánlatkérés. Az értesítés után 30 napon belül a címet
               töröljük; bármikor leiratkozhatok. Részletek: <Link href="/adatvedelem" target="_blank" className="underline">adatvédelmi tájékoztató</Link>.
             </span>
           </label>

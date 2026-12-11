@@ -37,8 +37,9 @@ export function ProviderLaunchNotice({
         <p className="font-semibold">A ProVelar megyénként indul</p>
         <p>{status}</p>
         <p className="text-muted-foreground">
-          A regisztráció már nyitva van, de az első megkeresésekre a megnyitásig várni kell. A megnyitás az ott csatlakozott
-          szakértők számától függ. Amikor az Ön működési területén megnyílik az ajánlatkérés, e-mailben automatikusan értesítjük.
+          {openInArea.length
+            ? 'A többi megye megnyitása az ott csatlakozott szakértők számától függ. Amikor újabb megye nyílik meg az Ön működési területén, e-mailben automatikusan értesítjük.'
+            : 'A regisztráció már nyitva van, de az első megkeresésekre a megnyitásig várni kell. A megnyitás az ott csatlakozott szakértők számától függ. Amikor az Ön működési területén megnyílik az ajánlatkérés, e-mailben automatikusan értesítjük.'}
         </p>
       </div>
     </div>

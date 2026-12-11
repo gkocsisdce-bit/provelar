@@ -122,7 +122,7 @@ function waitlistOpenedEmail(county: string, requestUrl: string, unsubscribeUrl:
     <p>Korábban feliratkozott, hogy értesítsük. Mostantól ${county} területén is leírhatja, milyen szakértőre van szüksége
     (könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd), és ellenőrzött szakemberek küldenek Önnek ajánlatot.</p>
     ${button(requestUrl, 'Ajánlatot kérek')}
-    <p style="color:#6b7280;font-size:12px;">Ez az egyetlen értesítés, amelyet a feliratkozás alapján küldünk; e-mail-címét ezután töröljük a listáról.
+    <p style="color:#6b7280;font-size:12px;">Ez az egyetlen értesítés, amelyet a feliratkozás alapján küldünk; e-mail-címét 30 napon belül töröljük a listáról.
     <a href="${unsubscribeUrl}" style="color:#6b7280;">Leiratkozás</a></p>
   `);
 }

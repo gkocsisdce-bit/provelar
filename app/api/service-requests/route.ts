@@ -50,7 +50,10 @@ export async function POST(request: Request) {
     const requester = await prisma.user.findUnique({ where: { id: userId }, select: { emailVerified: true } });
     const verified = !!requester?.emailVerified;
 
-    const cats: string[] = body.categories ?? [];
+    const cats: string[] = Array.isArray(body.categories) ? body.categories : [];
+    if (!cats.length) {
+      return NextResponse.json({ error: 'Kérjük, válasszon legalább egy szakterületet.' }, { status: 400 });
+    }
     const hasAcc = cats.includes('ACCOUNTANT');
     const hasTax = cats.includes('TAX_ADVISOR');
     const hasAud = cats.includes('AUDITOR');
