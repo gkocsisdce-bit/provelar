@@ -17,7 +17,7 @@ export function appBaseUrl(market?: string | null): string {
 }
 
 const BRAND = BRAND_NAME;
-const PRIMARY = '#1d4ed8';
+const PRIMARY = '#152324';
 
 function shell(inner: string): string {
   return `
@@ -43,7 +43,7 @@ export function buildVerificationEmail(code: string, magicLink: string): string 
       Köszönjük a regisztrációt! A fiók aktiválásához erősítse meg email címét az alábbi kóddal, vagy a megerősítő gombbal.
     </p>
     <p style="margin:0 0 8px;color:#6b7280;font-size:13px;">Megerősítő kód:</p>
-    <div style="font-size:32px;font-weight:bold;letter-spacing:8px;color:${PRIMARY};background:#eff6ff;border-radius:8px;padding:16px;text-align:center;margin:0 0 24px;">${code}</div>
+    <div style="font-size:32px;font-weight:bold;letter-spacing:8px;color:${PRIMARY};background:#F4F5EF;border-radius:8px;padding:16px;text-align:center;margin:0 0 24px;">${code}</div>
     <div style="text-align:center;color:#9ca3af;font-size:13px;margin:0 0 24px;">— vagy —</div>
     <div style="text-align:center;margin:0 0 8px;">
       <a href="${magicLink}" style="display:inline-block;background:#111827;color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:bold;">Megerősítés egy kattintással</a>
