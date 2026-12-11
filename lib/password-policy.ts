@@ -1,5 +1,5 @@
 // A portál jelszószabályai. A böngészőben élőben, a szerveren mentéskor ugyanezeket ellenőrizzük.
-export const PASSWORD_MIN_LENGTH = 10;
+export const PASSWORD_MIN_LENGTH = 12;
 
 export type PasswordRule = { id: string; label: string; test: (pw: string) => boolean };
 

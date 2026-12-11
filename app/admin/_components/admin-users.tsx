@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Download, RefreshCw, Search } from 'lucide-react';
 import { CATEGORY_MAP } from '@/lib/constants';
+import { effectiveSubscriptionStatus } from '@/lib/subscription';
 
 type AdminUser = {
   id: string;
@@ -20,20 +21,13 @@ type AdminUser = {
   emailVerified: boolean;
   professionalStatus: string | null;
   categories: string[];
-  subscription: { status: string; endDate: string; trialEnd: string | null } | null;
+  subscription: { status: string; endDate: string; trialEnd: string | null; graceEndDate: string | null } | null;
   requestCount: number;
   createdAt: string;
   lastSeenAt: string | null;
 };
 
 const ROLE_LABEL: Record<string, string> = { CLIENT: 'Ügyfél', PROFESSIONAL: 'Szolgáltató', ADMIN: 'Admin' };
-const SUB_LABEL: Record<string, string> = {
-  TRIAL: 'Próbaidő',
-  ACTIVE: 'Aktív',
-  GRACE: 'Türelmi idő',
-  EXPIRED: 'Lejárt',
-  CANCELLED: 'Lemondva',
-};
 const PRO_STATUS_LABEL: Record<string, string> = {
   PENDING_EMAIL: 'E-mail megerősítésre vár',
   PENDING_VALIDATION: 'Jóváhagyásra vár',
@@ -53,15 +47,26 @@ const fmtDate = (d: string | null, withTime = false) =>
       })
     : '';
 
-function subscriptionText(u: AdminUser): string {
-  if (u.role !== 'PROFESSIONAL') return '–';
-  if (!u.subscription) return 'Nincs';
-  const label = SUB_LABEL[u.subscription.status] ?? u.subscription.status;
-  return `${label} (lejár: ${fmtDate(u.subscription.endDate)})`;
+// Előfizetés: aktívnál meddig érvényes, lejártnál mikor járt le.
+function subInfo(u: AdminUser): { label: string; active: boolean; line: string } | null {
+  const sub = u.subscription;
+  if (!sub) return null;
+  const eff = effectiveSubscriptionStatus(sub) ?? sub.status;
+  const end = sub.status === 'TRIAL' ? sub.trialEnd ?? sub.endDate : sub.endDate;
+  const future = (d: string | null) => !!d && new Date(d).getTime() > Date.now();
+  if (eff === 'TRIAL') return { label: 'Próbaidő', active: true, line: `eddig: ${fmtDate(end)}` };
+  if (eff === 'ACTIVE') return { label: 'Aktív', active: true, line: `eddig: ${fmtDate(end)}` };
+  if (eff === 'GRACE')
+    return { label: 'Türelmi idő', active: true, line: `lejárt: ${fmtDate(end)}, hosszabbítható: ${fmtDate(sub.graceEndDate)}-ig` };
+  if (eff === 'CANCELLED')
+    return { label: 'Lemondva', active: false, line: future(end) ? `eddig érvényes: ${fmtDate(end)}` : `lejárt: ${fmtDate(end)}` };
+  return { label: 'Lejárt', active: false, line: `lejárt: ${fmtDate(end)}` };
 }
 
-function isActiveSub(u: AdminUser) {
-  return u.subscription && ['TRIAL', 'ACTIVE', 'GRACE'].includes(u.subscription.status);
+function subscriptionText(u: AdminUser): string {
+  if (u.role !== 'PROFESSIONAL') return '–';
+  const i = subInfo(u);
+  return i ? `${i.label} (${i.line})` : 'Nincs';
 }
 
 export function AdminUsers() {
@@ -190,20 +195,21 @@ export function AdminUsers() {
                         )}
                         {!u.emailVerified && u.role !== 'ADMIN' && <div className="text-xs text-amber-700">E-mail nincs megerősítve</div>}
                       </TableCell>
-                      <TableCell className="min-w-[120px]">
+                      <TableCell className="min-w-[160px]">
                         {u.role !== 'PROFESSIONAL' ? (
                           <span className="text-muted-foreground">–</span>
                         ) : (
-                          u.subscription ? (
-                            <div>
-                              <Badge variant={isActiveSub(u) ? 'default' : 'secondary'} className="font-normal">
-                                {SUB_LABEL[u.subscription.status] ?? u.subscription.status}
-                              </Badge>
-                              <div className="mt-0.5 whitespace-nowrap text-xs text-muted-foreground">lejár: {fmtDate(u.subscription.endDate)}</div>
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground">Nincs</span>
-                          )
+                          (() => {
+                            const i = subInfo(u);
+                            return i ? (
+                              <div>
+                                <Badge variant={i.active ? 'default' : 'secondary'} className="font-normal">{i.label}</Badge>
+                                <div className="mt-0.5 text-xs text-muted-foreground">{i.line}</div>
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground">Nincs</span>
+                            );
+                          })()
                         )}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">

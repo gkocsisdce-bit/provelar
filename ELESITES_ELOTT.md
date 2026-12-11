@@ -6,6 +6,12 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Könyvelői igénylap: bizonylatok száma havonta (sávos választással).
 - [ ] Könyvelői igénylap: sávos mezők (árbevétel, foglalkoztatottak) – a dizájn-jegyzet alapján.
 
+## Előfizetés
+- [ ] Lejárat előtti emlékeztetők a szolgáltatónak: 30, 14, 7, 3 és 1 nappal a lejárat előtt. Tartalom: „Előfizetése X nap múlva lejár; ha most meghosszabbítja és folytonos marad, Y% kedvezménnyel teheti meg.” (Y értékét meg kell adni.)
+- [ ] Lejáratkor levél: „Előfizetése lejárt; még 3 napig meghosszabbíthatja, és folytonos marad.” (türelmi idő: 3 nap)
+- [ ] A 3 nap után levél: „Előfizetése lejárt; ÉÉÉÉ.HH.NN-tól a következő funkciókat nem éri el: …” (a funkciólistát meg kell határozni).
+- [ ] Ehhez: a fizetés (SimplePay) és a hosszabbítás folyamata, a „folytonos” kedvezmény kezelése.
+
 ## Jogi
 - [ ] ÁSZF, adatvédelmi tájékoztató, impresszum: a sárga „[kitöltendő]” részek kitöltése.
 - [ ] Jogi szövegek ügyvédi átnézése.

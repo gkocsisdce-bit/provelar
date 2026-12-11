@@ -27,7 +27,7 @@ export async function GET() {
           companyName: true,
           status: true,
           categories: { select: { category: true } },
-          subscription: { select: { status: true, endDate: true, trialEnd: true } },
+          subscription: { select: { status: true, endDate: true, trialEnd: true, graceEndDate: true } },
         },
       },
       _count: { select: { serviceRequests: true } },
