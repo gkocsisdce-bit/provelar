@@ -18,6 +18,8 @@ import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { ChevronLeft, ChevronRight, CalendarIcon, Send, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
+import { NewPasswordFields, PasswordInput } from '@/components/password-fields';
+import { passwordOk } from '@/lib/password-policy';
 import { FadeIn } from '@/components/ui/animate';
 import { format } from 'date-fns';
 import { hu } from 'date-fns/locale';
@@ -208,6 +210,7 @@ export function SmartForm() {
   const [authMode, setAuthMode] = useState<'register' | 'login'>('register');
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
   const [cityDraft, setCityDraft] = useState('');
 
   const isLawyerOnly = form.categories.length === 1 && form.categories[0] === 'LAWYER';
@@ -418,7 +421,7 @@ export function SmartForm() {
       case 'deadline': return form.deadline !== '';
       case 'registration': return authMode === 'login'
         ? (loginEmail !== '' && loginPassword !== '')
-        : (form.name !== '' && form.email !== '' && form.password.length >= 8);
+        : (form.name !== '' && form.email !== '' && passwordOk(form.password) && passwordConfirm === form.password);
       default: return true;
     }
   };
@@ -1419,7 +1422,7 @@ export function SmartForm() {
           </div>
           <div>
             <Label>Jelszó *</Label>
-            <Input type="password" value={loginPassword} onChange={(e: any) => setLoginPassword(e.target.value)} placeholder="••••••••" required />
+            <PasswordInput id="login-password" value={loginPassword} onChange={setLoginPassword} placeholder="••••••••" autoComplete="current-password" withIcon={false} />
             <div className="mt-1 text-right">
               <Link
                 href="/elfelejtett-jelszo"
@@ -1455,11 +1458,13 @@ export function SmartForm() {
           <Label>Email cím *</Label>
           <Input type="email" value={form.email} onChange={(e: any) => update('email', e.target.value)} placeholder="pelda@email.hu" required />
         </div>
-        <div>
-          <Label>Jelszó *</Label>
-          <Input type="password" value={form.password} onChange={(e: any) => update('password', e.target.value)} placeholder="••••••••" required />
-          <p className="text-xs text-muted-foreground mt-1">Legalább 8 karakter.</p>
-        </div>
+        <NewPasswordFields
+          password={form.password}
+          confirm={passwordConfirm}
+          onPassword={(v) => update('password', v)}
+          onConfirm={setPasswordConfirm}
+          idPrefix="signup"
+        />
         <div>
           <Label>Telefonszám (opcionális)</Label>
           <Input value={form.phone} onChange={(e: any) => update('phone', e.target.value)} placeholder="+36 30 123 4567" />

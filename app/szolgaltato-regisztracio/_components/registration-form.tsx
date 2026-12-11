@@ -15,6 +15,8 @@ import { Progress } from '@/components/ui/progress';
 import { FadeIn } from '@/components/ui/animate';
 import { ChevronLeft, ChevronRight, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
+import { NewPasswordFields } from '@/components/password-fields';
+import { passwordOk } from '@/lib/password-policy';
 import { CATEGORIES, CATEGORY_MAP, HUNGARIAN_COUNTIES, LICENSE_TYPES, getUncoveredCategories } from '@/lib/constants';
 import POSTAL_CODES from '@/lib/hu-postal-codes.json';
 import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
@@ -33,6 +35,7 @@ export function ProfessionalRegistrationForm() {
   const totalSteps = 6;
   // Névtelen szakmai profil és felelősségbiztosítás (4. lépés).
   const [extras, setExtras] = useState<ProfileExtras>(EMPTY_EXTRAS);
+  const [passwordConfirm, setPasswordConfirm] = useState('');
 
   const [form, setForm] = useState({
     name: '',
@@ -222,8 +225,12 @@ export function ProfessionalRegistrationForm() {
         toast.error('Kérjük, töltse ki a név, email, telefon és jelszó mezőket.');
         return false;
       }
-      if (form.password.length < 8) {
-        toast.error('A jelszó legalább 8 karakter legyen.');
+      if (!passwordOk(form.password)) {
+        toast.error('A jelszó még nem felel meg minden szabálynak (a pirossal jelölteknek).');
+        return false;
+      }
+      if (passwordConfirm !== form.password) {
+        toast.error('A két jelszó nem egyezik.');
         return false;
       }
       if (!form.zipCode.trim() || !form.city.trim() || !form.streetName.trim() || !form.houseNumber.trim()) {
@@ -439,7 +446,13 @@ export function ProfessionalRegistrationForm() {
                 <div><Label>Email *</Label><Input type="email" value={form.email} onChange={(e: any) => update('email', e.target.value)} required /></div>
                 <div><Label>Telefon *</Label><Input value={form.phone} onChange={(e: any) => update('phone', e.target.value)} required /></div>
               </div>
-              <div><Label>Jelszó * <span className="text-xs font-normal text-muted-foreground">(legalább 8 karakter)</span></Label><Input type="password" value={form.password} onChange={(e: any) => update('password', e.target.value)} required /></div>
+              <NewPasswordFields
+                password={form.password}
+                confirm={passwordConfirm}
+                onPassword={(v) => update('password', v)}
+                onConfirm={setPasswordConfirm}
+                idPrefix="reg"
+              />
             </div>
           )}
 

@@ -4,6 +4,16 @@ import { PrismaAdapter } from '@auth/prisma-adapter';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 
+// „Legutóbb itt járt”: belépéskor azonnal, egyébként felhasználónként legfeljebb 10 percenként írjuk az adatbázisba.
+const lastSeenWrites = new Map<string, number>();
+function touchLastSeen(userId: string, force: boolean) {
+  const now = Date.now();
+  const prev = lastSeenWrites.get(userId) ?? 0;
+  if (!force && now - prev < 10 * 60 * 1000) return;
+  lastSeenWrites.set(userId, now);
+  prisma.user.update({ where: { id: userId }, data: { lastSeenAt: new Date(now) } }).catch(() => {});
+}
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   adapter: PrismaAdapter(prisma),
   trustHost: true,
@@ -57,6 +67,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.role = user.role;
         token.status = user.status;
       }
+      if (token.id) touchLastSeen(String(token.id), Boolean(user));
       return token;
     },
     async session({ session, token }: any) {

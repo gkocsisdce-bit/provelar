@@ -1,9 +1,14 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { passwordPolicyError } from '@/lib/password-policy';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import { logAudit } from '@/lib/audit';
+import { sendNotificationEmail } from '@/lib/notifications';
+import { appBaseUrl, buildPasswordChangedEmail } from '@/lib/auth-tokens';
+import { BRAND_NAME } from '@/lib/brand';
+import { OPERATOR } from '@/lib/legal';
 
 export async function POST(request: Request) {
   try {
@@ -14,8 +19,9 @@ export async function POST(request: Request) {
     if (!token || !password) {
       return NextResponse.json({ error: 'Hiányzó adatok' }, { status: 400 });
     }
-    if (password.length < 8) {
-      return NextResponse.json({ error: 'A jelszó legalább 8 karakter legyen' }, { status: 400 });
+    const pwError = passwordPolicyError(password);
+    if (pwError) {
+      return NextResponse.json({ error: pwError }, { status: 400 });
     }
 
     const user = await prisma.user.findFirst({ where: { resetToken: token } });
@@ -38,6 +44,20 @@ export async function POST(request: Request) {
       entityType: 'User',
       entityId: user.id,
     });
+
+    // Biztonsági értesítés a jelszó megváltozásáról (ha nem a tulajdonos volt, azonnal észreveszi).
+    try {
+      const when = new Date().toLocaleString('hu-HU', { timeZone: 'Europe/Budapest', dateStyle: 'long', timeStyle: 'short' });
+      await sendNotificationEmail({
+        notificationId: '',
+        recipientEmail: user.email,
+        market: user.market,
+        subject: `Jelszava megváltozott – ${BRAND_NAME}`,
+        body: buildPasswordChangedEmail(when, `${appBaseUrl(user.market)}/elfelejtett-jelszo`, OPERATOR.email),
+      });
+    } catch (e) {
+      console.error('password-changed mail error:', e);
+    }
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

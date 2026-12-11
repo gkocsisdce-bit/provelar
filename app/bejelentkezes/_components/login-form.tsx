@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Mail, Lock, LogIn } from 'lucide-react';
+import { Mail, LogIn } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { PasswordInput } from '@/components/password-fields';
 
 export function LoginForm() {
   const [email, setEmail] = useState('');
@@ -70,18 +71,7 @@ export function LoginForm() {
           </div>
           <div>
             <Label htmlFor="password">Jelszó</Label>
-            <div className="relative mt-1">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e: any) => setPassword(e.target.value)}
-                className="pl-10"
-                placeholder="••••••••"
-                required
-              />
-            </div>
+            <PasswordInput id="password" value={password} onChange={setPassword} placeholder="••••••••" autoComplete="current-password" />
           </div>
           <div className="text-right">
             <Link href="/elfelejtett-jelszo" className="inline-block py-2 text-sm text-primary hover:underline">

@@ -105,6 +105,8 @@ model User {
   role              UserRole @default(CLIENT)
   status            UserStatus @default(PENDING_EMAIL)
   image             String?
+  // Utolsó aktivitás (belépés vagy oldalmegnyitás belépve; legfeljebb 10 percenként frissítjük)
+  lastSeenAt        DateTime?
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 

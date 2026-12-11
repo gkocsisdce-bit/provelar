@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { passwordPolicyError } from '@/lib/password-policy';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
 import { logAudit } from '@/lib/audit';
@@ -23,8 +24,9 @@ export async function POST(request: Request) {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       return NextResponse.json({ error: 'Érvénytelen email cím' }, { status: 400 });
     }
-    if (typeof password !== 'string' || password.length < 8) {
-      return NextResponse.json({ error: 'A jelszó legalább 8 karakter legyen' }, { status: 400 });
+    const pwError = passwordPolicyError(password);
+    if (pwError) {
+      return NextResponse.json({ error: pwError }, { status: 400 });
     }
 
     const existing = await prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } } });

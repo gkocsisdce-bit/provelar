@@ -168,3 +168,8 @@
 ## Új logó (magasabb P-szár)
 - A felhasználó PPT-ben készített új logója alapján újrarajzolt vektoros (SVG) logó: jel, világos változat, teljes logó, favicon.
 - Az ikonok (192, 512, Apple, 32 px) és a megosztási kép (og-image) újragenerálva.
+
+## Jelszavak, értesítés, felhasználólista
+- Jelszószabályok (legalább 10 karakter, kis- és nagybetű, szám, nincs szóköz az elején/végén) élő zöld/piros jelzéssel; megerősítő mező egyezés-jelzéssel; szemecske; Caps Lock-figyelmeztetés. Ügyfél- és szolgáltatói regisztráció, jelszó-visszaállítás; belépésnél szemecske és Caps Lock. A szerver is ellenőrzi. Meglévő jelszavak érvényesek maradnak.
+- Jelszó-visszaállítás: érvénytelen/régebbi link azonnal látszik; sikeres csere után külön oldal, kiléptetés; értesítő levél a jelszó megváltozásáról.
+- Admin: „Felhasználók” fül – név/cég, típus, előfizetés, e-mail, szakterületek, regisztráció, legutóbb itt járt; keresés, szűrés, Excel (CSV) letöltés.

@@ -6,9 +6,10 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
-import { Lock } from 'lucide-react';
 import Link from 'next/link';
 import { toast } from 'sonner';
+import { NewPasswordFields } from '@/components/password-fields';
+import { passwordOk } from '@/lib/password-policy';
 
 export function ResetForm({ token }: { token: string }) {
   const [password, setPassword] = useState('');
@@ -20,8 +21,8 @@ export function ResetForm({ token }: { token: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    if (password.length < 8) {
-      setError('A jelszó legalább 8 karakter legyen.');
+    if (!passwordOk(password)) {
+      setError('Az új jelszó még nem felel meg minden szabálynak (a pirossal jelölteknek).');
       return;
     }
     if (password !== confirm) {
@@ -92,36 +93,14 @@ export function ResetForm({ token }: { token: string }) {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <Label htmlFor="password">Új jelszó</Label>
-            <div className="relative mt-1">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="password"
-                type="password"
-                value={password}
-                onChange={(e: any) => setPassword(e.target.value)}
-                className="pl-10"
-                placeholder="Legalább 8 karakter"
-                required
-              />
-            </div>
-          </div>
-          <div>
-            <Label htmlFor="confirm">Új jelszó még egyszer</Label>
-            <div className="relative mt-1">
-              <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="confirm"
-                type="password"
-                value={confirm}
-                onChange={(e: any) => setConfirm(e.target.value)}
-                className="pl-10"
-                placeholder="Jelszó megerősítése"
-                required
-              />
-            </div>
-          </div>
+          <NewPasswordFields
+            password={password}
+            confirm={confirm}
+            onPassword={setPassword}
+            onConfirm={setConfirm}
+            label="Új jelszó"
+            idPrefix="reset"
+          />
           {error && (
             <p role="alert" className="rounded border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>
           )}

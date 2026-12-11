@@ -64,3 +64,26 @@ export function buildResetEmail(resetLink: string): string {
     <p style="margin:16px 0 0;color:#9ca3af;font-size:12px;">A link 1 órán át érvényes. Ha nem Ön kérte, hagyja figyelmen kívül ezt az emailt.</p>
   `);
 }
+
+export function buildPasswordChangedEmail(when: string, forgotLink: string, contactEmail: string): string {
+  return shell(`
+    <h2 style="margin:0 0 8px;font-size:20px;">Jelszava megváltozott</h2>
+    <p style="margin:0 0 16px;color:#374151;font-size:14px;line-height:1.5;">
+      Értesítjük, hogy ${BRAND}-fiókja jelszavát ${when} megváltoztatták. A korábbi jelszó már nem érvényes.
+    </p>
+    <p style="margin:0 0 16px;color:#374151;font-size:14px;line-height:1.5;">
+      Ha Ön változtatta meg, nincs további teendője.
+    </p>
+    <p style="margin:0 0 24px;color:#374151;font-size:14px;line-height:1.5;">
+      <strong>Ha nem Ön kezdeményezte</strong>, valaki hozzáférhetett a fiókjához vagy az e-mail-fiókjához. Kérjük, haladéktalanul:
+    </p>
+    <ol style="margin:0 0 24px;padding-left:20px;color:#374151;font-size:14px;line-height:1.6;">
+      <li>állítson be új jelszót az alábbi gombbal,</li>
+      <li>változtassa meg az e-mail-fiókja jelszavát is,</li>
+      <li>és jelezze nekünk: <a href="mailto:${contactEmail}" style="color:${PRIMARY};">${contactEmail}</a>.</li>
+    </ol>
+    <div style="text-align:center;margin:0 0 8px;">
+      <a href="${forgotLink}" style="display:inline-block;background:${PRIMARY};color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:bold;">Új jelszó beállítása</a>
+    </div>
+  `);
+}
