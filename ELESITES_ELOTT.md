@@ -37,7 +37,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] DMARC szigorítása (quarantine), nem küldő domainek SPF/DMARC védelme.
 
 ## Bevételi lehetőségek (később)
-- [ ] Az ügyfél 3 ingyenes kapcsolatfelvételén felül fizetős csomag: „+3 kapcsolatfelvétel 2 990 Ft” (Gábor döntése; cél: a túlzott válogatás kordában tartása, a szolgáltatók idejének védelme, komoly ügyfelek). Bruttó/nettó a ÁFA-helyzettől függ. Előbb mérni, hányan ütköznek a korlátba; B2C-szabályok (tájékoztatás, elállás digitális szolgáltatásnál), számlázás, ÁSZF.
+- [ ] Az ügyfél 3 ingyenes kapcsolatfelvételén felül fizetős csomag: „+2 kapcsolatfelvétel 1 990 Ft” (Gábor döntése; korábban +3/2 990 Ft volt, de az a 3 ingyeneset kevésnek mutatná; cél: a túlzott válogatás kordában tartása, a szolgáltatók idejének védelme, komoly ügyfelek). Bruttó/nettó a ÁFA-helyzettől függ. Előbb mérni, hányan ütköznek a korlátba; B2C-szabályok (tájékoztatás, elállás digitális szolgáltatásnál), számlázás, ÁSZF.
 - [ ] „Partneri ajánlatok” menüpont: biztosítók (és más partnerek) napidíjért tehetik fel kedvezményes ajánlataikat. Adat nem kerül át a partnerhez; a szolgáltató maga lép kapcsolatba. Hirdetésként jelölni; ügyvédi átnézés (reklámszabályok, biztosításközvetítés).
 - [ ] Partneri ajánlatok levelei: új ajánlatnál értesítés a releváns (vagy minden) szakterületnek; a lejárat előtt 1 nappal emlékeztető, ha még nem nézte meg. Bármilyen partner lehet (biztosítás, kedvezményes szakmai továbbképzés stb.).
 - [ ] Ehhez: külön, nem kötelező hozzájárulás a regisztrációban és a profilban; minden levélben leiratkozási link; heti levélkorlát, hogy ne legyen tolakodó.
