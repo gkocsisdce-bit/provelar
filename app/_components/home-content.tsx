@@ -215,7 +215,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                 },
                 {
                   title: 'A kamarai szabályokhoz igazodva',
-                  desc: 'Fix előfizetés, megbízásonkénti díj és sikerdíj nélkül, tárgyszerű tájékoztatással. Senkit nem keresünk meg kéretlenül, és Önnek sem kell hidegen hívnia senkit. A portál eszköz a szakmai megjelenéshez, nem ügyszerzés.',
+                  desc: 'Fix előfizetés, megbízásonkénti díj és sikerdíj nélkül, tárgyszerű tájékoztatással. Ügyfelet nem kell hidegen megkeresnie: az igények Önhöz jönnek, és Ön dönti el, melyikre ad ajánlatot. A portál eszköz a szakmai megjelenéshez, nem ügyszerzés.',
                 },
               ].map((p) => (
                 <div key={p.title} className="border-t border-white/15 pt-5">
