@@ -199,10 +199,50 @@ async function insuranceReminders(now: Date): Promise<number> {
   return sent;
 }
 
+// „Kapott megbízást?” emlékeztető a szolgáltatónak a kapcsolatfelvétel után 5 nappal, ha még nyitott
+// az igény és nem jelzett. A válasz („igen”) esetén az ügyfél egy kattintással megerősítheti.
+export const PROVIDER_OUTCOME_REMINDER_DAYS = 5;
+async function providerOutcomeReminders(now: Date) {
+  const due = await prisma.offer.findMany({
+    where: {
+      contactedAt: { lt: new Date(now.getTime() - PROVIDER_OUTCOME_REMINDER_DAYS * DAY) },
+      providerOutcome: null,
+      providerOutcomeReminderAt: null,
+      status: { in: ['CONTACTED', 'RELEASED'] },
+      serviceRequest: { status: { not: 'CLOSED' } },
+    },
+    include: {
+      serviceRequest: { select: { id: true, categories: true, originMarket: true } },
+      professional: { include: { user: { select: { name: true, email: true, market: true } } } },
+    },
+    take: 200,
+  });
+  let sent = 0;
+  for (const o of due) {
+    // Előbb jelöljük, hogy hiba esetén se menjen ki kétszer.
+    const marked = await prisma.offer.updateMany({ where: { id: o.id, providerOutcomeReminderAt: null }, data: { providerOutcomeReminderAt: now } });
+    if (!marked.count) continue;
+    try {
+      const t = await createActionToken({ kind: 'PROVIDER_OUTCOME', serviceRequestId: o.serviceRequestId, offerId: o.id, userId: o.professional.userId });
+      const base = marketUrl(o.professional.user?.market ?? o.serviceRequest.originMarket, `/d/${t}`);
+      await mailProvider(o.professional, 'Kapott megbízást?', [
+        `Néhány napja kapcsolatba lépett Önnel egy ügyfél a(z) <strong>${categoryLabel(o.serviceRequest.categories)}</strong> területen leadott igénye alapján.`,
+        `Kapott tőle megbízást? <a href="${base}?v=yes">Igen</a> · <a href="${base}?v=no">Még nem / nem</a>`,
+        'A válasza segít, hogy a portál pontosan lássa, mennyi munkát hoz Önnek. Ha „igen”-t jelez, az ügyfelet megkérjük, hogy egy kattintással erősítse meg.',
+      ]);
+      sent++;
+    } catch (e) {
+      console.error('Szolgáltatói megbízás-emlékeztető sikertelen:', e);
+    }
+  }
+  return sent;
+}
+
 export async function processWorkflow(now = new Date(), opts: { forceDigest?: boolean } = {}) {
   const digests = await sendDigests(now, !!opts.forceDigest);
   const { reminders, closed } = await runDecisionPhase(now);
   const insurance = await insuranceReminders(now);
+  const outcomeReminders = await providerOutcomeReminders(now);
   // Megőrzés: a lezárt igények kérdés-válasz üzenetei 1 év után törlődnek (adatvédelmi tájékoztató!).
   await prisma.requestMessage.deleteMany({
     where: { serviceRequest: { status: 'CLOSED', closedAt: { lt: new Date(now.getTime() - 365 * DAY) } } },
@@ -211,5 +251,5 @@ export async function processWorkflow(now = new Date(), opts: { forceDigest?: bo
   await prisma.actionToken.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
   // Indulási feliratkozók: az értesítés után 30 nappal töröljük a címet (adatvédelmi tájékoztató!).
   await prisma.waitlist.deleteMany({ where: { notifiedAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
-  return { digests, reminders, closed, insurance };
+  return { digests, reminders, closed, insurance, outcomeReminders };
 }

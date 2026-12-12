@@ -62,6 +62,7 @@ export default async function ActionPage({
       award: 'Köszönjük! Rögzítettük a választását, az igényt lezártuk, és az ajánlattevőket tájékoztattuk.',
       later: 'Rendben, az igénye nyitva marad a döntési idő végéig.',
       none: 'Rendben, az igényt lezártuk, és az ajánlattevőket tájékoztattuk.',
+      deny: 'Köszönjük, rögzítettük. Az igénye nyitva marad a döntési idő végéig.',
     };
     return <Box title="Köszönjük"><p>{msg[done] ?? 'Köszönjük!'}</p></Box>;
   }
@@ -91,7 +92,12 @@ export default async function ActionPage({
   let text = '';
   if (v === 'later') text = 'Még nem döntöttem. Az igény nyitva marad a döntési idő végéig.';
   else if (v === 'none') text = 'Egyik ajánlatot sem választom. Az igényt lezárjuk, és az ajánlattevőket tájékoztatjuk.';
-  else if (v.startsWith('award:')) {
+  else if (v.startsWith('deny:')) {
+    const o = sr.offers.find((x) => x.id === v.slice(5));
+    if (!o) return <Box title="Visszajelzés"><p>Ez a link nem érvényes.</p></Box>;
+    const name = o.professional?.companyName || o.professional?.user?.name || aliasFor(sr.id, o.professionalId);
+    text = `Nem bíztam meg őt: ${name}${/[.!?]$/.test(name) ? '' : '.'} Az igény nyitva marad.`;
+  } else if (v.startsWith('award:')) {
     const o = sr.offers.find((x) => x.id === v.slice(6));
     if (!o) return <Box title="Visszajelzés"><p>Ez a link nem érvényes.</p></Box>;
     const name = o.professional?.companyName || o.professional?.user?.name || aliasFor(sr.id, o.professionalId);

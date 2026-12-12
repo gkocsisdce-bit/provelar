@@ -4,6 +4,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { closeRequest } from '@/lib/workflow';
+import { recordProviderOutcome } from '@/lib/outcomes';
 
 // Egykattintásos levél-linkek művelete (bejelentkezés nélkül, a link titkos azonosítójával).
 // Csak POST-ra fut (a megerősítő oldal gombja), így a levelezők linkellenőrzői nem indítják el.
@@ -19,9 +20,9 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
 
     if (t.kind === 'PROVIDER_OUTCOME') {
       if (v !== 'yes' && v !== 'no' || !t.offerId) return back('err=bad');
-      await prisma.offer.update({ where: { id: t.offerId }, data: { providerOutcome: v === 'yes' ? 'YES' : 'NO', providerOutcomeAt: new Date() } });
+      const r = await recordProviderOutcome(t.offerId, v as 'yes' | 'no', t.userId);
+      if (!r.ok) return back('err=bad');
       await prisma.actionToken.update({ where: { id: token }, data: { usedAt: new Date(), result: v } });
-      await logAudit({ action: 'PROVIDER_OUTCOME', entityType: 'Offer', entityId: t.offerId, userId: t.userId, details: v });
       return back(`done=${v}`);
     }
 
@@ -29,6 +30,16 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
       const sr = await prisma.serviceRequest.findUnique({ where: { id: t.serviceRequestId } });
       if (!sr || sr.userId !== t.userId) return back('err=bad');
       if (sr.status === 'CLOSED') return back('err=closed');
+      if (v.startsWith('deny:')) {
+        // Az ügyfél cáfolja a szolgáltató által jelzett megbízást (az igény nyitva marad).
+        const offerId = v.slice(5);
+        const offer = await prisma.offer.findUnique({ where: { id: offerId } });
+        if (!offer || offer.serviceRequestId !== sr.id) return back('err=bad');
+        await prisma.offer.update({ where: { id: offerId }, data: { clientDisputedAt: new Date() } });
+        await prisma.actionToken.update({ where: { id: token }, data: { usedAt: new Date(), result: v } });
+        await logAudit({ action: 'CLIENT_DISPUTED_AWARD', entityType: 'Offer', entityId: offerId, userId: t.userId });
+        return back('done=deny');
+      }
       if (v === 'later') {
         await prisma.serviceRequest.update({ where: { id: sr.id }, data: { clientOutcome: 'LATER' } });
       } else if (v === 'none') {

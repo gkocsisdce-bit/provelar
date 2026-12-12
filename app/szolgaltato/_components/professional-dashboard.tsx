@@ -101,6 +101,27 @@ export function ProfessionalDashboard() {
       .catch(() => {});
   };
 
+  // „Kapott megbízást?” – a szolgáltató jelzése (az ügyfél egy kattintással megerősítheti).
+  const [outcomeBusy, setOutcomeBusy] = useState<string | null>(null);
+  const sendOutcome = async (offerId: string, v: 'yes' | 'no') => {
+    setOutcomeBusy(offerId);
+    try {
+      const r = await fetch(`/api/offers/${offerId}/provider-outcome`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ v }),
+      });
+      const d = await r.json().catch(() => null);
+      if (!r.ok) toast.error(d?.error || 'Nem sikerült rögzíteni.');
+      else {
+        toast.success(v === 'yes' ? 'Köszönjük! Az ügyfelet megkérjük, hogy erősítse meg.' : 'Köszönjük a visszajelzést.');
+        loadAll();
+      }
+    } finally {
+      setOutcomeBusy(null);
+    }
+  };
+
   const loadAll = () => {
     Promise.all([
       fetch('/api/professional/profile').then((r) => r.json()),
@@ -721,6 +742,29 @@ export function ProfessionalDashboard() {
                                   </Button>
                                 </div>
                               </div>
+                              {offer?.contactedAt && offer?.status !== 'ACCEPTED' && (
+                                <div className="mt-3 flex flex-wrap items-center gap-2 border-t pt-3 text-sm">
+                                  {offer?.providerOutcome === 'YES' ? (
+                                    <span className="text-muted-foreground">
+                                      Jelezte, hogy megbízást kapott ettől az ügyféltől.
+                                      {offer?.clientDisputedAt ? ' Az ügyfél ezt nem erősítette meg.' : ''}
+                                    </span>
+                                  ) : offer?.providerOutcome === 'NO' ? (
+                                    <>
+                                      <span className="text-muted-foreground">Jelezte, hogy nem kapott megbízást.</span>
+                                      {req?.status !== 'CLOSED' && (
+                                        <Button size="sm" variant="ghost" disabled={outcomeBusy === offer.id} onClick={() => sendOutcome(offer.id, 'yes')}>Mégis kaptam</Button>
+                                      )}
+                                    </>
+                                  ) : (
+                                    <>
+                                      <span>Kapott megbízást ettől az ügyféltől?</span>
+                                      <Button size="sm" variant="outline" disabled={outcomeBusy === offer.id} onClick={() => sendOutcome(offer.id, 'yes')}>Igen</Button>
+                                      <Button size="sm" variant="ghost" disabled={outcomeBusy === offer.id} onClick={() => sendOutcome(offer.id, 'no')}>Nem</Button>
+                                    </>
+                                  )}
+                                </div>
+                              )}
                             </CardContent>
                           </Card>
                         </StaggerItem>

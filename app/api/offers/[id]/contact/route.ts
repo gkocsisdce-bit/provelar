@@ -4,7 +4,8 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { currentUserId, offerOwnedByRequester } from '@/lib/request-access';
-import { categoryLabel, contactLimitFor, contactLines, link, mailProvider } from '@/lib/workflow';
+import { categoryLabel, contactLimitFor, contactLines, link, mailClient, mailProvider } from '@/lib/workflow';
+import { clientAwardLink } from '@/lib/outcomes';
 
 // Kapcsolatfelvétel: az ügyfél és a szolgáltató elérhetősége kicserélődik.
 // Igényenként összesen contactLimit (alapból 3) ajánlattevővel. Egy korábban elengedett
@@ -48,6 +49,21 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       ]);
     } catch (e) {
       console.error('Kapcsolatfelvételi értesítés sikertelen:', e);
+    }
+    // Az ügyfél is levelet kap az elérhetőséggel és egy egykattintásos megbízás-linkkel: a portálra
+    // a kapcsolatfelvétel után gyakran nem tér vissza, a levelét viszont előkeresi.
+    if (!offer.contactedAt && sr.user?.email) {
+      try {
+        const awardUrl = await clientAwardLink(sr.id, offer.id, sr.user.id, sr.originMarket);
+        await mailClient(sr.user, 'Az ajánlattevő elérhetősége', [
+          `Kapcsolatba lépett egy ajánlattevővel a(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényénél. Az elérhetősége:`,
+          contactLines(offer.professional.user ?? {}, offer.professional.companyName),
+          `Ha megbízta, kérjük, jelezze egy kattintással: <a href="${awardUrl}">Őt bíztam meg</a>. Ezzel az igényt lezárjuk, és nem küldünk több emlékeztetőt.`,
+          `Ha még dönt, nincs teendő. Az igénye és az ajánlatok: ${link(sr.originMarket, '/ugyfel')}`,
+        ]);
+      } catch (e) {
+        console.error('Ügyfél kapcsolatfelvételi levele sikertelen:', e);
+      }
     }
     return NextResponse.json({ success: true });
   } catch (e) {

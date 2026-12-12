@@ -183,3 +183,9 @@
 - Élő jelzés az igénylapon (területi lépés és határidő lépés): ha a megadott körzetben és szakterületen nincs vagy kevés szolgáltató érhető el, figyelmeztetés és javaslat (körzet bővítése, online). Csak sávot mutat, pontos számot nem.
 - Admin-riasztás e-mailben, ha egy kérés egyetlen szolgáltatóhoz sem jutott el.
 - Admin Indulás fül: „Megyei” (székhely vagy működési terület a megyében) és „Csak országos” szolgáltatók külön.
+
+## Megbízás-visszajelzések és a kapcsolatfelvételi korlát mérése
+- Kapcsolatfelvételkor az ügyfél is levelet kap az ajánlattevő elérhetőségével és egy egykattintásos „Őt bíztam meg” linkkel.
+- Szolgáltató: „Kapott megbízást ettől az ügyféltől?” Igen/Nem a vezérlőpulton közvetlenül a kapcsolatfelvétel után; emlékeztető levél 5 nap múlva, ha nem jelzett. „Igen” esetén az ügyfél egy kattintással megerősíti (és ezzel lezárul az igény) vagy cáfolja.
+- A lezáráskori „Kapott megbízást?” kérdés nem megy ki annak, aki már jelzett.
+- Admin, Statisztika: kapcsolatfelvételi korlát mérése szakterületenként (elfogyott a 3, korlátba ütközött, és ezek kimenete), megbízási arány (ügyfél vagy szolgáltató jelzése alapján). Az ügyfél ebből semmit nem lát.

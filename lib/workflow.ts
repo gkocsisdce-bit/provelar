@@ -288,7 +288,7 @@ export async function closeRequest(
         ]);
         continue;
       }
-      const wasContacted = !!o.contactedAt;
+      const wasContacted = !!o.contactedAt && !o.providerOutcome; // aki már jelezte, azt nem kérdezzük újra
       const outcomeLinks = wasContacted
         ? await (async () => {
             const t = await createActionToken({ kind: 'PROVIDER_OUTCOME', serviceRequestId: sr.id, offerId: o.id, userId: o.professional.userId });

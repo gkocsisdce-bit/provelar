@@ -23,6 +23,7 @@ const PROF_STATUS: Record<string, { label: string; variant: 'default' | 'seconda
 import { FadeIn } from '@/components/ui/animate';
 import { AdminUsers } from './admin-users';
 import { AdminLaunch } from './admin-launch';
+import { AdminContactStats } from './admin-contact-stats';
 import { toast } from 'sonner';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { SafeDate } from '@/components/safe-format';
@@ -373,6 +374,7 @@ export function AdminDashboard() {
           </TabsContent>
 
           <TabsContent value="stats" className="mt-4 space-y-6">
+            <AdminContactStats />
             {/* Fő számok */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>

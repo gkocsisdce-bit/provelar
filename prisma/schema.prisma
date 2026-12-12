@@ -431,6 +431,8 @@ model Offer {
   revisedAfterSupplementAt DateTime? // a kiegészítés után módosítva (az ügyfél ezt látja)
   providerOutcome String?      // YES | NO – „Kapott megbízást?” válasz a lezárás után
   providerOutcomeAt DateTime?
+  providerOutcomeReminderAt DateTime? // emlékeztető a szolgáltatónak („Kapott megbízást?”) a kapcsolatfelvétel után
+  clientDisputedAt DateTime?   // az ügyfél jelezte: a szolgáltató által jelzett megbízás nem igaz
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
