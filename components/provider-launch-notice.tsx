@@ -35,6 +35,10 @@ export function ProviderLaunchNotice({
       <Info className="mt-0.5 h-5 w-5 shrink-0 text-gold-text" aria-hidden />
       <div className="space-y-1">
         <p className="font-semibold">A ProVelar megyénként indul</p>
+        <p>
+          Azért, hogy az ügyfelek minden kérésükre elegendő ajánlatot kapjanak, egy megyében akkor nyitjuk meg az ajánlatkérést,
+          amikor ott már elég szakértő csatlakozott. Így ahol elindulunk, ott a portál az első naptól megbízhatóan működik.
+        </p>
         <p>{status}</p>
         <p className="text-muted-foreground">
           {openInArea.length
