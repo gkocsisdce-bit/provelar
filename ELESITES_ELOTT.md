@@ -20,7 +20,17 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Elérhetőség-szűrő (üzenetek, ajánlatok) gyakorlati átnézése.
 - [ ] Árazás előtt: kamarai szabályok ellenőrzése (ügyvédek, adótanácsadók – fizethetnek-e ügyfélszerzésért).
 
+## Döntések (Gábor)
+- [ ] Próbaidő hossza (most: jóváhagyástól 3 hónap) – alapító szolgáltatóknak hosszabb?
+- [ ] Előfizetési díj, a folytonossági kedvezmény (Y%), a lejárat után elérhetetlen funkciók listája.
+- [ ] Megyei nyitási küszöb: hány megyei szolgáltató kell szakterületenként a nyitáshoz.
+
+## Indulási kapu (kész, élesítésre vár)
+- [x] Megyénkénti indulás, feliratkozás, meghívó link, admin Indulás fül, élő illesztési jelzés, admin-riasztás.
+- [ ] Admin-riasztás teljes próbája egy valódi beküldéssel a tesztoldalon.
+
 ## Üzemeltetés
+- [ ] A tesztoldal változásainak élesítése (update.sh).
 - [ ] Előnézeti jelszó kikapcsolása az éles oldalon (deploy/preview.sh off).
 - [ ] SSH: kulcsos belépés, jelszavas belépés tiltása.
 - [ ] DMARC szigorítása (quarantine), nem küldő domainek SPF/DMARC védelme.
