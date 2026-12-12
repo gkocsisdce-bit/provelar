@@ -52,7 +52,7 @@ export function AdminContactStats() {
                   <TableHead className="text-right whitespace-nowrap">Megbízás lett</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Elfogyott a 3</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Korlátba ütközött</TableHead>
-                  <TableHead className="whitespace-nowrap">…és ebből: megbízás / lezárult nélküle / nyitott</TableHead>
+                  <TableHead className="whitespace-nowrap">Ebből: megbízás / zárult nélküle / nyitott</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
