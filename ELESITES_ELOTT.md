@@ -21,6 +21,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Árazás előtt: kamarai szabályok ellenőrzése (ügyvédek, adótanácsadók – fizethetnek-e ügyfélszerzésért).
 
 ## Döntések (Gábor)
+- [ ] **FONTOS – indulás előtt részletesen átbeszélni:** „Addig nem fizet, amíg nem kapott megkeresést.” Az ingyenes időszak a szolgáltató első megkeresésének napján indul (nem a megyei nyitáskor). Tisztázandó szabályok: mi számít megkeresésnek (javaslat: az első ügyfélkérés, amelyről a rendszer értesítette, akkor is, ha nem adott ajánlatot); alapító (6 hó) és későbbi (3 hó) időszak; folytonossági kedvezmény; ÁSZF-szöveg; mi történik, ha a szolgáltató szakterületet vagy működési területet vált.
 - [ ] Próbaidő hossza (most: jóváhagyástól 3 hónap) – alapító szolgáltatóknak hosszabb?
 - [ ] Előfizetési díj, a folytonossági kedvezmény (Y%), a lejárat után elérhetetlen funkciók listája.
 - [ ] Megyei nyitási küszöb: hány megyei szolgáltató kell szakterületenként a nyitáshoz.
