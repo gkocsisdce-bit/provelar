@@ -199,19 +199,23 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
               title="Szakértőknek"
               intro="Komoly megbízások, ellenőrzött szakmai közegben. Ide csak tevékenységi engedéllyel rendelkező szakemberek és szolgáltatók kerülhetnek be."
             />
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
+            <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-x-12">
               {[
                 {
-                  title: 'Strukturált igények',
-                  desc: 'Nem egy félmondatot kap, hanem részletes igényt: cégforma, megbízás jellege, érintett terület, határidő. Ha valami hiányzik, az ajánlat előtt kérdezhet.',
+                  title: 'Teljes diszkréció',
+                  desc: 'Nincs nyilvános adatlap, adataival nem kereskedünk. Elérhetőségét csak az az ügyfél kapja meg, akivel kapcsolatba lép – és az ügyfél adatai is csak akkor jutnak el Önhöz, ha Önt választja.',
                 },
                 {
-                  title: 'Szűkebb kör, valódi esély',
-                  desc: 'Az ügyfél igényenként legfeljebb három ajánlattevővel léphet kapcsolatba. Ha Önnel lép kapcsolatba, Ön a legjobb három között van.',
+                  title: 'Nincs megvásárolható első hely',
+                  desc: 'Nincs kiemelés, előrébb sorolás pénzért nem vehető. Az ajánlatok semleges sorrendben jelennek meg: az Ön ajánlata dönt, nem a hirdetési keret.',
                 },
                 {
-                  title: 'Egyenrangú szakmai közeg',
-                  desc: 'Könyvvizsgálók, adószakértők, ügyvédek és könyvelők – mindenki ugyanazon az ellenőrzésen megy át, mielőtt ajánlatot adhatna.',
+                  title: 'Zéró időpocsékolás',
+                  desc: 'Csak a szakterületének és működési területének megfelelő, előszűrt, strukturált igényekről kap értesítést, és ajánlat előtt kérdezhet. Az ügyfél igényenként legfeljebb három ajánlattevővel léphet kapcsolatba: ha Önnel lép kapcsolatba, Ön a legjobb három között van.',
+                },
+                {
+                  title: 'A kamarai szabályokhoz igazodva',
+                  desc: 'Fix előfizetés, megbízásonkénti díj és sikerdíj nélkül, tárgyszerű tájékoztatással. Senkit nem keresünk meg kéretlenül, és Önnek sem kell hidegen hívnia senkit. A portál eszköz a szakmai megjelenéshez, nem ügyszerzés.',
                 },
               ].map((p) => (
                 <div key={p.title} className="border-t border-white/15 pt-5">
