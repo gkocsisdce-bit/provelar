@@ -108,7 +108,7 @@ export function MatchPreviewBox(props: Props) {
           </p>
         ))}
         <p>{remedy}</p>
-        {none && <p className="text-muted-foreground">Ha így is beküldi, munkatársunk megkeresi, és személyesen segít.</p>}
+        {none && <p className="text-muted-foreground">Ha így, változtatás nélkül küldi be, nagy valószínűséggel nem érkezik ajánlat a megadott határidőig.</p>}
       </div>
     </div>
   );
