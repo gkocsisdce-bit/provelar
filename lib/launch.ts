@@ -90,6 +90,18 @@ export function countiesCoveredBy(prof: ProfGeo): string[] {
   return Array.from(set);
 }
 
+/**
+ * A megyében „helyben” elérhető szolgáltató megyéi: székhely, illetve megyei/települési működési terület.
+ * Az országos működésű szolgáltató itt csak a székhelye megyéjében számít (a távolság alapú, személyes
+ * kéréseket ugyanis a székhelytől mért távolság alapján kapja meg).
+ */
+export function localCountiesOf(prof: ProfGeo): string[] {
+  if ((prof.operatingArea || 'NATIONAL') !== 'NATIONAL') return countiesCoveredBy(prof);
+  const c = countyOf(prof.city);
+  const hit = c ? ALL_COUNTIES.find((k) => normalizeCity(k) === normalizeCity(c)) : undefined;
+  return hit ? [hit] : [];
+}
+
 // ---- Levelek ----------------------------------------------------------------------------------------
 
 const PETROL = '#152324';

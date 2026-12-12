@@ -180,3 +180,6 @@
 - Szolgáltató: a regisztrációs oldalon és a vezérlőpulton tájékoztató a megyénkénti indulásról és a saját működési területének állapotáról; megnyitáskor automatikus levél.
 - Admin, „Indulás” fül: megyénként a szolgáltatók száma szakterületenként és a váró ügyfelek; egy kattintásos megnyitás (megyénként vagy országosan) értesítéssel; visszazárás; feliratkozók listája és CSV.
 - Adatvédelmi tájékoztató: új sor a feliratkozásról. Az értesítés után 30 nappal a cím törlődik.
+- Élő jelzés az igénylapon (területi lépés és határidő lépés): ha a megadott körzetben és szakterületen nincs vagy kevés szolgáltató érhető el, figyelmeztetés és javaslat (körzet bővítése, online). Csak sávot mutat, pontos számot nem.
+- Admin-riasztás e-mailben, ha egy kérés egyetlen szolgáltatóhoz sem jutott el.
+- Admin Indulás fül: „Megyei” (székhely vagy működési terület a megyében) és „Csak országos” szolgáltatók külön.

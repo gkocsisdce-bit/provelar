@@ -20,6 +20,7 @@ import { ChevronLeft, ChevronRight, CalendarIcon, Send, ArrowLeft } from 'lucide
 import { toast } from 'sonner';
 import { NewPasswordFields, PasswordInput } from '@/components/password-fields';
 import { passwordOk } from '@/lib/password-policy';
+import { MatchPreviewBox } from './match-preview-box';
 import { FadeIn } from '@/components/ui/animate';
 import { format } from 'date-fns';
 import { hu } from 'date-fns/locale';
@@ -864,6 +865,15 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         )}
         </>
         ) : null}
+        <MatchPreviewBox
+          categories={form.categories}
+          remoteAccepted={form.remoteAccepted}
+          geoScope={form.geoScope}
+          geoCounties={form.geoCounties}
+          geoCities={form.geoCities}
+          maxDistanceKm={String(form.maxDistanceKm ?? '')}
+          officeLocation={form.officeLocation}
+        />
       </div>
     );
   }
@@ -1362,6 +1372,15 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       (hasLawyer && coopIsOneTime('LAWYER'));
     return (
       <div className="space-y-4">
+        <MatchPreviewBox
+          categories={form.categories}
+          remoteAccepted={form.remoteAccepted}
+          geoScope={form.geoScope}
+          geoCounties={form.geoCounties}
+          geoCities={form.geoCities}
+          maxDistanceKm={String(form.maxDistanceKm ?? '')}
+          officeLocation={form.officeLocation} showOk
+        />
         <Label className="text-base font-semibold">Ajánlati határidő</Label>
         <p className="text-sm text-muted-foreground">Meddig várja az ajánlatokat?</p>
         <Popover open={deadlineOpen} onOpenChange={setDeadlineOpen}>

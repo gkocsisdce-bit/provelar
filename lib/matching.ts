@@ -13,6 +13,33 @@ import { marketUrl } from '@/lib/markets';
  */
 export type MatchableRequest = EligibilityRequest;
 
+async function alertAdminsUnreached(reqs: MatchableRequest[]) {
+  const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { email: true } });
+  if (!admins.length) return;
+  const base = marketUrl('HU', '/admin').replace(/\/$/, '');
+  const rows = reqs
+    .map((r: any) => {
+      const cats = (r.categories ?? []).map((c: string) => CATEGORY_MAP[c] ?? c).join(' + ');
+      const where =
+        r.remoteAccepted === 'online' ? 'online' :
+        r.geoScope === 'DISTANCE' ? `${r.maxDistanceKm ?? '?'} km, ${r.officeLocation ?? '?'}` :
+        r.geoScope === 'COUNTY' ? (r.geoCounties ?? []).join(', ') :
+        r.geoScope === 'CITY' ? (r.geoCities ?? []).join(', ') : 'országos';
+      return `<li>${r.title ? `<strong>${r.title}</strong> – ` : ''}${cats} (${where})</li>`;
+    })
+    .join('');
+  for (const a of admins) {
+    await sendNotificationEmail({
+      recipientEmail: a.email,
+      market: 'HU',
+      subject: `Figyelem: kérés, amely egyetlen szolgáltatóhoz sem jutott el – ${BRAND_NAME}`,
+      body: `<p>Az alábbi új kérés(ek) a beállított feltételek alapján egyetlen szolgáltatóhoz sem jutott(ak) el:</p><ul>${rows}</ul>
+        <p>Érdemes felvenni a kapcsolatot az ügyféllel (pl. a körzet bővítése, online együttműködés), vagy célzottan szolgáltatót toborozni.</p>
+        <p><a href="${base}">Admin felület</a></p>`,
+    });
+  }
+}
+
 export async function notifyMatchingProfessionals(
   createdReqs: MatchableRequest[],
   excludeUserId: string,
@@ -33,6 +60,15 @@ export async function notifyMatchingProfessionals(
         user: { select: { email: true, name: true, market: true } },
       },
     });
+    // Biztonsági háló: ha egy kérés egyetlen szolgáltatóhoz sem jut el, az admin azonnal tudjon róla.
+    const reach = createdReqs.map(() => 0);
+    for (const prof of professionals) {
+      if (!isSubscriptionActive(prof.subscription)) continue;
+      createdReqs.forEach((req, i) => { if (isEligible(req, prof)) reach[i]++; });
+    }
+    const unreached = createdReqs.filter((_, i) => reach[i] === 0);
+    if (unreached.length) await alertAdminsUnreached(unreached).catch((e) => console.error('unreached alert failed:', e));
+
     for (const prof of professionals) {
       // Aki nem tud ajánlatot adni (lejárt próbaidő, nincs előfizetés), annak nem küldünk értesítést.
       if (!isSubscriptionActive(prof.subscription)) continue;

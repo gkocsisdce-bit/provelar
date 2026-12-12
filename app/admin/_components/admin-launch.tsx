@@ -15,7 +15,8 @@ type CountyRow = {
   county: string;
   open: boolean;
   openedAt: string | null;
-  providers: number;
+  local: number;
+  nationalOnly: number;
   byCat: Record<string, number>;
   waiting: number;
 };
@@ -120,8 +121,9 @@ export function AdminLaunch() {
               <TableHeader>
                 <TableRow>
                   <TableHead>Megye</TableHead>
-                  <TableHead className="text-right">Szolgáltatók</TableHead>
-                  <TableHead className="whitespace-nowrap">Könyvelő / Adó / Könyvvizsg. / Ügyvéd</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">Megyei</TableHead>
+                  <TableHead className="whitespace-nowrap">ebből Könyvelő / Adó / Könyvvizsg. / Ügyvéd</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">Csak országos</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Váró ügyfelek</TableHead>
                   <TableHead>Állapot</TableHead>
                   <TableHead />
@@ -131,10 +133,11 @@ export function AdminLaunch() {
                 {data.counties.map((c) => (
                   <TableRow key={c.county}>
                     <TableCell className="font-medium whitespace-nowrap">{c.county}</TableCell>
-                    <TableCell className="text-right">{c.providers}</TableCell>
+                    <TableCell className="text-right font-medium">{c.local}</TableCell>
                     <TableCell className="whitespace-nowrap tabular-nums">
                       {c.byCat.ACCOUNTANT} / {c.byCat.TAX_ADVISOR} / {c.byCat.AUDITOR} / {c.byCat.LAWYER}
                     </TableCell>
+                    <TableCell className="text-right text-muted-foreground">{c.nationalOnly}</TableCell>
                     <TableCell className="text-right">{c.waiting}</TableCell>
                     <TableCell className="whitespace-nowrap">
                       {c.open ? (
@@ -158,7 +161,10 @@ export function AdminLaunch() {
         </CardContent>
       </Card>
       <p className="text-xs text-muted-foreground">
-        Szolgáltatók: jóváhagyott szolgáltatók, akik az adott megyében vállalnak munkát (az országos működésűek minden megyében számítanak, ezért egy szolgáltató több megyében is szerepelhet).
+        Megyei: jóváhagyott szolgáltató, akinek a székhelye vagy megadott működési területe (megye, település) ebben a megyében van –
+        ők kapják meg a személyes, távolság szerinti kéréseket is. Csak országos: országos működésű, de más megyei székhelyű
+        szolgáltató; ő az online és a megyei szintű kéréseket kapja meg, a „20 km-en belül” típusúakat általában nem.
+        A nyitásról érdemes a megyei szám alapján, szakterületenként dönteni.
       </p>
 
       <Card>

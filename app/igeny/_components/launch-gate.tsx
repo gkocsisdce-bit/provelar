@@ -63,7 +63,8 @@ export function LaunchGate({ counties, openCounties }: { counties: string[]; ope
       <CardHeader>
         <CardTitle className="font-display text-2xl">Szakértőt keresek</CardTitle>
         <CardDescription>
-          A ProVelar megyénként indul, hogy kérésére valóban több ajánlat közül választhasson. Kérjük, adja meg,
+          A ProVelar szolgáltatói hálózata folyamatosan épül, az ajánlatkérés fokozatosan, megyénként indul, hogy kérésére valóban
+          több ajánlat közül választhasson. Kérjük, adja meg,
           melyik megyében működik a vállalkozása, illetve – magánszemélyként – hol él.
         </CardDescription>
       </CardHeader>
