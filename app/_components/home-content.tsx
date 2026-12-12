@@ -202,8 +202,8 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-x-12">
               {[
                 {
-                  title: 'Teljes diszkréció',
-                  desc: 'Nincs nyilvános adatlap, adataival nem kereskedünk. Elérhetőségét csak az az ügyfél kapja meg, akivel kapcsolatba lép – és az ügyfél adatai is csak akkor jutnak el Önhöz, ha Önt választja.',
+                  title: 'Ott látható, ahol számít – diszkréten',
+                  desc: 'Profilja és ajánlata pontosan azoknak az ügyfeleknek jelenik meg, akik most, konkrét igénnyel keresnek szakembert. Árai nem nyilvánosak, így a versenytársak nem látják őket. Nincs nyilvános értékelési felület, és adataival nem kereskedünk: elérhetőségét csak az az ügyfél kapja meg, akivel kapcsolatba lép.',
                 },
                 {
                   title: 'Nincs megvásárolható első hely',
