@@ -37,7 +37,7 @@ export function ProviderLaunchNotice({
         <p className="font-semibold">A ProVelar megyénként indul</p>
         <p>
           Azért, hogy az ügyfelek minden kérésükre elegendő ajánlatot kapjanak, egy megyében akkor nyitjuk meg az ajánlatkérést,
-          amikor ott már elég szakértő csatlakozott. Így ahol elindulunk, ott a portál az első naptól megbízhatóan működik.
+          amikor ott már elég szakértő csatlakozott. Ez Önnek is érdeke: az elégedett ügyfél visszatér és továbbajánlja a portált, így több megkeresés érkezik.
         </p>
         <p>{status}</p>
         <p className="text-muted-foreground">
