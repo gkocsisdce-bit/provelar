@@ -76,8 +76,8 @@ export function MatchPreviewBox(props: Props) {
   const multi = groups.length > 1;
   const weak = groups.filter((g) => g.band !== 'ok');
   const remedy =
-    remoteAccepted === 'online'
-      ? 'Ha módosítja a szakterületet vagy a feltételeket, több ajánlatot kaphat.'
+    remoteAccepted === 'online' || geoScope === 'NATIONAL'
+      ? 'Kérését így is beküldheti; a szakértői hálózat folyamatosan bővül.'
       : 'Ha bővíti a körzetet, vagy az online együttműködést is elfogadja, több ajánlatot kaphat.';
 
   if (!weak.length) {
