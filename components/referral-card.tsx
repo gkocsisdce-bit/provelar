@@ -47,12 +47,12 @@ export function ReferralCard() {
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p>
-          Minden jóváhagyott ajánlásáért <strong>+1 hónap díjmentes használatot</strong> biztosítunk Önnek, összesen legfeljebb {max} hónap.
+          Minden jóváhagyott ajánlásáért <strong>+1 hónap díjmentes használatot</strong> biztosítunk Önnek, összesen legfeljebb {max} hónapot.
           Ha már előfizető, az előfizetése hosszabbodik meg.
         </p>
         <p>
-          {d.isFounder ? 'Az alapítói kedvezménnyel' : 'A díjmentes időszakkal'} együtt így akár <strong>{total} hónapig</strong> használhatja
-          díj nélkül a portál minden funkcióját.
+          {d.isFounder ? 'Az alapítói kedvezménnyel' : 'A díjmentes időszakkal'} együtt így akár <strong>{total} hónapig</strong> teljesen ingyen
+          használhatja a portál minden funkcióját.
         </p>
         <div className="flex flex-wrap gap-2">
           <Input readOnly value={d.link} className="min-w-[240px] flex-1 font-mono text-xs" onFocus={(e: any) => e.target.select()} aria-label="Meghívó link" />
