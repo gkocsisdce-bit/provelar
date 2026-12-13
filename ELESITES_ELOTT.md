@@ -32,6 +32,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Árazás előtt: kamarai szabályok ellenőrzése (ügyvédek, adótanácsadók – fizethetnek-e ügyfélszerzésért).
 
 ## Döntések (Gábor)
+- [ ] Üzemeltető cég: Gábor tanácsadó cége helyett valószínűleg külön cég kell a függetlenség miatt (a portál semleges, a tanácsadó cég a szolgáltatók versenytársa lehetne). Döntés után: cégadatok a jogi szövegekbe (lib/legal.ts). Addig a zárt élesítés linkje nem adható ki valódi szolgáltatóknak.
 - [ ] **FONTOS – indulás előtt részletesen átbeszélni:** „Addig nem fizet, amíg nem kapott megkeresést.” Az ingyenes időszak a szolgáltató első megkeresésének napján indul (nem a megyei nyitáskor). Tisztázandó szabályok: mi számít megkeresésnek (javaslat: az első ügyfélkérés, amelyről a rendszer értesítette, akkor is, ha nem adott ajánlatot); alapító (6 hó) és későbbi (3 hó) időszak; folytonossági kedvezmény; ÁSZF-szöveg; mi történik, ha a szolgáltató szakterületet vagy működési területet vált.
 - [ ] Próbaidő: döntés megvan (alapító 6 hó, későbbi 3 hó, az első megkereséstől) – a kódban még a jóváhagyástól számított 3 hónap van, át kell írni.
 - [ ] Előfizetési díj: javaslat 5 900 Ft + ÁFA/hó, 59 000 Ft/év, alapítóknak −30%, egy díj minden szakterületre – véglegesíteni. Nyitott még: folytonossági kedvezmény (Y%), a lejárat után elérhetetlen funkciók listája.
