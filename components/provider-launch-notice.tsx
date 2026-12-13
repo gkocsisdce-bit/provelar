@@ -1,9 +1,17 @@
-import { Info } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { countyLabel } from '@/lib/county-label';
 
 /**
- * Tájékoztató a szolgáltatóknak a megyénkénti indulásról, hogy ne várjanak azonnal megkeresést.
+ * Tájékoztató a szolgáltatóknak a megyénkénti indulásról, idővonalként, hogy ne várjanak azonnal megkeresést.
  * covered: a szolgáltató működési területének megyéi (regisztráció előtt üres).
  */
+const STEPS = [
+  { title: 'Ön regisztrál', text: 'Profilját ellenőrizzük, utána aktív. Ekkor még nem fizet.' },
+  { title: 'Szakértők csatlakoznak', text: 'Megvárjuk, hogy a megyében minden szakterületen elég szakember legyen.' },
+  { title: 'Megnyílik az ajánlatkérés', text: 'Az ügyfelek ajánlatot kérhetnek. Erről e-mailben automatikusan értesítjük.' },
+  { title: 'Érkeznek a megkeresések', text: 'Díjat addig nem fizet, amíg nem kapott megkeresést.' },
+];
+
 export function ProviderLaunchNotice({
   openCounties,
   covered,
@@ -15,37 +23,60 @@ export function ProviderLaunchNotice({
 }) {
   if (openCounties.length >= allCount) return null;
   const openInArea = covered ? covered.filter((c) => openCounties.includes(c)) : [];
-  const nationwide = covered && covered.length >= allCount;
 
-  let status: string;
+  // Hol tart most az olvasó: regisztráció előtt az 1., regisztrált, de zárt területen a 2., nyitott területen a 4. lépés.
+  const current = !covered ? 0 : openInArea.length ? 3 : 1;
+
+  let status: string | null = null;
   if (!covered) {
     status = openCounties.length
-      ? `Jelenleg ezekben a megyékben kérhetnek ajánlatot az ügyfelek: ${openCounties.join(', ')}.`
-      : 'Az ügyfelek számára az ajánlatkérés még egyik megyében sem nyílt meg: most a szakértők csatlakoznak.';
-  } else if (!openInArea.length) {
-    status = 'Az Ön működési területén az ügyfelek még nem kérhetnek ajánlatot: most a szakértők csatlakoznak.';
-  } else if (nationwide) {
-    status = `Ügyfelek jelenleg ezekben a megyékben kérhetnek ajánlatot: ${openInArea.join(', ')}.`;
-  } else {
-    status = `Az Ön működési területén ezekben a megyékben már kérhetnek ajánlatot az ügyfelek: ${openInArea.join(', ')}.`;
+      ? `Jelenleg itt kérhetnek ajánlatot az ügyfelek: ${openCounties.map(countyLabel).join(', ')}.`
+      : null;
+  } else if (openInArea.length) {
+    status = `Az Ön működési területén itt már kérhetnek ajánlatot az ügyfelek: ${openInArea.map(countyLabel).join(', ')}. A többi megyénél értesítjük, amikor megnyílik.`;
   }
 
   return (
-    <div className="mb-6 flex gap-3 rounded border border-gold/50 bg-gold/10 p-4 text-sm" role="note">
-      <Info className="mt-0.5 h-5 w-5 shrink-0 text-gold-text" aria-hidden />
-      <div className="space-y-1">
-        <p className="font-semibold">A ProVelar megyénként indul</p>
-        <p>
-          Azért, hogy az ügyfelek minden kérésükre elegendő ajánlatot kapjanak, egy megyében akkor nyitjuk meg az ajánlatkérést,
-          amikor ott már elég szakértő csatlakozott. Ez Önnek is érdeke: az elégedett ügyfél visszatér és továbbajánlja a portált, így több megkeresés érkezik.
-        </p>
-        <p>{status}</p>
-        <p className="text-muted-foreground">
-          {openInArea.length
-            ? 'A többi megye megnyitása az ott csatlakozott szakértők számától függ. Amikor újabb megye nyílik meg az Ön működési területén, e-mailben automatikusan értesítjük.'
-            : 'A regisztráció már nyitva van, de az első megkeresésekre a megnyitásig várni kell. A megnyitás az ott csatlakozott szakértők számától függ. Amikor az Ön működési területén megnyílik az ajánlatkérés, e-mailben automatikusan értesítjük.'}
-        </p>
-      </div>
-    </div>
+    <section className="mb-6 rounded border border-gold/50 bg-gold/10 p-4 text-sm sm:p-5" aria-labelledby="launch-timeline-title">
+      <h2 id="launch-timeline-title" className="font-semibold text-base">Így indul az ajánlatkérés az Ön megyéjében</h2>
+      <p className="mt-1 text-muted-foreground">
+        Az ajánlatkérést megyénként nyitjuk meg, hogy az ügyfelek minden kérésükre több ajánlat közül választhassanak.
+        Az elégedett ügyfél visszatér és továbbajánlja a portált: így Önhöz is több megkeresés érkezik.
+      </p>
+
+      <ol className="mt-4 grid gap-3 sm:grid-cols-4 sm:gap-2">
+        {STEPS.map((s, i) => {
+          const done = i < current;
+          const active = i === current;
+          return (
+            <li key={s.title} className="relative flex gap-3 sm:block">
+              {/* Összekötő vonal */}
+              {i < STEPS.length - 1 && (
+                <span
+                  aria-hidden
+                  className={`absolute left-[13px] top-7 h-[calc(100%-4px)] w-0.5 sm:left-7 sm:top-[13px] sm:h-0.5 sm:w-[calc(100%-8px)] ${done ? 'bg-gold' : 'bg-gold/30'}`}
+                />
+              )}
+              <span
+                className={`relative z-10 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-2 text-xs font-semibold ${
+                  done ? 'border-gold bg-gold text-gold-foreground' : active ? 'border-gold bg-background text-foreground' : 'border-gold/40 bg-background text-muted-foreground'
+                }`}
+              >
+                {done ? <Check className="h-4 w-4" aria-hidden /> : i + 1}
+              </span>
+              <div className="sm:mt-2 sm:pr-2">
+                <p className={`font-semibold ${active ? '' : done ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
+                  {s.title}
+                  {active && <span className="ml-2 rounded bg-gold px-1.5 py-0.5 text-[11px] font-semibold text-gold-foreground align-middle">Most itt tart</span>}
+                </p>
+                <p className="text-muted-foreground">{s.text}</p>
+              </div>
+            </li>
+          );
+        })}
+      </ol>
+
+      {status && <p className="mt-4">{status}</p>}
+    </section>
   );
 }
