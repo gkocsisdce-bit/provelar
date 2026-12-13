@@ -42,3 +42,7 @@ Ha az ügyfél a „transzferár-dokumentáció” feladatot választja:
 - A nevet a kapcsolatfelvétel után adja meg; az ügyvéd ekkor vizsgálja az összeférhetetlenséget.
 - Összeférhetetlenség esetén az ügyvéd egy gombbal jelzi; az ügyfél visszakapja a kapcsolatfelvételt (nem fogy el a 3-ból), és mást választhat.
 - Ügyvédi átnézésben megerősíteni (kamarai kérdés lehet).
+
+## 7. Ügyvédi díjazás (2026-12-13)
+- „Milyen díjazásra nyitott?” – óradíj / fix díj / részben eredményhez (sikerhez) kötött díj / nincs preferenciám. Az ügyfél preferenciája, nem feltétel; az ügyvéd az ajánlatban a saját díjformáját adja meg.
+- Jogszabály (Gábor): Üttv. 30. § (3) – az eredményhez kötött munkadíj bíróság előtt nem érvényesíthető, amennyiben a teljes munkadíj kétharmadát meghaladja. Ezért a felirat „részben” eredményhez kötött díj, a tiszta sikerdíj nem opció.
