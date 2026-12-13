@@ -15,3 +15,10 @@ Az űrlap-átnézés (Claude Doc: „Ajánlatkérő űrlap: szakmai átnézés �
 - Egyéni vállalkozó: átalányadó / vállalkozói SZJA (tételes költségelszámolás) / KATA / nem tudom, tanácsot kérek.
 - Társas vállalkozás (Kft., Bt., Zrt.): társasági adó / KIVA / nem tudom, tanácsot kérek.
 - Indulóknál mindkét listán elöl: „még nem döntöttem, tanácsot kérek”.
+
+## 4. Kötelező és opcionális kérdések (2026-12-13)
+- Könyvelés (folyamatos megbízásnál) – kötelező: kimenő és bejövő bizonylatok sávja, bérszámfejtés (nem kell / létszám), banki tételek sávja. Opcionális: ÁFA-gyakoriság, beszámoló típusa, készlet, pénztár, bizonylatok formája, számlázóprogram.
+- Adótanácsadás – kötelező: feladat típusa; NAV-ügynél a határidő (van-e, dátum). Opcionális: vitatott összeg, kapcsolt vállalkozás.
+- Könyvvizsgálat – kötelező: megbízás típusa, mérlegfordulónap, első év / váltás. Opcionális: előző évi vélemény, csoporttagság, könyvelés módja, készlet, jelentés nyelve.
+- Ügyvéd – kötelező: ellenérdekű fél léte, közelgő határidő. Opcionális: melyik oldalon áll, ügyértéksáv, dokumentumok nyelve, ügytípus-kiegészítők.
+- Minden kötelező kérdésnél van „nem tudom” válasz.
