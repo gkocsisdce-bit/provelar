@@ -6,10 +6,10 @@ import { countyLabel } from '@/lib/county-label';
  * covered: a szolgáltató működési területének megyéi (regisztráció előtt üres).
  */
 const STEPS = [
-  { title: 'Ön regisztrál', text: 'Profilját ellenőrizzük, utána aktív. Ekkor még nem fizet.' },
-  { title: 'Szakértők csatlakoznak', text: 'Megvárjuk, hogy a megyében minden szakterületen elég szakember legyen.' },
-  { title: 'Megnyílik az ajánlatkérés', text: 'Az ügyfelek ajánlatot kérhetnek. Erről e-mailben automatikusan értesítjük.' },
-  { title: 'Érkeznek a megkeresések', text: 'Díjat addig nem fizet, amíg nem kapott megkeresést.' },
+  { title: 'Ön regisztrál', text: 'Profilját ellenőrizzük és aktiváljuk. Díjat nem fizet.' },
+  { title: 'További szakemberek csatlakoznak', text: 'Megvárjuk, hogy a megyében minden szakterületen elég szakember legyen.' },
+  { title: 'Megnyílik a megyéje', text: 'E-mailben értesítjük, amikor ott megnyílik a portál az ügyfelek előtt.' },
+  { title: 'Megérkeznek a megkeresések', text: 'Díjat addig nem fizet, amíg nem kapott megkeresést.' },
 ];
 
 export function ProviderLaunchNotice({
@@ -30,18 +30,18 @@ export function ProviderLaunchNotice({
   let status: string | null = null;
   if (!covered) {
     status = openCounties.length
-      ? `Jelenleg itt kérhetnek ajánlatot az ügyfelek: ${openCounties.map(countyLabel).join(', ')}.`
+      ? `Már megnyitott megyék: ${openCounties.map(countyLabel).join(', ')}.`
       : null;
   } else if (openInArea.length) {
-    status = `Az Ön működési területén itt már kérhetnek ajánlatot az ügyfelek: ${openInArea.map(countyLabel).join(', ')}. A többi megyénél értesítjük, amikor megnyílik.`;
+    status = `Működési területén már megnyitott megyék: ${openInArea.map(countyLabel).join(', ')}. A többi megyénél értesítjük, amikor megnyílik.`;
   }
 
   return (
     <section className="mb-6 rounded border border-gold/50 bg-gold/10 p-4 text-sm sm:p-5" aria-labelledby="launch-timeline-title">
-      <h2 id="launch-timeline-title" className="font-semibold text-base">Így indul az ajánlatkérés az Ön megyéjében</h2>
+      <h2 id="launch-timeline-title" className="font-semibold text-base">Így jutnak el Önhöz az első megkeresések</h2>
       <p className="mt-1 text-muted-foreground">
-        Az ajánlatkérést megyénként nyitjuk meg, hogy az ügyfelek minden kérésükre több ajánlat közül választhassanak.
-        Az elégedett ügyfél visszatér és továbbajánlja a portált: így Önhöz is több megkeresés érkezik.
+        A portált megyénként nyitjuk meg az ügyfelek előtt, amikor ott minden szakterületen elég szakember csatlakozott.
+        Így az ügyfelek több ajánlat közül választhatnak, elégedettebbek, visszatérnek és továbbajánlják a portált: ezért Önhöz is több megkeresés érkezik.
       </p>
 
       <ol className="mt-4 grid gap-3 sm:grid-cols-4 sm:gap-2">
