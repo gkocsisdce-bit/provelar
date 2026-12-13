@@ -36,3 +36,9 @@ Ha az ügyfél a „transzferár-dokumentáció” feladatot választja:
 - „Sürgős” (NAV-ügy, ügyvédi határidős ügy): legalább 1 munkanap, figyelmeztetéssel – szöveg: „Rövid határidő esetén kevesebb ajánlat érkezhet, és előfordulhat, hogy egy sem.” (Gábor finomíthatja.) A szolgáltatók látják, hogy sürgős.
 - Legfeljebb 14 naptári nap (30 helyett). Indok (Gábor): aki ajánlatot akar adni, egy héten belül ad; a többi idő arra elég, hogy az ügyfél lássa, több ajánlat nem jön.
 - A határidő 16:00-kor zárul (marad).
+
+## 6. Ellenérdekű fél (ügyvéd) (2026-12-13)
+- Űrlapon csak: van-e ellenérdekű fél, és milyen (magánszemély / cég / hatóság).
+- A nevet a kapcsolatfelvétel után adja meg; az ügyvéd ekkor vizsgálja az összeférhetetlenséget.
+- Összeférhetetlenség esetén az ügyvéd egy gombbal jelzi; az ügyfél visszakapja a kapcsolatfelvételt (nem fogy el a 3-ból), és mást választhat.
+- Ügyvédi átnézésben megerősíteni (kamarai kérdés lehet).
