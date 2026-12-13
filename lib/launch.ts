@@ -4,6 +4,7 @@
 // kitöltheti az űrlapot; zárt megyében feliratkozhat az értesítésre (Waitlist). Meghívó linkkel bárhonnan
 // kérhet ajánlatot (kontrollált tesztelés). Az admin egy kattintással nyit meg egy megyét vagy az egész
 // országot; ekkor a rendszer értesíti az ottani feliratkozókat és az ott dolgozó szolgáltatókat.
+import { countyLabel } from './county-label';
 import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { HUNGARIAN_COUNTIES } from '@/lib/constants';
@@ -123,15 +124,15 @@ export function waitlistConfirmEmail(county: string, unsubscribeUrl: string): st
   return mailShell(`
     <h2 style="margin:0 0 12px;font-size:19px;">Feliratkozását rögzítettük</h2>
     <p>Köszönjük az érdeklődését. A ${BRAND_NAME} megyénként indul; jelenleg a szakértők csatlakoznak.</p>
-    <p>Amint <strong>${county}</strong> területén is kérhet ajánlatot, egyetlen levélben értesítjük. Más célra az e-mail-címét nem használjuk.</p>
+    <p>Amint <strong>${countyLabel(county)}</strong> területén is kérhet ajánlatot, egyetlen levélben értesítjük. Más célra az e-mail-címét nem használjuk.</p>
     <p style="color:#6b7280;font-size:12px;margin-top:24px;">Ha mégsem kér értesítést: <a href="${unsubscribeUrl}" style="color:#6b7280;">leiratkozás</a>.</p>
   `);
 }
 
 function waitlistOpenedEmail(county: string, requestUrl: string, unsubscribeUrl: string): string {
   return mailShell(`
-    <h2 style="margin:0 0 12px;font-size:19px;">Elindult: ${county} területén már kérhet ajánlatot</h2>
-    <p>Korábban feliratkozott, hogy értesítsük. Mostantól ${county} területén is leírhatja, milyen szakértőre van szüksége
+    <h2 style="margin:0 0 12px;font-size:19px;">Elindult: ${countyLabel(county)} területén már kérhet ajánlatot</h2>
+    <p>Korábban feliratkozott, hogy értesítsük. Mostantól ${countyLabel(county)} területén is leírhatja, milyen szakértőre van szüksége
     (könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd), és ellenőrzött szakemberek küldenek Önnek ajánlatot.</p>
     ${button(requestUrl, 'Ajánlatot kérek')}
     <p style="color:#6b7280;font-size:12px;">Ez az egyetlen értesítés, amelyet a feliratkozás alapján küldünk; e-mail-címét 30 napon belül töröljük a listáról.
@@ -181,7 +182,7 @@ export async function openCounties(counties: string[], adminId: string | null): 
       data: subs.map((s) => ({
         to: s.email,
         market: 'HU',
-        subject: `Elindult: ${s.county} területén már kérhet ajánlatot – ${BRAND_NAME}`,
+        subject: `Elindult: ${countyLabel(s.county)} területén már kérhet ajánlatot – ${BRAND_NAME}`,
         html: waitlistOpenedEmail(s.county, `${base}/igeny`, `${base}/leiratkozas?t=${s.unsubscribeToken}`),
       })),
     });

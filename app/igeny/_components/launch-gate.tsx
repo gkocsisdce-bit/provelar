@@ -1,5 +1,6 @@
 'use client';
 
+import { countyLabel } from '@/lib/county-label';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -122,7 +123,7 @@ function WaitlistForm({ county, onChange }: { county: string; onChange: () => vo
         <CardHeader>
           <CardTitle className="font-display text-2xl">Köszönjük, feliratkozott</CardTitle>
           <CardDescription>
-            Amint {county} területén is kérhet ajánlatot, egyetlen levélben értesítjük. A feliratkozásról visszaigazoló levelet küldtünk.
+            Amint {countyLabel(county)} területén is kérhet ajánlatot, egyetlen levélben értesítjük. A feliratkozásról visszaigazoló levelet küldtünk.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -132,10 +133,10 @@ function WaitlistForm({ county, onChange }: { county: string; onChange: () => vo
   return (
     <Card className="mx-auto max-w-lg">
       <CardHeader>
-        <CardTitle className="font-display text-2xl">Hamarosan indul: {county}</CardTitle>
+        <CardTitle className="font-display text-2xl">Hamarosan indul: {countyLabel(county)}</CardTitle>
         <CardDescription className="space-y-2">
           <span className="block">
-            {county} területén most csatlakoznak az ellenőrzött szakemberek. Azt szeretnénk, hogy kérésére valóban több ajánlat közül
+            {countyLabel(county)} területén most csatlakoznak az ellenőrzött szakemberek. Azt szeretnénk, hogy kérésére valóban több ajánlat közül
             választhasson, ezért az ajánlatkérést itt akkor indítjuk el, amikor elegendő szakember csatlakozott.
           </span>
           <span className="block">Ha megadja e-mail-címét, értesítjük, amint ajánlatot kérhet.</span>
