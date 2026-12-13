@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { signIn } from 'next-auth/react';
+import { credentialsSignIn } from '@/lib/client-signin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -313,7 +313,7 @@ export function ProfessionalRegistrationForm() {
         return;
       }
 
-      await signIn('credentials', { email: form.email, password: form.password, redirect: false });
+      await credentialsSignIn(form.email, form.password);
 
       let logoPath = '';
       let pdfPath = '';

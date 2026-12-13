@@ -1,7 +1,8 @@
 'use client';
 
 import { useState } from 'react';
-import { signIn, getSession } from 'next-auth/react';
+import { getSession } from 'next-auth/react';
+import { credentialsSignIn } from '@/lib/client-signin';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -20,12 +21,8 @@ export function LoginForm() {
     e.preventDefault();
     setLoading(true);
     try {
-      const result = await signIn('credentials', {
-        email,
-        password,
-        redirect: false,
-      });
-      if (result?.error) {
+      const ok = await credentialsSignIn(email, password);
+      if (!ok) {
         toast.error('Hibás email cím vagy jelszó');
       } else {
         toast.success('Sikeres bejelentkezés!');

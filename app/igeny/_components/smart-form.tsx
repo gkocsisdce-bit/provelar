@@ -4,7 +4,8 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
-import { signIn, useSession, getSession } from 'next-auth/react';
+import { useSession, getSession } from 'next-auth/react';
+import { credentialsSignIn } from '@/lib/client-signin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -456,12 +457,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       }
 
       if (authMode === 'login') {
-        const signInResult = await signIn('credentials', {
-          email: loginEmail,
-          password: loginPassword,
-          redirect: false,
-        });
-        if (signInResult?.error) {
+        const loggedIn = await credentialsSignIn(loginEmail, loginPassword);
+        if (!loggedIn) {
           toast.error('Hibás email vagy jelszó.');
           return;
         }
@@ -501,12 +498,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         return;
       }
 
-      const signInResult = await signIn('credentials', {
-        email: form.email,
-        password: form.password,
-        redirect: false,
-      });
-      if (signInResult?.error) {
+      const loggedIn = await credentialsSignIn(form.email, form.password);
+      if (!loggedIn) {
         toast.error('Regisztráció sikeres, de a bejelentkezés nem sikerült. Próbáljon bejelentkezni.');
         router.push('/bejelentkezes');
         return;

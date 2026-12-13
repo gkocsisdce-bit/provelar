@@ -189,3 +189,6 @@
 - Szolgáltató: „Kapott megbízást ettől az ügyféltől?” Igen/Nem a vezérlőpulton közvetlenül a kapcsolatfelvétel után; emlékeztető levél 5 nap múlva, ha nem jelzett. „Igen” esetén az ügyfél egy kattintással megerősíti (és ezzel lezárul az igény) vagy cáfolja.
 - A lezáráskori „Kapott megbízást?” kérdés nem megy ki annak, aki már jelzett.
 - Admin, Statisztika: kapcsolatfelvételi korlát mérése szakterületenként (elfogyott a 3, korlátba ütközött, és ezek kimenete), megbízási arány (ügyfél vagy szolgáltató jelzése alapján). Az ügyfél ebből semmit nem lát.
+
+## 2026-12-13 – Bejelentkezés javítása
+- A belépő ablak, az ajánlatkérő űrlap belépése/regisztrációja és a szolgáltatói regisztráció a belépés sikerét a munkamenetből ellenőrzi. Korábban a szerver relatív átirányítási címe miatt a kliens hibát dobott: rossz jelszónál „Hiba történt a bejelentkezés során” jelent meg a „Hibás email cím vagy jelszó” helyett, jó jelszónál is hibaüzenet jöhetett, és a szolgáltatói regisztráció a belépésnél megszakadhatott.
