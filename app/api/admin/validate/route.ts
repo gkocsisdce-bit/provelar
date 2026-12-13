@@ -6,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { BRAND_NAME } from '@/lib/brand';
-import { getMarketConfig } from '@/lib/markets';
+import { decideFounder, trialMonthsFor, TRIAL_NOT_STARTED_END } from '@/lib/founders';
 
 export async function POST(request: Request) {
   try {
@@ -27,40 +27,22 @@ export async function POST(request: Request) {
     }
 
     if (action === 'approve') {
-      // Próbaidőre jogosultság. A keret szakterületenként van (ACCOUNTANT, TAX_ADVISOR, AUDITOR, LAWYER),
-      // ezért a szolgáltató szakterületei közül az első olyat használjuk, ahol még van szabad hely.
-      // Újbóli jóváhagyásnál (pl. profilmódosítás után) meglévő előfizetés esetén nem foglalunk új helyet.
+      // Ingyenes időszak: minden jóváhagyott szolgáltató kapja; alapítónak hosszabb. Nem a jóváhagyással indul,
+      // hanem az első értesített ügyfélkéréssel (lib/matching.ts). Addig az előfizetés aktív, lejárat nélkül.
+      // Újbóli jóváhagyásnál (pl. profilmódosítás után) a meglévő előfizetés és alapítói jelölés marad.
       const existingSub = await prisma.subscription.findUnique({ where: { professionalId } });
-      const categoryOrder = ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR', 'LAWYER'];
-      const profCategories: string[] = (professional.categories ?? [])
-        .map((c: any) => c.category)
-        .sort((a: string, b: string) => categoryOrder.indexOf(a) - categoryOrder.indexOf(b));
-      let trialEligible = false;
-      let trialCategory: string | null = null;
-      if (!existingSub) {
-        for (const cat of profCategories) {
-          // Feltételes növelés: párhuzamos jóváhagyásnál sem lépi túl a keretet.
-          const updated = await prisma.trialQuota.updateMany({
-            where: { country: professional.country, category: cat, used: { lt: prisma.trialQuota.fields.maxQuota } },
-            data: { used: { increment: 1 } },
-          });
-          if (updated.count > 0) {
-            trialEligible = true;
-            trialCategory = cat;
-            break;
-          }
-        }
-      }
-
-      const trialEnd = new Date();
-      trialEnd.setMonth(trialEnd.getMonth() + getMarketConfig(professional.country).trialMonths);
+      const founder = professional.isFounder
+        ? { isFounder: true, county: professional.founderCounty }
+        : await decideFounder(professional);
 
       await prisma.professional.update({
         where: { id: professionalId },
         data: {
           status: 'VALIDATED',
-          trialEligible: trialEligible || professional.trialEligible,
-          primaryCategory: trialCategory ?? professional.primaryCategory ?? profCategories[0] ?? null,
+          trialEligible: true,
+          isFounder: founder.isFounder,
+          founderCounty: founder.isFounder ? founder.county : null,
+          primaryCategory: professional.primaryCategory ?? (professional.categories ?? [])[0]?.category ?? null,
         },
       });
 
@@ -70,14 +52,14 @@ export async function POST(request: Request) {
         data: { validationResult: 'SUCCESS', lastValidated: new Date() },
       });
 
-      // Create subscription
-      if (trialEligible) {
+      if (!existingSub) {
         await prisma.subscription.create({
           data: {
             professionalId,
             status: 'TRIAL',
-            endDate: trialEnd,
-            trialEnd,
+            endDate: TRIAL_NOT_STARTED_END,
+            trialEnd: null,
+            trialMonths: trialMonthsFor(founder.isFounder, professional.country),
           },
         });
       }
@@ -90,11 +72,11 @@ export async function POST(request: Request) {
           <h2 style="color:#0f2744">Fiókja jóváhagyva!</h2>
           <p>Kedves ${professional?.user?.name ?? 'Szolgáltató'},</p>
           <p>Engedélyeit ellenőriztük és fiókját jóváhagytuk.</p>
-          ${trialEligible
-            ? '<p><strong>3 hónapos ingyenes próbaidőszak</strong> aktiválva!</p>'
-            : existingSub
-              ? '<p>Profilja módosításait jóváhagytuk, a fiókja ismét aktív.</p>'
-              : '<p>A próbaidős helyek a szakterületén elfogytak. Az előfizetés aktiválásával kapcsolatban hamarosan tájékoztatjuk.</p>'}
+          ${existingSub
+            ? '<p>Profilja módosításait jóváhagytuk, a fiókja ismét aktív.</p>'
+            : `${founder.isFounder ? `<p>Ön a ${founder.county === 'Budapest' ? 'budapesti' : `${founder.county} megyei`} <strong>alapító szakemberek</strong> egyike.</p>` : ''}
+              <p>Díjat addig nem fizet, amíg nem kapott megkeresést: <strong>${trialMonthsFor(founder.isFounder, professional.country)} hónapos ingyenes időszaka</strong>
+              az első ügyfélkéréssel indul, amelyről értesítjük.</p>`}
         </div>`,
         recipientEmail: professional?.user?.email ?? '',
       });
@@ -104,7 +86,7 @@ export async function POST(request: Request) {
         entityType: 'Professional',
         entityId: professionalId,
         userId: adminId,
-        details: `Trial: ${trialEligible}${trialCategory ? ` (${trialCategory})` : ''}`,
+        details: `Founder: ${founder.isFounder}${founder.county ? ` (${founder.county})` : ''}`,
       });
     } else {
       await prisma.professional.update({

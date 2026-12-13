@@ -21,7 +21,9 @@ type AdminUser = {
   emailVerified: boolean;
   professionalStatus: string | null;
   categories: string[];
-  subscription: { status: string; endDate: string; trialEnd: string | null; graceEndDate: string | null } | null;
+  subscription: { status: string; endDate: string; trialEnd: string | null; graceEndDate: string | null; trialMonths: number | null; trialStartedAt: string | null } | null;
+  isFounder: boolean;
+  founderCounty: string | null;
   requestCount: number;
   createdAt: string;
   lastSeenAt: string | null;
@@ -47,6 +49,10 @@ const fmtDate = (d: string | null, withTime = false) =>
       })
     : '';
 
+// Regisztráció pontos ideje (másodpercre): az alapítói sorrend és a korai támogatók későbbi elismerése ezen múlik.
+const fmtExact = (d: string | null) =>
+  d ? new Date(d).toLocaleString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }) : '';
+
 // Előfizetés: aktívnál meddig érvényes, lejártnál mikor járt le.
 function subInfo(u: AdminUser): { label: string; active: boolean; line: string } | null {
   const sub = u.subscription;
@@ -54,7 +60,9 @@ function subInfo(u: AdminUser): { label: string; active: boolean; line: string }
   const eff = effectiveSubscriptionStatus(sub) ?? sub.status;
   const end = sub.status === 'TRIAL' ? sub.trialEnd ?? sub.endDate : sub.endDate;
   const future = (d: string | null) => !!d && new Date(d).getTime() > Date.now();
-  if (eff === 'TRIAL') return { label: 'Próbaidő', active: true, line: `eddig: ${fmtDate(end)}` };
+  if (eff === 'TRIAL' && !sub.trialStartedAt && !sub.trialEnd)
+    return { label: 'Ingyenes időszak', active: true, line: `még nem indult (${sub.trialMonths ?? 3} hó, az első megkereséssel indul)` };
+  if (eff === 'TRIAL') return { label: 'Ingyenes időszak', active: true, line: `eddig: ${fmtDate(end)}` };
   if (eff === 'ACTIVE') return { label: 'Aktív', active: true, line: `eddig: ${fmtDate(end)}` };
   if (eff === 'GRACE')
     return { label: 'Türelmi idő', active: true, line: `lejárt: ${fmtDate(end)}, hosszabbítható: ${fmtDate(sub.graceEndDate)}-ig` };
@@ -111,7 +119,7 @@ export function AdminUsers() {
   }, [users]);
 
   const downloadCsv = () => {
-    const head = ['Név', 'Cégnév', 'Típus', 'E-mail', 'Telefon', 'E-mail megerősítve', 'Szolgáltatói állapot', 'Előfizetés', 'Szakterületek', 'Igények száma', 'Regisztráció', 'Legutóbb itt járt'];
+    const head = ['Név', 'Cégnév', 'Típus', 'E-mail', 'Telefon', 'E-mail megerősítve', 'Szolgáltatói állapot', 'Előfizetés', 'Szakterületek', 'Alapító', 'Igények száma', 'Regisztráció', 'Legutóbb itt járt'];
     const rows = filtered.map((u) => [
       u.name,
       u.companyName ?? '',
@@ -122,8 +130,9 @@ export function AdminUsers() {
       u.professionalStatus ? PRO_STATUS_LABEL[u.professionalStatus] ?? u.professionalStatus : '',
       subscriptionText(u),
       u.categories.map((c) => CATEGORY_MAP[c] ?? c).join(', '),
+      u.isFounder ? `igen (${u.founderCounty ?? ''})` : '',
       String(u.requestCount),
-      fmtDate(u.createdAt, true),
+      fmtExact(u.createdAt),
       fmtDate(u.lastSeenAt, true),
     ]);
     // Pontosvesszős, BOM-os CSV: a magyar Excel így ékezethelyesen, oszlopokra bontva nyitja meg.
@@ -187,6 +196,7 @@ export function AdminUsers() {
                       <TableCell className="min-w-[160px]">
                         <div className="font-medium">{u.companyName || u.name}</div>
                         {u.companyName && <div className="text-xs text-muted-foreground">{u.name}</div>}
+                        {u.isFounder && <Badge className="mt-0.5 bg-gold font-normal text-gold-foreground hover:bg-gold">Alapító{u.founderCounty ? ` · ${u.founderCounty}` : ''}</Badge>}
                       </TableCell>
                       <TableCell>
                         <div>{ROLE_LABEL[u.role] ?? u.role}</div>
@@ -218,7 +228,7 @@ export function AdminUsers() {
                       <TableCell className="min-w-[140px]">
                         {u.categories.length ? u.categories.map((c) => CATEGORY_MAP[c] ?? c).join(', ') : <span className="text-muted-foreground">–</span>}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">{fmtDate(u.createdAt)}</TableCell>
+                      <TableCell className="whitespace-nowrap tabular-nums">{fmtExact(u.createdAt)}</TableCell>
                       <TableCell className="whitespace-nowrap">
                         {u.lastSeenAt ? fmtDate(u.lastSeenAt, true) : <span className="text-muted-foreground">még nem</span>}
                       </TableCell>

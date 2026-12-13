@@ -80,6 +80,23 @@ export async function notifyMatchingProfessionals(
       if (!email || matchedCats.size === 0) continue;
       const link = marketUrl(prof.user?.market ?? prof.country, '/szolgaltato');
       const catLabel = Array.from(matchedCats).map((c) => CATEGORY_MAP[c] ?? c).join(', ');
+      // Az ingyenes időszak az első értesített ügyfélkéréssel indul („addig nem fizet, amíg nem kapott megkeresést”).
+      let trialLine = '';
+      const sub = prof.subscription;
+      if (sub && sub.status === 'TRIAL' && !sub.trialStartedAt && !sub.trialEnd) {
+        const now = new Date();
+        const months = sub.trialMonths ?? 3;
+        const end = new Date(now);
+        end.setMonth(end.getMonth() + months);
+        const started = await prisma.subscription.updateMany({
+          where: { id: sub.id, trialStartedAt: null, trialEnd: null },
+          data: { trialStartedAt: now, trialEnd: end, endDate: end },
+        });
+        if (started.count > 0) {
+          const endText = end.toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric' }).replace(/\.$/, '');
+          trialLine = `<p>Ez az első megkeresése a portálon: ezzel elindult ${months} hónapos ingyenes időszaka, amely ${endText}-ig tart.</p>`;
+        }
+      }
       await sendNotificationEmail({
         recipientEmail: email,
         market: prof.user?.market ?? prof.country,
@@ -88,6 +105,7 @@ export async function notifyMatchingProfessionals(
           <p>Kedves ${prof.user?.name || 'Szolgáltató'}!</p>
           <p>Új ügyféligény érkezett a szakterületén: <strong>${catLabel}</strong>.</p>
           <p>A megkeresés részleteit megtekintheti és ajánlatot adhat a vezérlőpulton: <a href="${link}">${link}</a></p>
+          ${trialLine}
           <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
         `,
       });

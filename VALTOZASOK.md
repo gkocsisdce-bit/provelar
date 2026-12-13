@@ -192,3 +192,10 @@
 
 ## 2026-12-13 – Bejelentkezés javítása
 - A belépő ablak, az ajánlatkérő űrlap belépése/regisztrációja és a szolgáltatói regisztráció a belépés sikerét a munkamenetből ellenőrzi. Korábban a szerver relatív átirányítási címe miatt a kliens hibát dobott: rossz jelszónál „Hiba történt a bejelentkezés során” jelent meg a „Hibás email cím vagy jelszó” helyett, jó jelszónál is hibaüzenet jöhetett, és a szolgáltatói regisztráció a belépésnél megszakadhatott.
+
+## 2026-12-13 – Ingyenes időszak, alapítók, nyitási küszöbök
+- Az ingyenes időszak az első értesített ügyfélkéréssel indul (alapító 6, egyébként 3 hónap); az értesítő levél ezt jelzi. Jóváhagyáskor minden szolgáltató megkapja, a régi országos keret megszűnt.
+- Alapító jelölés jóváhagyáskor (székhely megyéje, megyei célon belül, regisztrációs sorrend).
+- Admin Indulás fül: szakterületenként van / minimum / cél, színes jelzés, állítható küszöbök.
+- Admin Felhasználók: alapító jelvény, regisztráció másodpercre pontosan (CSV-ben is), ingyenes időszak állapota.
+- Portál-állapotjelző (gauge) a főoldalon, az ajánlatkérésnél és a szolgáltatói oldalakon; szolgáltatói idővonal.

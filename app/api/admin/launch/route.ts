@@ -8,6 +8,14 @@ import { marketUrl } from '@/lib/markets';
 import {
   ALL_COUNTIES, closeCounties, countiesCoveredBy, localCountiesOf, getInviteCode, getLaunchState, isKnownCounty, openCounties, regenerateInviteCode,
 } from '@/lib/launch';
+import { CATEGORY_MAP } from '@/lib/constants';
+import { countyTargetStatus, parseTargets, validateTargets } from '@/lib/launch-targets';
+
+const TARGETS_KEY = 'launchTargets';
+async function getTargets() {
+  const row = await prisma.appSetting.findUnique({ where: { key: TARGETS_KEY } });
+  return parseTargets(row?.value);
+}
 
 async function requireAdmin() {
   const session = await auth();
@@ -16,7 +24,7 @@ async function requireAdmin() {
 }
 
 async function snapshot() {
-  const [state, openRows, waitlist, pros, invite] = await Promise.all([
+  const [state, openRows, waitlist, pros, invite, targets] = await Promise.all([
     getLaunchState(),
     prisma.launchCounty.findMany(),
     prisma.waitlist.findMany({ orderBy: { createdAt: 'desc' } }),
@@ -25,6 +33,7 @@ async function snapshot() {
       select: { operatingArea: true, operatingCounties: true, operatingCities: true, city: true, categories: { select: { category: true } } },
     }),
     getInviteCode(),
+    getTargets(),
   ]);
   const openedAt = new Map(openRows.map((r) => [r.county, r.openedAt]));
   const counties = ALL_COUNTIES.map((county) => {
@@ -32,20 +41,24 @@ async function snapshot() {
     const byCat: Record<string, number> = { ACCOUNTANT: 0, TAX_ADVISOR: 0, AUDITOR: 0, LAWYER: 0 };
     let local = 0;
     let nationalOnly = 0;
+    let nationalAccountants = 0;
     for (const p of pros) {
       if (localCountiesOf(p).includes(county)) {
         local++;
         p.categories.forEach((c) => { if (c.category in byCat) byCat[c.category]++; });
       } else if (countiesCoveredBy(p).includes(county)) {
         nationalOnly++;
+        if (p.categories.some((c) => c.category === 'ACCOUNTANT')) nationalAccountants++;
       }
     }
     const waiting = waitlist.filter((w) => w.county === county && !w.notifiedAt).length;
-    return { county, open: state.openCounties.includes(county), openedAt: openedAt.get(county) ?? null, local, nationalOnly, byCat, waiting };
+    const target = countyTargetStatus(county, byCat, nationalAccountants, targets, (c) => CATEGORY_MAP[c] ?? c);
+    return { county, open: state.openCounties.includes(county), openedAt: openedAt.get(county) ?? null, local, nationalOnly, byCat, waiting, target };
   });
   return {
     allOpen: state.allOpen,
     counties,
+    targets,
     inviteUrl: `${marketUrl('HU', '/igeny').replace(/\/$/, '')}?meghivo=${invite}`,
     waitlist: waitlist.map((w) => ({
       email: w.email, county: w.county, categories: w.categories, createdAt: w.createdAt, notifiedAt: w.notifiedAt,
@@ -78,6 +91,13 @@ export async function POST(request: Request) {
     const n = await closeCounties(list);
     await logAudit({ action: 'LAUNCH_CLOSE', entityType: 'Launch', userId: admin.id, details: list.join(', ') });
     message = n ? `Visszazárva: ${list.join(', ')}.` : 'Nem volt mit visszazárni.';
+  } else if (action === 'setTargets') {
+    const err = validateTargets(body.targets);
+    if (err) return NextResponse.json({ error: err }, { status: 400 });
+    const value = JSON.stringify(body.targets);
+    await prisma.appSetting.upsert({ where: { key: TARGETS_KEY }, update: { value }, create: { key: TARGETS_KEY, value } });
+    await logAudit({ action: 'LAUNCH_TARGETS_SET', entityType: 'Launch', userId: admin.id, details: value });
+    message = 'A nyitási minimumok és célok elmentve.';
   } else if (action === 'regenerateInvite') {
     await regenerateInviteCode();
     await logAudit({ action: 'LAUNCH_INVITE_REGENERATED', entityType: 'Launch', userId: admin.id });

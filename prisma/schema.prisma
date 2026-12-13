@@ -202,6 +202,9 @@ model Professional {
   status              ProfessionalStatus  @default(PENDING_EMAIL)
   primaryCategory     String?
   trialEligible       Boolean             @default(false)
+  // Alapító: a székhely megyéjében, valamelyik szakterületén a megyei célon belül regisztrált (jóváhagyáskor dől el, utólag nem vész el).
+  isFounder           Boolean             @default(false)
+  founderCounty       String?
   riskFlag            Boolean             @default(false)
   riskFlagReason      String?
   rejectionReason     String?
@@ -278,6 +281,9 @@ model Subscription {
   endDate         DateTime
   graceEndDate    DateTime?
   trialEnd        DateTime?
+  // Ingyenes időszak: hossza hónapban (alapító 6, egyébként 3); az első értesített ügyfélkéréssel indul.
+  trialMonths     Int?
+  trialStartedAt  DateTime?
   simplePayId     String?
   billingoInvoiceId String?
   createdAt       DateTime           @default(now())

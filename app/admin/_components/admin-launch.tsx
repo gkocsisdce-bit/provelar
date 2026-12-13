@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter, DialogD
 import { Copy, Download, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
 import { CATEGORY_MAP } from '@/lib/constants';
+import { TARGET_GROUP_LABEL, type LaunchTargets, type TargetGroup, type CountyTargetStatus } from '@/lib/launch-targets';
 
 type CountyRow = {
   county: string;
@@ -19,16 +20,81 @@ type CountyRow = {
   nationalOnly: number;
   byCat: Record<string, number>;
   waiting: number;
+  target: CountyTargetStatus;
 };
 type Snapshot = {
   allOpen: boolean;
   counties: CountyRow[];
   inviteUrl: string;
+  targets: LaunchTargets;
   waitlist: { email: string; county: string; categories: string[]; createdAt: string; notifiedAt: string | null }[];
 };
 
 const fmt = (d: string | null) =>
   d ? new Date(d).toLocaleString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '';
+
+const CAT_SHORT: Record<string, string> = { ACCOUNTANT: 'Könyvelő', TAX_ADVISOR: 'Adó', AUDITOR: 'Könyvvizsg.', LAWYER: 'Ügyvéd' };
+
+function LevelBadge({ t }: { t: CountyTargetStatus }) {
+  if (t.level === 'goal') return <Badge className="bg-emerald-600 text-white hover:bg-emerald-600">Cél elérve</Badge>;
+  if (t.level === 'min') return <Badge className="bg-amber-500 text-white hover:bg-amber-500">Nyitható (minimum megvan)</Badge>;
+  return (
+    <div>
+      <Badge variant="secondary">Minimum alatt</Badge>
+      <div className="mt-0.5 text-xs text-muted-foreground">Hiányzik: {t.missingForMin.join(', ')}</div>
+    </div>
+  );
+}
+
+function TargetsEditor({ targets, busy, onSave }: { targets: LaunchTargets; busy: boolean; onSave: (t: LaunchTargets) => void }) {
+  const [draft, setDraft] = useState<LaunchTargets>(targets);
+  useEffect(() => setDraft(targets), [targets]);
+  const set = (g: TargetGroup, k: 'min' | 'goal', i: number, v: string) => {
+    const n = Math.max(0, Math.min(999, parseInt(v || '0', 10) || 0));
+    setDraft((d) => ({ ...d, [g]: { ...d[g], [k]: d[g][k].map((x, j) => (j === i ? n : x)) } }));
+  };
+  const groups = Object.keys(draft) as TargetGroup[];
+  return (
+    <Card>
+      <CardHeader><CardTitle className="text-base">Nyitási minimum és megyei cél</CardTitle></CardHeader>
+      <CardContent className="space-y-3 text-sm">
+        <p className="text-muted-foreground">
+          Szakterületenként: könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd. A minimumtól nyitható a megye; a cél egyben az alapítói helyek száma.
+          A könyvelőknél vidéken 1, Budapesten és Pest megyében a minimum harmada betölthető online, országosan dolgozó könyvelővel.
+        </p>
+        <div className="overflow-x-auto">
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Terület</TableHead>
+                <TableHead>Nyitási minimum</TableHead>
+                <TableHead>Megyei cél</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {groups.map((g) => (
+                <TableRow key={g}>
+                  <TableCell className="whitespace-nowrap font-medium">{TARGET_GROUP_LABEL[g]}</TableCell>
+                  {(['min', 'goal'] as const).map((k) => (
+                    <TableCell key={k}>
+                      <div className="flex gap-1">
+                        {draft[g][k].map((v, i) => (
+                          <Input key={i} type="number" min={0} max={999} value={v} onChange={(e: any) => set(g, k, i, e.target.value)}
+                            className="h-8 w-16 px-2 tabular-nums" aria-label={`${TARGET_GROUP_LABEL[g]} – ${k === 'min' ? 'minimum' : 'cél'} – ${Object.values(CAT_SHORT)[i]}`} />
+                        ))}
+                      </div>
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+        <Button size="sm" disabled={busy} onClick={() => onSave(draft)}>Mentés</Button>
+      </CardContent>
+    </Card>
+  );
+}
 
 type Pending = { action: 'open' | 'openAll' | 'close'; counties: string[] } | null;
 
@@ -101,7 +167,9 @@ export function AdminLaunch() {
             <div className="font-semibold">
               {data.allOpen ? 'Az ajánlatkérés az egész országban nyitva van.' : `Nyitott megyék: ${openCount} / ${data.counties.length}`}
             </div>
-            <div className="text-muted-foreground">Értesítésre váró feliratkozók: {waitingTotal}</div>
+            <div className="text-muted-foreground">
+              Minimum megvan: {data.counties.filter((c) => c.target.level !== 'below').length} megye · Cél elérve: {data.counties.filter((c) => c.target.level === 'goal').length} megye · Értesítésre váró feliratkozók: {waitingTotal}
+            </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={load} aria-label="Frissítés"><RefreshCw className="h-4 w-4" /></Button>
@@ -122,7 +190,8 @@ export function AdminLaunch() {
                 <TableRow>
                   <TableHead>Megye</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Megyei</TableHead>
-                  <TableHead className="whitespace-nowrap">ebből Könyvelő / Adó / Könyvvizsg. / Ügyvéd</TableHead>
+                  <TableHead className="whitespace-nowrap">Szakterületenként (van / minimum / cél)</TableHead>
+                  <TableHead className="whitespace-nowrap">Küszöb</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Csak országos</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Váró ügyfelek</TableHead>
                   <TableHead>Állapot</TableHead>
@@ -134,9 +203,16 @@ export function AdminLaunch() {
                   <TableRow key={c.county}>
                     <TableCell className="font-medium whitespace-nowrap">{c.county}</TableCell>
                     <TableCell className="text-right font-medium">{c.local}</TableCell>
-                    <TableCell className="whitespace-nowrap tabular-nums">
-                      {c.byCat.ACCOUNTANT} / {c.byCat.TAX_ADVISOR} / {c.byCat.AUDITOR} / {c.byCat.LAWYER}
+                    <TableCell className="whitespace-nowrap text-xs tabular-nums">
+                      <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
+                        {c.target.cats.map((x) => (
+                          <span key={x.cat} className={x.count >= x.goal ? 'text-emerald-700' : x.count >= x.min ? 'text-amber-700' : 'text-destructive'}>
+                            {CAT_SHORT[x.cat]}: <strong>{x.count}</strong> / {x.min} / {x.goal}
+                          </span>
+                        ))}
+                      </div>
                     </TableCell>
+                    <TableCell className="whitespace-nowrap"><LevelBadge t={c.target} /></TableCell>
                     <TableCell className="text-right text-muted-foreground">{c.nationalOnly}</TableCell>
                     <TableCell className="text-right">{c.waiting}</TableCell>
                     <TableCell className="whitespace-nowrap">
@@ -164,8 +240,11 @@ export function AdminLaunch() {
         Megyei: jóváhagyott szolgáltató, akinek a székhelye vagy megadott működési területe (megye, település) ebben a megyében van –
         ők kapják meg a személyes, távolság szerinti kéréseket is. Csak országos: országos működésű, de más megyei székhelyű
         szolgáltató; ő az online és a megyei szintű kéréseket kapja meg, a „20 km-en belül” típusúakat általában nem.
-        A nyitásról érdemes a megyei szám alapján, szakterületenként dönteni.
+        A küszöbbe a megyei szakemberek számítanak; könyvelőnél a megengedett számig a csak országos (online) könyvelők is.
+        Színek: piros = minimum alatt, sárga = minimum megvan, zöld = cél elérve.
       </p>
+
+      <TargetsEditor targets={data.targets} busy={busy} onSave={(t) => run({ action: 'setTargets', targets: t })} />
 
       <Card>
         <CardHeader><CardTitle className="text-base">Meghívó link</CardTitle></CardHeader>

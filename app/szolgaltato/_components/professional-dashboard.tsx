@@ -328,7 +328,7 @@ export function ProfessionalDashboard() {
                   <div className="text-right">
                     <p className="text-sm text-muted-foreground">Előfizetés</p>
                     <Badge variant={profile?.subscription?.status === 'ACTIVE' || profile?.subscription?.status === 'TRIAL' ? 'default' : 'destructive'}>
-                      {profile?.subscription?.status === 'TRIAL' ? 'Próbaidőszak' : profile?.subscription?.status === 'ACTIVE' ? 'Aktív' : 'Lejárt'}
+                      {profile?.subscription?.status === 'TRIAL' ? (profile?.subscription?.trialStartedAt || profile?.subscription?.trialEnd ? 'Ingyenes időszak' : 'Ingyenes időszak: az első megkereséssel indul') : profile?.subscription?.status === 'ACTIVE' ? 'Aktív' : 'Lejárt'}
                     </Badge>
                   </div>
                 )}

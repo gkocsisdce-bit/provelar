@@ -34,9 +34,11 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 ## Döntések (Gábor)
 - [ ] Üzemeltető cég: Gábor tanácsadó cége helyett valószínűleg külön cég kell a függetlenség miatt (a portál semleges, a tanácsadó cég a szolgáltatók versenytársa lehetne). Döntés után: cégadatok a jogi szövegekbe (lib/legal.ts). Addig a zárt élesítés linkje nem adható ki valódi szolgáltatóknak.
 - [ ] **FONTOS – indulás előtt részletesen átbeszélni:** „Addig nem fizet, amíg nem kapott megkeresést.” Az ingyenes időszak a szolgáltató első megkeresésének napján indul (nem a megyei nyitáskor). Eldöntve (2026-12-13): megkeresésnek az első ügyfélkérés számít, amelyről a rendszer értesítette a szolgáltatót, akkor is, ha nem adott rá ajánlatot. Tisztázandó még: alapító (6 hó) és későbbi (3 hó) időszak; folytonossági kedvezmény; ÁSZF-szöveg; mi történik, ha a szolgáltató szakterületet vagy működési területet vált.
-- [ ] Próbaidő: döntés megvan (alapító 6 hó, későbbi 3 hó, az első megkereséstől) – a kódban még a jóváhagyástól számított 3 hónap van, át kell írni.
+- [x] Ingyenes időszak (2026-12-13, kódban kész a tesztoldalon): minden jóváhagyott szolgáltató kapja; az első értesített ügyfélkéréssel indul; alapítónak 6 hó, egyébként 3 hó. A régi, szakterületenkénti országos próbaidő-keret megszűnt.
+- [x] Alapító (2026-12-13): a székhelye megyéjében bármelyik szakterületén a megyei célon belül regisztrált (sorrend: regisztráció időpontja); jóváhagyáskor dől el, utólag nem vész el. A regisztráció pontos ideje (másodpercre) az admin Felhasználók listán és a CSV-ben – a korai támogatók későbbi külön elismeréséhez.
+- [x] Nyitási minimum és megyei cél (= alapítói helyek), sorrend könyvelő-adótanácsadó-könyvvizsgáló-ügyvéd: Budapest 9-3-3-6 / 15-9-6-15; Pest megye 5-2-1-3 / 10-6-4-10; többi megye 3-1-1-2 / 5-3-2-5. Könyvelőnél vidéken 1, Bp-en és Pest megyében a minimum harmada online, országos könyvelővel is betölthető. Admin Indulás fülön állítható, és jelzi: minimum alatt / nyitható / cél elérve.
+- [ ] Meghívó jutalom: meghívott, jóváhagyott szakemberenként +1 hónap a meghívónak (javaslat, Gábor még nem hagyta jóvá).
 - [ ] Előfizetési díj: javaslat 5 900 Ft + ÁFA/hó, 59 000 Ft/év, alapítóknak −30%, egy díj minden szakterületre – véglegesíteni. Nyitott még: folytonossági kedvezmény (Y%), a lejárat után elérhetetlen funkciók listája.
-- [ ] Megyei nyitási küszöb: hány megyei szolgáltató kell szakterületenként a nyitáshoz.
 
 ## Indulási kapu (kész, élesítésre vár)
 - [x] Megyénkénti indulás, feliratkozás, meghívó link, admin Indulás fül, élő illesztési jelzés, admin-riasztás.
