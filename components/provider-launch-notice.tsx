@@ -67,7 +67,7 @@ export function ProviderLaunchNotice({
               <div className="sm:mt-2 sm:pr-2">
                 <p className={`font-semibold ${active ? '' : done ? 'text-muted-foreground' : 'text-muted-foreground'}`}>
                   {s.title}
-                  {active && <span className="ml-2 rounded bg-gold px-1.5 py-0.5 text-[11px] font-semibold text-gold-foreground align-middle">Most itt tart</span>}
+                  {active && <span className="mt-1 block w-fit whitespace-nowrap rounded bg-gold px-1.5 py-0.5 text-[11px] font-semibold text-gold-foreground">Most itt tart</span>}
                 </p>
                 <p className="text-muted-foreground">{s.text}</p>
               </div>
