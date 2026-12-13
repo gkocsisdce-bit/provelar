@@ -22,3 +22,11 @@ Az űrlap-átnézés (Claude Doc: „Ajánlatkérő űrlap: szakmai átnézés �
 - Könyvvizsgálat – kötelező: megbízás típusa, mérlegfordulónap, első év / váltás. Opcionális: előző évi vélemény, csoporttagság, könyvelés módja, készlet, jelentés nyelve.
 - Ügyvéd – kötelező: ellenérdekű fél léte, közelgő határidő. Opcionális: melyik oldalon áll, ügyértéksáv, dokumentumok nyelve, ügytípus-kiegészítők.
 - Minden kötelező kérdésnél van „nem tudom” válasz.
+
+## 4/a. Transzferár kiegészítő kérdések (2026-12-13)
+Ha az ügyfél a „transzferár-dokumentáció” feladatot választja:
+- hány kapcsolt féllel van ügylete;
+- hányféle ügylettípus (szolgáltatás, áru, kölcsön, licenc stb.);
+- az ügyletek éves értéke (sáv);
+- első dokumentáció vagy meglévő frissítése;
+- kell-e összehasonlító adatbázis-elemzés.
