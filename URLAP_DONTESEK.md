@@ -30,3 +30,9 @@ Ha az ügyfél a „transzferár-dokumentáció” feladatot választja:
 - az ügyletek éves értéke (sáv);
 - első dokumentáció vagy meglévő frissítése;
 - kell-e összehasonlító adatbázis-elemzés.
+
+## 5. Ajánlattételi határidő (2026-12-13)
+- Alapeset: legalább 3 munkanap (hétvége, ünnepnap nem számít); a naptár 5 munkanapot javasol.
+- „Sürgős” (NAV-ügy, ügyvédi határidős ügy): legalább 1 munkanap, figyelmeztetéssel – szöveg: „Rövid határidő esetén kevesebb ajánlat érkezhet, és előfordulhat, hogy egy sem.” (Gábor finomíthatja.) A szolgáltatók látják, hogy sürgős.
+- Legfeljebb 14 naptári nap (30 helyett). Indok (Gábor): aki ajánlatot akar adni, egy héten belül ad; a többi idő arra elég, hogy az ügyfél lássa, több ajánlat nem jön.
+- A határidő 16:00-kor zárul (marad).
