@@ -12,6 +12,8 @@ import { CATEGORY_MAP } from '@/lib/constants';
 import { countyTargetStatus, parseTargets, validateTargets } from '@/lib/launch-targets';
 
 const TARGETS_KEY = 'launchTargets';
+// Számnév után egyes szám: „2 könyvelő”.
+const CAT_SINGULAR: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adótanácsadó', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
 async function getTargets() {
   const row = await prisma.appSetting.findUnique({ where: { key: TARGETS_KEY } });
   return parseTargets(row?.value);
@@ -52,7 +54,7 @@ async function snapshot() {
       }
     }
     const waiting = waitlist.filter((w) => w.county === county && !w.notifiedAt).length;
-    const target = countyTargetStatus(county, byCat, nationalAccountants, targets, (c) => CATEGORY_MAP[c] ?? c);
+    const target = countyTargetStatus(county, byCat, nationalAccountants, targets, (c) => CAT_SINGULAR[c] ?? CATEGORY_MAP[c] ?? c);
     return { county, open: state.openCounties.includes(county), openedAt: openedAt.get(county) ?? null, local, nationalOnly, byCat, waiting, target };
   });
   return {
