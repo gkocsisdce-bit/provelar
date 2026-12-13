@@ -5,6 +5,14 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 ## Űrlap
 - [ ] Könyvelői igénylap: bizonylatok száma havonta (sávos választással).
 - [ ] Könyvelői igénylap: sávos mezők (árbevétel, foglalkoztatottak) – a dizájn-jegyzet alapján.
+- [ ] Az űrlap-átnézés (Claude Doc, „Ajánlatkérő űrlap: szakmai átnézés és javaslatok”) nyitott kérdéseit Gáborral eldönteni, utána átépíteni.
+
+## Névtelenség és azonosító adatok (megbeszélendő)
+- [ ] Adószám: az ügyfél választhatja, hogy megosztja-e az ajánlattevőkkel (alapból nem). Pontos szöveg és következmények a jelölőnégyzetnél.
+- [ ] Közvetlen megkeresés a választás előtt: kell-e tiltás, és ha igen, hogyan tudunk róla (lezáráskori kérdés az ügyfélnek), hol látja a szolgáltató a szabályt.
+- [ ] NAV Online Számla adózó-lekérdezés (adószámból név, cím, érvényesség): később megbeszélni, ne vesszen el.
+- [ ] Fő üzenet átírása: a „kölcsönös névtelenség” helyett a szándék „az ügyfél dönti el, mit oszt meg” – a pontos szöveget Gábor finomítja (ne legyen titkolózós hangvételű).
+- [ ] Azonosító mezők összehangolása mindkét oldalon: név, adószám, logó, weboldal, bemutatkozó szöveg (benne lehet a név), település + irodaméret együtt. Ami látszik, igazodjon az ügyfél, illetve a szolgáltató szándékához.
 
 ## Előfizetés
 - [ ] Lejárat előtti emlékeztetők a szolgáltatónak: 30, 14, 7, 3 és 1 nappal a lejárat előtt. Tartalom: „Előfizetése X nap múlva lejár; ha most meghosszabbítja és folytonos marad, Y% kedvezménnyel teheti meg.” (Y értékét meg kell adni.)
