@@ -212,7 +212,7 @@ export function AdminLaunch() {
                         ))}
                       </div>
                     </TableCell>
-                    <TableCell className="whitespace-nowrap"><LevelBadge t={c.target} /></TableCell>
+                    <TableCell className="min-w-[220px] max-w-[280px]"><LevelBadge t={c.target} /></TableCell>
                     <TableCell className="text-right text-muted-foreground">{c.nationalOnly}</TableCell>
                     <TableCell className="text-right">{c.waiting}</TableCell>
                     <TableCell className="whitespace-nowrap">
