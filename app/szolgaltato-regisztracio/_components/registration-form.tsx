@@ -22,11 +22,69 @@ import POSTAL_CODES from '@/lib/hu-postal-codes.json';
 import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
 import { LanguagePreferences } from '@/components/language-preferences';
 import { ProfessionalProfileFields } from '@/components/professional-profile-fields';
+import { countyLabel } from '@/lib/county-label';
 import { EMPTY_EXTRAS, profileExtrasError, type ProfileExtras } from '@/lib/profile-options';
 
 
 const LOGO_MAX_BYTES = 5 * 1024 * 1024; // 5 MB
 const LOGO_MIN_PX = 400; // minimum szélesség és magasság
+
+// Névelő számnév előtt: „az 5”, de „a 3”, „a 15”.
+const article = (n: number) => (/^(1|5\d?|5\d\d)$/.test(String(n)) ? 'az' : 'a');
+
+const CAT_SINGULAR: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adótanácsadó', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
+
+// Alapítói helyek: általános magyarázat és a székhely megyéjére, a kiválasztott szakterületekre szabott sorok.
+function FounderSlotsInfo({
+  city,
+  categories,
+  data,
+  onData,
+}: {
+  city: string;
+  categories: string[];
+  data: { county: string | null; slots: { cat: string; goal: number; remaining: number }[] } | null;
+  onData: (d: { county: string | null; slots: { cat: string; goal: number; remaining: number }[] } | null) => void;
+}) {
+  const key = `${city}|${[...categories].sort().join(',')}`;
+  useEffect(() => {
+    if (!city || !categories.length) return onData(null);
+    const t = setTimeout(async () => {
+      try {
+        const r = await fetch(`/api/founder-slots?city=${encodeURIComponent(city)}&cats=${categories.join(',')}`);
+        if (r.ok) onData(await r.json());
+      } catch {
+        /* nem kritikus */
+      }
+    }, 300);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key]);
+  const place = data?.county ? countyLabel(data.county) : null;
+  return (
+    <div className="rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm">
+      <p>
+        <strong>Alapítói kedvezmény:</strong> megyénként és szakterületenként az első 5 könyvelő, 3 adótanácsadó, 2 könyvvizsgáló és 5 ügyvéd
+        alapító lesz (Budapesten és Pest megyében több hely van). Az alapítók 6 hónapig, a többiek 3 hónapig használják díj nélkül a portált,
+        amely csak az első megkereséssel indul.
+      </p>
+      {place && data?.slots.length ? (
+        <ul className="mt-2 space-y-1">
+          {data.slots.map((s) => (
+            <li key={s.cat}>
+              {place}, {CAT_SINGULAR[s.cat]}:{' '}
+              {s.remaining > 0 ? (
+                <strong>az első {s.goal} {CAT_SINGULAR[s.cat]} alapító, még {s.remaining} hely szabad.</strong>
+              ) : (
+                <>{article(s.goal)} {s.goal} alapítói hely már elkelt. Önnek 3 hónap díjmentes használatot biztosítunk, amely csak az első megkereséssel indul.</>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
 
 export function ProfessionalRegistrationForm() {
   const router = useRouter();
@@ -36,6 +94,25 @@ export function ProfessionalRegistrationForm() {
   // Névtelen szakmai profil és felelősségbiztosítás (4. lépés).
   const [extras, setExtras] = useState<ProfileExtras>(EMPTY_EXTRAS);
   const [passwordConfirm, setPasswordConfirm] = useState('');
+  // Ajánlás: a meghívó link kódja (30 napig megjegyezve) vagy a kolléga e-mail-címe.
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralEmail, setReferralEmail] = useState('');
+  useEffect(() => {
+    const KEY = 'provelar_ajanlo';
+    try {
+      const fromUrl = new URLSearchParams(window.location.search).get('ajanlo');
+      if (fromUrl && /^[A-Za-z0-9]{4,12}$/.test(fromUrl)) {
+        localStorage.setItem(KEY, JSON.stringify({ code: fromUrl.toUpperCase(), exp: Date.now() + 30 * 864e5 }));
+      }
+      const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved?.code && saved.exp > Date.now()) setReferralCode(saved.code);
+      else localStorage.removeItem(KEY);
+    } catch {
+      /* böngészőtár nem elérhető */
+    }
+  }, []);
+  // Alapítói helyek a székhely megyéjében, a kiválasztott szakterületekre.
+  const [founderSlots, setFounderSlots] = useState<{ county: string | null; slots: { cat: string; goal: number; remaining: number }[] } | null>(null);
 
   const [form, setForm] = useState({
     name: '',
@@ -365,6 +442,8 @@ export function ProfessionalRegistrationForm() {
           acceptsForeignRequests: form.acceptsForeignRequests,
           logoPath,
           pdfPath,
+          referralCode: referralCode ?? undefined,
+          referralEmail: referralCode ? undefined : referralEmail.trim() || undefined,
         }),
       });
 
@@ -459,6 +538,7 @@ export function ProfessionalRegistrationForm() {
           {step === 2 && (
             <div className="space-y-4">
               <Label className="text-base font-semibold">Szakterületek és működési terület</Label>
+              <FounderSlotsInfo city={form.city} categories={form.categories} data={founderSlots} onData={setFounderSlots} />
               <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
                 {CATEGORIES.map((cat) => (
                   <div
@@ -630,6 +710,17 @@ export function ProfessionalRegistrationForm() {
                 acceptsForeignRequests={form.acceptsForeignRequests}
                 onChange={(v) => setForm((p) => ({ ...p, ...v }))}
               />
+              <div>
+                <Label>Ajánló kolléga (opcionális)</Label>
+                {referralCode ? (
+                  <p className="mt-1 text-sm text-muted-foreground">Egy kolléga meghívó linkjével érkezett: az ajánlást rögzítjük.</p>
+                ) : (
+                  <>
+                    <Input type="email" value={referralEmail} onChange={(e: any) => setReferralEmail(e.target.value)} placeholder="kolléga e-mail-címe" autoComplete="off" />
+                    <p className="text-xs text-muted-foreground mt-1">Ha egy kolléga ajánlotta a portált, adja meg az e-mail-címét: jóváhagyása után kollégája díjmentes hónapot kap.</p>
+                  </>
+                )}
+              </div>
               <div>
                 <Label>Weboldal (opcionális)</Label>
                 <Input value={form.website} onChange={(e: any) => update('website', e.target.value)} placeholder="pl. https://sajatcegem.hu" />

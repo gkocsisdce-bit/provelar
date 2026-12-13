@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { BRAND_NAME } from '@/lib/brand';
+import { creditReferral } from '@/lib/referrals';
 import { decideFounder, trialMonthsFor, TRIAL_NOT_STARTED_END } from '@/lib/founders';
 
 export async function POST(request: Request) {
@@ -63,6 +64,9 @@ export async function POST(request: Request) {
           },
         });
       }
+
+      // Ajánlás: +1 hónap az ajánlónak (egyszer, a jóváhagyáskor).
+      await creditReferral(professionalId).catch((e) => console.error('referral credit failed:', e));
 
       // Send notification
       await sendNotificationEmail({

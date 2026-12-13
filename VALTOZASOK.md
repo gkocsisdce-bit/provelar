@@ -199,3 +199,9 @@
 - Admin Indulás fül: szakterületenként van / minimum / cél, színes jelzés, állítható küszöbök.
 - Admin Felhasználók: alapító jelvény, regisztráció másodpercre pontosan (CSV-ben is), ingyenes időszak állapota.
 - Portál-állapotjelző (gauge) a főoldalon, az ajánlatkérésnél és a szolgáltatói oldalakon; szolgáltatói idővonal.
+
+## 2026-12-13 – Ajánlási rendszer, alapítói helyek a regisztrációnál
+- Saját meghívó link a szolgáltatói vezérlőpulton (kártya a díjmentes hónapokkal); a link kódját a böngésző 30 napig megjegyzi.
+- Regisztrációnál opcionális „Ajánló kolléga” e-mail-cím; pontos egyezésnél automatikus párosítás, egyébként admin javaslatlista. Ajánló csak korábban regisztrált szolgáltató lehet.
+- Jóváhagyott ajánlásonként +1 hónap az ajánlónak (még nem indult díjmentes időszaknál a hossza nő, egyébként a lejárat tolódik), összesen legfeljebb 12 hónap; értesítő levél.
+- Regisztráció 2. lépés: alapítói kedvezmény magyarázata és a székhely megyéjére szabott szabad helyek.

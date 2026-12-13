@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminReferral } from './admin-referral';
 import { shortHuf, teamSizeLabel } from '@/lib/profile-options';
 
 import { useEffect, useState } from 'react';
@@ -607,6 +608,8 @@ export function AdminDashboard() {
                     </Button>
                   </div>
                 </div>
+
+                {selectedProf?.id && <AdminReferral professionalId={selectedProf.id} />}
 
                 <div className="flex gap-2 pt-2">
                   <Button onClick={() => handleValidation(selectedProf?.id, 'approve')}>

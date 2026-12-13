@@ -5,6 +5,7 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { effectiveSubscriptionStatus } from '@/lib/subscription';
+import { attachReferral } from '@/lib/referrals';
 import { getAdminEmails } from '@/lib/admin-notify';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { BRAND_NAME } from '@/lib/brand';
@@ -154,6 +155,11 @@ export async function PUT(request: Request) {
       } catch (e) {
         console.error('Admin notification failed:', e);
       }
+    }
+
+    // Regisztrációkor megadott ajánló (meghívó link kódja vagy kolléga e-mail-címe). Hibája nem akasztja meg a mentést.
+    if (body.referralCode || body.referralEmail) {
+      await attachReferral(professional, { code: body.referralCode, email: body.referralEmail }).catch((e) => console.error('referral attach failed:', e));
     }
 
     return NextResponse.json({ success: true, revalidation: needsRevalidation });

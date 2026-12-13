@@ -205,6 +205,12 @@ model Professional {
   // Alapító: a székhely megyéjében, valamelyik szakterületén a megyei célon belül regisztrált (jóváhagyáskor dől el, utólag nem vész el).
   isFounder           Boolean             @default(false)
   founderCounty       String?
+  // Ajánlás: saját meghívó kód; ki ajánlotta (link vagy megadott e-mail alapján); jóváírt hónapok (összesen legfeljebb 12).
+  referralCode        String?             @unique
+  referredById        String?
+  referralEmail       String?
+  referralCreditedAt  DateTime?
+  referralMonths      Int                 @default(0)
   riskFlag            Boolean             @default(false)
   riskFlagReason      String?
   rejectionReason     String?

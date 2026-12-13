@@ -23,6 +23,8 @@ type AdminUser = {
   categories: string[];
   subscription: { status: string; endDate: string; trialEnd: string | null; graceEndDate: string | null; trialMonths: number | null; trialStartedAt: string | null } | null;
   isFounder: boolean;
+  referralMonths: number;
+  referred: boolean;
   founderCounty: string | null;
   requestCount: number;
   createdAt: string;
@@ -119,7 +121,7 @@ export function AdminUsers() {
   }, [users]);
 
   const downloadCsv = () => {
-    const head = ['Név', 'Cégnév', 'Típus', 'E-mail', 'Telefon', 'E-mail megerősítve', 'Szolgáltatói állapot', 'Előfizetés', 'Szakterületek', 'Alapító', 'Igények száma', 'Regisztráció', 'Legutóbb itt járt'];
+    const head = ['Név', 'Cégnév', 'Típus', 'E-mail', 'Telefon', 'E-mail megerősítve', 'Szolgáltatói állapot', 'Előfizetés', 'Szakterületek', 'Alapító', 'Ajánlásért jóváírt hónap', 'Ajánlással érkezett', 'Igények száma', 'Regisztráció', 'Legutóbb itt járt'];
     const rows = filtered.map((u) => [
       u.name,
       u.companyName ?? '',
@@ -131,6 +133,8 @@ export function AdminUsers() {
       subscriptionText(u),
       u.categories.map((c) => CATEGORY_MAP[c] ?? c).join(', '),
       u.isFounder ? `igen (${u.founderCounty ?? ''})` : '',
+      u.role === 'PROFESSIONAL' ? String(u.referralMonths) : '',
+      u.referred ? 'igen' : '',
       String(u.requestCount),
       fmtExact(u.createdAt),
       fmtDate(u.lastSeenAt, true),
@@ -197,6 +201,7 @@ export function AdminUsers() {
                         <div className="font-medium">{u.companyName || u.name}</div>
                         {u.companyName && <div className="text-xs text-muted-foreground">{u.name}</div>}
                         {u.isFounder && <Badge className="mt-0.5 bg-gold font-normal text-gold-foreground hover:bg-gold">Alapító{u.founderCounty ? ` · ${u.founderCounty}` : ''}</Badge>}
+                        {u.referralMonths > 0 && <div className="text-xs text-muted-foreground">Ajánlásért: +{u.referralMonths} hó</div>}
                       </TableCell>
                       <TableCell>
                         <div>{ROLE_LABEL[u.role] ?? u.role}</div>
