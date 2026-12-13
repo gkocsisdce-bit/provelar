@@ -13,16 +13,18 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] NAV Online Számla adózó-lekérdezés (adószámból név, cím, érvényesség): később megbeszélni, ne vesszen el.
 - [ ] Fő üzenet átírása: a „kölcsönös névtelenség” helyett a szándék „az ügyfél dönti el, mit oszt meg” – a pontos szöveget Gábor finomítja (ne legyen titkolózós hangvételű).
 - [ ] Előnézet mindkét oldalon: az ajánlatkérő a küldés előtt látja, hogyan látják a kérését a szolgáltatók (szakterületenként külön); a szolgáltató az ajánlatadás előtt látja, hogyan látja az ügyfél az ajánlatát. Minden megadott adat szerepeljen, két részre bontva: „most látják” és „csak a kapcsolatfelvétel után látják”. Az előnézet maga legyen a beküldés előtti ellenőrző lépés, ne külön lépés.
+- [ ] Logó: a „nyilvános” kapcsoló alapból be van kapcsolva – ellenőrizni, hogy a kapcsolatfelvétel előtt sehol ne látszódjon.
 - [ ] Azonosító mezők összehangolása mindkét oldalon: név, adószám, logó, weboldal, bemutatkozó szöveg (benne lehet a név), település + irodaméret együtt. Ami látszik, igazodjon az ügyfél, illetve a szolgáltató szándékához.
 
 ## Előfizetés
 - [ ] Lejárat előtti emlékeztetők a szolgáltatónak: 30, 14, 7, 3 és 1 nappal a lejárat előtt. Tartalom: „Előfizetése X nap múlva lejár; ha most meghosszabbítja és folytonos marad, Y% kedvezménnyel teheti meg.” (Y értékét meg kell adni.)
 - [ ] Lejáratkor levél: „Előfizetése lejárt; még 3 napig meghosszabbíthatja, és folytonos marad.” (türelmi idő: 3 nap)
 - [ ] A 3 nap után levél: „Előfizetése lejárt; ÉÉÉÉ.HH.NN-tól a következő funkciókat nem éri el: …” (a funkciólistát meg kell határozni).
-- [ ] Ehhez: a fizetés (SimplePay) és a hosszabbítás folyamata, a „folytonos” kedvezmény kezelése.
+- [ ] Ehhez: fizetés (először Stripe, a SimplePay-kérelem közben indulhat) és a hosszabbítás folyamata, a „folytonos” kedvezmény kezelése.
+- [ ] Számlázás: Billingo vagy Számlázz.hu összekötés (NAV-adatszolgáltatás).
 
 ## Jogi
-- [ ] ÁSZF, adatvédelmi tájékoztató, impresszum: a sárga „[kitöltendő]” részek kitöltése.
+- [ ] ÁSZF, adatvédelmi tájékoztató, impresszum: a sárga „[kitöltendő]” részek kitöltése (a cégadatokat Gábor adja meg).
 - [ ] Jogi szövegek ügyvédi átnézése.
 - [ ] Adatvédelmi tájékoztató: a portálon belüli kérdés-válasz üzenetek kezelése (megőrzés: a lezárt igény után 1 év), a kölcsönös névtelenség és a kapcsolatfelvétel leírása.
 - [ ] ÁSZF: döntési szakasz (30 nap, egyszer +30), kapcsolatfelvétel (egyszerre legfeljebb 3), automatikus lezárás.
@@ -31,8 +33,8 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 
 ## Döntések (Gábor)
 - [ ] **FONTOS – indulás előtt részletesen átbeszélni:** „Addig nem fizet, amíg nem kapott megkeresést.” Az ingyenes időszak a szolgáltató első megkeresésének napján indul (nem a megyei nyitáskor). Tisztázandó szabályok: mi számít megkeresésnek (javaslat: az első ügyfélkérés, amelyről a rendszer értesítette, akkor is, ha nem adott ajánlatot); alapító (6 hó) és későbbi (3 hó) időszak; folytonossági kedvezmény; ÁSZF-szöveg; mi történik, ha a szolgáltató szakterületet vagy működési területet vált.
-- [ ] Próbaidő hossza (most: jóváhagyástól 3 hónap) – alapító szolgáltatóknak hosszabb?
-- [ ] Előfizetési díj, a folytonossági kedvezmény (Y%), a lejárat után elérhetetlen funkciók listája.
+- [ ] Próbaidő: döntés megvan (alapító 6 hó, későbbi 3 hó, az első megkereséstől) – a kódban még a jóváhagyástól számított 3 hónap van, át kell írni.
+- [ ] Előfizetési díj: javaslat 5 900 Ft + ÁFA/hó, 59 000 Ft/év, alapítóknak −30%, egy díj minden szakterületre – véglegesíteni. Nyitott még: folytonossági kedvezmény (Y%), a lejárat után elérhetetlen funkciók listája.
 - [ ] Megyei nyitási küszöb: hány megyei szolgáltató kell szakterületenként a nyitáshoz.
 
 ## Indulási kapu (kész, élesítésre vár)
@@ -44,6 +46,11 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Előnézeti jelszó kikapcsolása az éles oldalon (deploy/preview.sh off).
 - [ ] SSH: kulcsos belépés, jelszavas belépés tiltása.
 - [ ] DMARC szigorítása (quarantine), nem küldő domainek SPF/DMARC védelme.
+
+## Toborzás (a tanulmány alapján)
+- [ ] Meghívó link a szolgáltatóknak (ajánlási rendszer), alapító jelölés.
+- [ ] Forráskövetés (honnan jött a regisztráló / ajánlatkérő), SEO-oldalsablonok.
+- [ ] Hideg megkeresések szövegeinek ügyvédi átnézése (természetes személynek hozzájárulás kell).
 
 ## Bevételi lehetőségek (később)
 - [ ] Az ügyfél 3 ingyenes kapcsolatfelvételén felül fizetős csomag: „+2 kapcsolatfelvétel 1 990 Ft”, kérésenként egyszer vehető, így legfeljebb 5 kapcsolatfelvétel lehet egy kérésnél (Gábor döntése; korábban +3/2 990 Ft volt, de az a 3 ingyeneset kevésnek mutatná; cél: a túlzott válogatás kordában tartása, a szolgáltatók idejének védelme, komoly ügyfelek). Bruttó/nettó a ÁFA-helyzettől függ. Csak akkor építjük ki, ha a csendes mérés (admin Statisztika) szerint sokan ütköznek a korlátba, vagy évi több ezer a kérés; B2C-szabályok (tájékoztatás, elállás digitális szolgáltatásnál), számlázás, ÁSZF.
