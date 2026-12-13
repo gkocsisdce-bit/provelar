@@ -26,7 +26,7 @@ export function Header() {
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4">
         <Link href="/" className="flex items-center gap-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="h-8 w-auto" />
+          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="h-10 w-auto" />
           <span className="flex flex-col leading-tight">
             <span className="font-display text-lg font-semibold text-[#F4F5EF]">{BRAND_NAME}</span>
             <span className="hidden sm:block text-xs text-[#F4F5EF]/65">{t('brand.tagline')}</span>

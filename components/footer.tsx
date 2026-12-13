@@ -13,7 +13,7 @@ export function Footer() {
           <div className="flex flex-col items-center gap-1 md:items-start">
             <div className="flex items-center gap-2">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="h-7 w-auto" />
+              <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="h-9 w-auto" />
               <span className="font-display text-lg font-semibold">{BRAND_NAME}</span>
             </div>
             <span className="text-xs text-[#F4F5EF]/60">{t('brand.tagline')}</span>
