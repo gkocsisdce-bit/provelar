@@ -1486,6 +1486,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           <PopoverContent className="w-auto p-0" align="start">
             <Calendar
               mode="single"
+              locale={hu}
+              weekStartsOn={1}
               selected={selectedDate}
               onSelect={(d: Date | undefined) => { update('deadline', d?.toISOString() ?? ''); setDeadlineOpen(false); }}
               disabled={(date: Date) => !deadlineInRange(date.toISOString())}
@@ -1511,6 +1513,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
               <PopoverContent className="w-auto p-0" align="start">
                 <Calendar
                   mode="single"
+                  locale={hu}
+                  weekStartsOn={1}
                   selected={reportDate}
                   onSelect={(d: Date | undefined) => { update('reportDeadline', d?.toISOString() ?? ''); setReportOpen(false); }}
                   disabled={(date: Date) => date < new Date()}
