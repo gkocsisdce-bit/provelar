@@ -135,8 +135,8 @@ function WaitlistForm({ county, onChange }: { county: string; onChange: () => vo
         <CardTitle className="font-display text-2xl">Hamarosan indul: {county}</CardTitle>
         <CardDescription className="space-y-2">
           <span className="block">
-            A ProVelar most indul, és jelenleg a szakértők csatlakoznak. Azt szeretnénk, hogy kérésére valóban több ajánlat közül
-            választhasson, ezért egy megyében akkor indítjuk el az ajánlatkérést, amikor ott már elegendő ellenőrzött szakember csatlakozott.
+            {county} területén most csatlakoznak az ellenőrzött szakemberek. Azt szeretnénk, hogy kérésére valóban több ajánlat közül
+            választhasson, ezért az ajánlatkérést itt akkor indítjuk el, amikor elegendő szakember csatlakozott.
           </span>
           <span className="block">Ha megadja e-mail-címét, értesítjük, amint ajánlatot kérhet.</span>
         </CardDescription>
