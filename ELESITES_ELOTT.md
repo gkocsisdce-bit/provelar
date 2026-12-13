@@ -12,6 +12,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Közvetlen megkeresés a választás előtt: kell-e tiltás, és ha igen, hogyan tudunk róla (lezáráskori kérdés az ügyfélnek), hol látja a szolgáltató a szabályt.
 - [ ] NAV Online Számla adózó-lekérdezés (adószámból név, cím, érvényesség): később megbeszélni, ne vesszen el.
 - [ ] Fő üzenet átírása: a „kölcsönös névtelenség” helyett a szándék „az ügyfél dönti el, mit oszt meg” – a pontos szöveget Gábor finomítja (ne legyen titkolózós hangvételű).
+- [ ] Előnézet mindkét oldalon: az ajánlatkérő a küldés előtt látja, hogyan látják a kérését a szolgáltatók (szakterületenként külön); a szolgáltató az ajánlatadás előtt látja, hogyan látja az ügyfél az ajánlatát. Minden megadott adat szerepeljen, két részre bontva: „most látják” és „csak a kapcsolatfelvétel után látják”. Az előnézet maga legyen a beküldés előtti ellenőrző lépés, ne külön lépés.
 - [ ] Azonosító mezők összehangolása mindkét oldalon: név, adószám, logó, weboldal, bemutatkozó szöveg (benne lehet a név), település + irodaméret együtt. Ami látszik, igazodjon az ügyfél, illetve a szolgáltató szándékához.
 
 ## Előfizetés
