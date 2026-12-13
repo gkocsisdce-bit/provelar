@@ -1,0 +1,36 @@
+/**
+ * A portál állapotjelzője (gauge) ügyfeleknek és szolgáltatóknak: hol tart a megyénkénti indulás.
+ * Egyetlen csík: az első, rövid szakasz a szolgáltatói regisztráció (a nyitástól tele van),
+ * a többi a megnyitott megyék arányában töltődik, a vége az országos lefedettség.
+ * Ha minden megye nyitva van, nem jelenik meg.
+ */
+const REG_SHARE = 12; // az első szakasz szélessége (%)
+
+export function PortalStatus({ openCount, allCount, className = '' }: { openCount: number; allCount: number; className?: string }) {
+  if (allCount <= 0 || openCount >= allCount) return null;
+  const fill = REG_SHARE + ((100 - REG_SHARE) * openCount) / allCount;
+  const title = openCount === 0 ? 'Hamarosan indulunk!' : `Elindultunk: ${openCount} megyében már kérhetnek ajánlatot`;
+
+  return (
+    <section className={`rounded border border-border bg-card p-4 text-sm sm:p-5 ${className}`} aria-labelledby="portal-status-title">
+      <h2 id="portal-status-title" className="font-display text-lg font-semibold">{title}</h2>
+      <div
+        className="relative mt-3 h-3 overflow-hidden rounded-full bg-muted"
+        role="progressbar"
+        aria-valuemin={0}
+        aria-valuemax={allCount}
+        aria-valuenow={openCount}
+        aria-valuetext={`${openCount} / ${allCount} megyében kérhetnek ajánlatot`}
+      >
+        <div className="absolute inset-y-0 left-0 rounded-full bg-gold transition-[width] duration-700" style={{ width: `${fill}%` }} />
+        {/* A regisztrációs szakasz vége */}
+        <span aria-hidden className="absolute inset-y-0 w-0.5 bg-card" style={{ left: `${REG_SHARE}%` }} />
+      </div>
+      <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+        <span>Szolgáltatói regisztráció</span>
+        <span className="text-center">Megyénkénti indulás · {openCount} / {allCount} megye</span>
+        <span className="text-right">Országos lefedettség</span>
+      </div>
+    </section>
+  );
+}

@@ -7,6 +7,7 @@ import { requestFormEngine } from '@/lib/forms/registry';
 import { makeT } from '@/lib/i18n';
 import { auth } from '@/auth';
 import { ALL_COUNTIES, getLaunchState, isValidInvite } from '@/lib/launch';
+import { PortalStatus } from '@/components/portal-status';
 import { LaunchGate } from './_components/launch-gate';
 
 export const dynamic = 'force-dynamic';
@@ -35,7 +36,10 @@ export default async function ServiceRequestPage({ searchParams }: { searchParam
         <div className="mx-auto max-w-[800px] px-4">
           {engine === 'legacy-hu' ? (
             gated ? (
-              <LaunchGate counties={ALL_COUNTIES} openCounties={launch.openCounties} />
+              <>
+                <PortalStatus openCount={launch.openCounties.length} allCount={ALL_COUNTIES.length} className="mb-6" />
+                <LaunchGate counties={ALL_COUNTIES} openCounties={launch.openCounties} />
+              </>
             ) : (
               <SmartForm invite={inviteOk ? meghivo : undefined} />
             )

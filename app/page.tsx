@@ -4,6 +4,8 @@ import { HomeContent } from './_components/home-content';
 import { prisma } from '@/lib/prisma';
 import { seoAlternates } from '@/lib/seo';
 import { getCurrentMarket } from '@/lib/markets';
+import { PortalStatus } from '@/components/portal-status';
+import { ALL_COUNTIES, getLaunchState } from '@/lib/launch';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,11 +43,19 @@ async function getCategoryCounts() {
 }
 
 export default async function HomePage() {
-  const counts = await getCategoryCounts();
+  const [counts, launch] = await Promise.all([
+    getCategoryCounts(),
+    getLaunchState().catch(() => null),
+  ]);
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1">
+        {launch && (
+          <div className="mx-auto max-w-[1100px] px-4 pt-6">
+            <PortalStatus openCount={launch.openCounties.length} allCount={ALL_COUNTIES.length} />
+          </div>
+        )}
         <HomeContent counts={counts} />
       </main>
       <Footer />
