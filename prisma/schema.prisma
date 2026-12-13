@@ -74,6 +74,7 @@ enum FeeType {
   PROJECT
   PERCENTAGE
   ADVISOR_SUGGESTED
+  SUCCESS_PARTIAL
 }
 
 enum ValidationMethod {
@@ -412,6 +413,9 @@ model ServiceRequest {
   @@index([deadline])
   @@index([targetCountry])
   @@index([batchId])
+  // 2026-12-13: a bővített űrlap válaszai csoportonként (lib/request-details.ts), és a sürgős jelölés.
+  details        Json?
+  urgent         Boolean   @default(false)
 }
 
 model Offer {

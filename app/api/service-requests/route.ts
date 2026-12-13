@@ -1,5 +1,8 @@
 export const dynamic = 'force-dynamic';
 
+import { deadlineError, pickDetails, TAX_FORMS_COMPANY, TAX_FORMS_SOLE } from '@/lib/request-details';
+const taxFormLabel = (code: unknown): string | null =>
+  [...TAX_FORMS_SOLE, ...TAX_FORMS_COMPANY].find((t) => t.value === code && t.value !== 'ADVICE')?.label ?? (code === 'ADVICE' ? 'Még nem döntött, tanácsot kér' : null);
 import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
@@ -13,7 +16,7 @@ import { isEligible } from '@/lib/eligibility';
 import { formKeyFor } from '@/lib/forms/registry';
 import { isKnownCounty, isValidInvite, requestGateError } from '@/lib/launch';
 
-const FEE_ENUM = ['HOURLY', 'MONTHLY', 'YEARLY', 'PROJECT', 'PERCENTAGE', 'ADVISOR_SUGGESTED'];
+const FEE_ENUM = ['HOURLY', 'MONTHLY', 'YEARLY', 'PROJECT', 'PERCENTAGE', 'ADVISOR_SUGGESTED', 'SUCCESS_PARTIAL'];
 const COOP_ENUM = ['CONTINUOUS', 'ONE_TIME', 'UNKNOWN'];
 
 export async function POST(request: Request) {
@@ -61,6 +64,13 @@ export async function POST(request: Request) {
     // Induló Kft/Bt ágon felkínált cégalapítási ügyvéd (külön kérés/lista).
     const wantsLawyerFormation = body.wantsLawyerFormation === true || body.wantsLawyerFormation === 'yes';
 
+    // Sürgős: csak NAV-ügynél vagy ügyvédi kérésnél választható; ekkor 1 munkanap a legrövidebb határidő.
+    const rawDetails = body.details && typeof body.details === 'object' ? body.details : {};
+    const navCase = body.navProcedure === 'yes' || (Array.isArray(rawDetails.taxTasks) && rawDetails.taxTasks.includes('NAV'));
+    const urgent = body.urgent === true && (hasLaw || navCase);
+    const dlErr = deadlineError(body.deadline, urgent);
+    if (dlErr) return NextResponse.json({ error: dlErr }, { status: 400 });
+
     // Egy beküldésből származó kérések összekötése.
     const batchId = (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -91,14 +101,15 @@ export async function POST(request: Request) {
 
     const accountingFields: any = {
       isExisting: body.isExisting === 'existing' ? true : body.isExisting === 'starting' ? false : null,
-      taxNumber: body.taxNumber || null,
+      // Az adószám csak akkor megy ki, ha az ügyfél kifejezetten megosztja (az adószámból a cég azonosítható).
+      taxNumber: body.shareTaxNumber === true ? (String(body.taxNumber || '').trim().slice(0, 20) || null) : null,
       mainActivity: body.mainActivity || null,
       companyForm: body.companyForm || null,
       isMainJob: body.isMainJob === 'main' ? true : body.isMainJob === 'side' ? false : null,
       officeLocation: body.officeLocation || null,
       revenue: body.revenue || null,
       employeeCount: body.employeeCount ? parseInt(body.employeeCount) : null,
-      taxForm: body.taxForm || null,
+      taxForm: taxFormLabel(rawDetails.taxFormCode) || body.taxForm || null,
       isVatPayer: body.isVatPayer === 'yes' ? true : body.isVatPayer === 'no' ? false : null,
       vatType: body.vatType || null,
       bankAccounts: body.bankAccounts ? parseInt(body.bankAccounts) : null,
@@ -108,7 +119,8 @@ export async function POST(request: Request) {
       euPurchases: body.euPurchases === 'yes' ? true : body.euPurchases === 'no' ? false : null,
       nonEuSales: body.nonEuSales === 'yes' ? true : body.nonEuSales === 'no' ? false : null,
       nonEuPurchases: body.nonEuPurchases === 'yes' ? true : body.nonEuPurchases === 'no' ? false : null,
-      bookkeepingOrdered: body.bookkeepingOrdered === 'yes' ? true : body.bookkeepingOrdered === 'no' ? false : null,
+      bookkeepingOrdered: rawDetails.bookkeepingState === 'UP_TO_DATE' ? true : rawDetails.bookkeepingState === 'BEHIND' ? false
+        : body.bookkeepingOrdered === 'yes' ? true : body.bookkeepingOrdered === 'no' ? false : null,
       retroactive: body.retroactive === 'yes' ? true : body.retroactive === 'no' ? false : null,
       retroactiveFrom: body.retroactiveFrom || null,
       neededFrom: body.neededFrom || null,
@@ -210,6 +222,8 @@ export async function POST(request: Request) {
         cooperationOption: cf.cooperationOption,
         feeType: cf.feeType,
         feesByBranch: cf.feesByBranch,
+        details: pickDetails(rawDetails, g.categories) ?? undefined,
+        urgent,
       };
       if (g.lawyer) {
         data.clientType = body.clientType || (wantsLawyerFormation ? 'BUSINESS' : null);
@@ -221,6 +235,10 @@ export async function POST(request: Request) {
         // Távolságalapú párosításhoz az ügyvédi igénynél is eltároljuk a kiindulópontot és az együttműködés formáját.
         data.officeLocation = body.officeLocation || null;
         data.remoteAccepted = body.remoteAccepted || null;
+      } else if (g.categories.length === 1 && g.categories[0] === 'AUDITOR') {
+        // Könyvvizsgáló: cégadatok igen, de a NAV-eljárás, az adózási és a könyvelési állapot adatai nem (ki mit lát).
+        const { navProcedure, navProcedureType, navProcedureDesc, bookkeepingOrdered, retroactive, retroactiveFrom, taxTypes, taxForm, ...auditFields } = accountingFields;
+        Object.assign(data, auditFields);
       } else {
         Object.assign(data, accountingFields);
       }

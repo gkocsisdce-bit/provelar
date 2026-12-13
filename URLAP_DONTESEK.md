@@ -46,3 +46,12 @@ Ha az ügyfél a „transzferár-dokumentáció” feladatot választja:
 ## 7. Ügyvédi díjazás (2026-12-13)
 - „Milyen díjazásra nyitott?” – óradíj / fix díj / részben eredményhez (sikerhez) kötött díj / nincs preferenciám. Az ügyfél preferenciája, nem feltétel; az ügyvéd az ajánlatban a saját díjformáját adja meg.
 - Jogszabály (Gábor): Üttv. 30. § (3) – az eredményhez kötött munkadíj bíróság előtt nem érvényesíthető, amennyiben a teljes munkadíj kétharmadát meghaladja. Ezért a felirat „részben” eredményhez kötött díj, a tiszta sikerdíj nem opció.
+
+## Megvalósítás (2026-12-13, tesztoldal)
+- Új lépések: könyvelési munkamennyiség (folyamatos könyvelésnél), adózási feladat (transzferár-kiegészítőkkel), könyvvizsgálat adatai, a jogi ügy körülményei. Az opcionális kérdések „Pontosabb ajánlatért” blokkban.
+- NAV-eljárás: új szakaszok (határozat/fellebbezés, közigazgatási per), közelgő határidő (kötelező), vitatott összeg.
+- Adószám csak a „Megosztom” jelölés után megy ki; magánszemélytől nem kérünk adószámot.
+- Adózási forma a vállalkozási formához szűrve; „Az eddigi könyvelés állapota” négy válasszal.
+- Ügyvédi díj: óradíj / fix díj / részben eredményhez kötött / nincs preferenciám (a havi és éves díj kikerült).
+- Határidő: 3 munkanap – 14 nap; sürgősnél 1 munkanap (NAV-ügy, ügyvéd), figyelmeztetéssel; a szerver is ellenőrzi.
+- Ki mit lát: a válaszok csoportonként, csak az érintett szakterületnek (lib/request-details.ts); a könyvvizsgáló nem kapja a NAV-, adózási és könyvelési állapotadatokat.

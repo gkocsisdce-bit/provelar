@@ -61,13 +61,13 @@ export const FEE_TYPES = [
 // Könyvelő/adótanácsadó/könyvvizsgáló itt NEM szerepel → a közös FEE_TYPES-t kapja.
 export const FEE_BY_BRANCH: Record<string, { value: string; label: string }[]> = {
   // Ügyvéd: közös mag + ügyérték-százalék kiegészítés.
+  // Ügyvéd (Gábor döntése, 2026-12-13): az ügyfél díjazási preferenciája, nem feltétel; az ügyvéd a saját díjformáját adja meg.
+  // Tiszta sikerdíj nem opció: Üttv. 30. § (3) – a teljes munkadíj kétharmadát meghaladó eredményhez kötött rész bíróság előtt nem érvényesíthető.
   LAWYER: [
     { value: 'HOURLY', label: 'Óradíj' },
-    { value: 'MONTHLY', label: 'Havi díj' },
-    { value: 'YEARLY', label: 'Éves díj' },
-    { value: 'PROJECT', label: 'Egyszeri / projektdíj' },
-    { value: 'PERCENTAGE', label: 'Ügyérték százaléka (pl. ingatlan, per)' },
-    { value: 'ADVISOR_SUGGESTED', label: 'Nem tudom / bízom a szakértő javaslatában' },
+    { value: 'PROJECT', label: 'Fix díj' },
+    { value: 'SUCCESS_PARTIAL', label: 'Részben eredményhez (sikerhez) kötött díj' },
+    { value: 'ADVISOR_SUGGESTED', label: 'Nincs preferenciám' },
   ],
 };
 
@@ -80,6 +80,7 @@ export const FEE_LABELS: Record<string, string> = {
   PROJECT: 'Egyszeri / projektdíj',
   PERCENTAGE: 'Ügyérték százaléka',
   ADVISOR_SUGGESTED: 'Bízom a szakértő javaslatában',
+  SUCCESS_PARTIAL: 'Részben eredményhez kötött díj',
 };
 
 // Pénznem jele az ajánlatokban (az ajánlat pénzneme a kérés célországáé).
@@ -98,6 +99,7 @@ export const FEE_TYPE_UNITS: Record<string, string> = {
   YEARLY: 'Ft/év',
   PROJECT: 'Ft',
   PERCENTAGE: '%',
+  SUCCESS_PARTIAL: 'Ft',
   ADVISOR_SUGGESTED: '',
 };
 

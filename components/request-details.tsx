@@ -12,6 +12,7 @@ import {
   LAWYER_CLIENT_TYPES,
 } from '@/lib/constants';
 import { SafeDate } from '@/components/safe-format';
+import { detailRows } from '@/lib/request-details';
 import type { ReactNode } from 'react';
 
 // --- Feloldó segédtérképek ---
@@ -98,6 +99,7 @@ function buildSections(req: any): Section[] {
   if (req?.maxDistanceKm) geoParts.push(`max. ${req.maxDistanceKm} km`);
   push(base, 'Területi igény', geoParts.length ? geoParts.join(' – ') : null);
   if (req?.remoteAccepted) push(base, 'Munkavégzés módja', req.remoteAccepted === 'ONLINE' || req.remoteAccepted === 'online' ? 'Online is megfelel' : 'Csak személyes');
+  if (req?.urgent) push(base, 'Sürgősség', <span className="font-semibold text-destructive">Sürgős</span>);
   push(base, 'Ajánlattételi határidő', req?.deadline ? <><SafeDate date={req.extendedDeadline || req.deadline} options={{ dateStyle: 'medium' }} /> 16:00</> : null);
   push(base, 'Teljesítés céldátuma', req?.reportDeadline ? <SafeDate date={req.reportDeadline} options={{ dateStyle: 'medium' }} /> : null);
   push(base, 'Határon átnyúló vonatkozás', yesNo(req?.crossBorder));
@@ -108,6 +110,7 @@ function buildSections(req: any): Section[] {
   const acc: Item[] = [];
   if (req?.isExisting != null) push(acc, 'Vállalkozás állapota', req.isExisting ? 'Működő vállalkozás' : 'Induló vállalkozás');
   push(acc, 'Cégforma', req?.companyForm);
+  push(acc, 'Adószám (az ügyfél megosztotta)', req?.taxNumber);
   push(acc, 'Főtevékenység', req?.mainActivity);
   if (req?.isMainJob != null) push(acc, 'Jelleg', req.isMainJob ? 'Főállás' : 'Mellékállás');
   push(acc, 'Székhely / telephely', req?.officeLocation);
@@ -157,6 +160,10 @@ function buildSections(req: any): Section[] {
   push(law, 'Ügyérték / perérték', req?.caseValue);
   push(law, 'Folyamatban lévő eljárás', req?.ongoingProcedure);
   if (law.length) sections.push({ title: 'Jogi ügy adatai', items: law });
+
+  // --- 6) A bővített űrlap válaszai (csak az ennek a szakterületnek szóló kérdések) ---
+  const more: Item[] = detailRows(req?.details).map((r) => ({ label: r.label, value: r.value }));
+  if (more.length) sections.push({ title: 'Az ajánlathoz szükséges részletek', items: more });
 
   return sections;
 }

@@ -22,6 +22,14 @@ import { toast } from 'sonner';
 import { NewPasswordFields, PasswordInput } from '@/components/password-fields';
 import { passwordOk } from '@/lib/password-policy';
 import { MatchPreviewBox } from './match-preview-box';
+import {
+  type Opt,
+  INVOICE_BANDS, BANK_BANDS, PAYROLL_NEED, VAT_FREQUENCY, REPORT_TYPES, INVENTORY_OPTS, CASH_DESK_OPTS, DOC_FORMAT_OPTS, SWITCH_REASONS,
+  BOOKKEEPING_STATE, TAX_FORMS_SOLE, TAX_FORMS_COMPANY, TAX_TASKS, RELATED_PARTY, TP_PARTIES, TP_TYPES, TP_VALUE, TP_DOC_STATUS,
+  YES_NO_UNKNOWN, DISPUTED_AMOUNT, RESIDENCY_OPTS, NAV_STAGE_EXTRA, AUDIT_ENGAGEMENT, FISCAL_YEAR_END, AUDIT_HISTORY, PRIOR_OPINION,
+  GROUP_STATUS, BOOKKEEPING_BY, AUDIT_INVENTORY, REPORT_LANGUAGE, COUNTERPARTY, LEGAL_DEADLINE_TYPES, LEGAL_SIDE, LEGAL_VALUE, DOC_LANGUAGE,
+  deadlineRange, todayBudapest,
+} from '@/lib/request-details';
 import { FadeIn } from '@/components/ui/animate';
 import { format } from 'date-fns';
 import { hu } from 'date-fns/locale';
@@ -116,6 +124,9 @@ interface FormData {
   legalSubAreas: string[];
   ongoingProcedure: string;
   lawyerDescription: string;
+  details: Record<string, any>;
+  urgent: boolean;
+  shareTaxNumber: boolean;
   [key: string]: any;
 }
 
@@ -185,6 +196,9 @@ const defaultForm: FormData = {
   legalSubAreas: [],
   ongoingProcedure: '',
   lawyerDescription: '',
+  details: {},
+  urgent: false,
+  shareTaxNumber: false,
 };
 
 function PrivacyNote() {
@@ -270,20 +284,32 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   };
 
   // A lépések dinamikus listája entitástípus + ág szerint.
+  // Folyamatos (nem eseti) könyvelési megbízásnál kérdezzük a munka mennyiségét.
+  const acctContinuous = hasAccountant && !coopIsOneTime('ACCOUNTANT');
   const buildStepKeys = (): string[] => {
     if (!form.entityType) return ['entity'];
     const keys: string[] = ['entity', 'category'];
     if (form.entityType === 'INDIVIDUAL') {
       if (isLawyerOnly) {
-        keys.push('cooperation', 'geo', 'legalArea', 'crossborder', 'lawyerDesc', 'deadline');
+        keys.push('cooperation', 'geo', 'legalArea', 'lawyerCase', 'crossborder', 'lawyerDesc', 'deadline');
       } else {
-        keys.push('cooperation', 'geo', 'indivBusiness', 'indivValue', 'crossborder', 'description', 'deadline');
+        keys.push('cooperation', 'geo', 'indivBusiness', 'indivValue');
+        if (acctContinuous && form.hasTaxNumber) keys.push('acctWork');
+        if (hasTax) keys.push('taxTask');
+        if (hasLawyer) keys.push('legalArea', 'lawyerCase');
+        keys.push('crossborder', 'description', 'deadline');
       }
     } else {
       if (isLawyerOnly) {
-        keys.push('clientType', 'cooperation', 'geo', 'legalArea', 'lawyerDesc', 'deadline');
+        keys.push('clientType', 'cooperation', 'geo', 'legalArea', 'lawyerCase', 'lawyerDesc', 'deadline');
       } else {
-        keys.push('cooperation', 'geo', 'business', 'financial', 'international', 'description', 'deadline');
+        keys.push('cooperation', 'geo', 'business', 'financial');
+        if (acctContinuous) keys.push('acctWork');
+        if (hasTax) keys.push('taxTask');
+        if (hasAuditor) keys.push('auditInfo');
+        keys.push('international');
+        if (hasLawyer) keys.push('legalArea', 'lawyerCase');
+        keys.push('description', 'deadline');
       }
     }
     if (!isLoggedIn) keys.push('registration');
@@ -340,6 +366,24 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
     });
   };
 
+  // Bővített kérdések (form.details): egy- és többválasztós segédfüggvények.
+  const det = (k: string) => form.details?.[k];
+  const setDet = (k: string, v: any) => setForm((prev: FormData) => ({ ...prev, details: { ...(prev.details ?? {}), [k]: v } }));
+  const toggleDet = (k: string, v: string) =>
+    setForm((prev: FormData) => {
+      const cur: string[] = Array.isArray(prev.details?.[k]) ? prev.details[k] : [];
+      return { ...prev, details: { ...(prev.details ?? {}), [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] } };
+    });
+  const has = (k: string) => { const v = det(k); return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ''; };
+  // ---- Bővített kérdések: közös megjelenítők (a komponensek a SmartForm-on kívül vannak, hogy gépeléskor ne épüljenek újra) ----
+  const cr = (k: string, label: string, opts: Opt[], required = false, hint?: string) => (
+    <ChoiceRow idp={k} label={label} opts={opts} required={required} hint={hint} value={det(k) ?? ''} onChange={(v) => setDet(k, v)} />
+  );
+  const mr = (k: string, label: string, opts: Opt[], required = false) => (
+    <MultiRow idp={k} label={label} opts={opts} required={required} value={Array.isArray(det(k)) ? det(k) : []} onToggle={(v) => toggleDet(k, v)} />
+  );
+
+
   const toggleCategory = (cat: string) => {
     setForm((prev: FormData) => {
       const cats = prev.categories.includes(cat)
@@ -385,12 +429,21 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   const [deadlineOpen, setDeadlineOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
 
+  // Ajánlattételi határidő: legalább 3 munkanap, sürgősnél (NAV-ügy, ügyvéd) 1 munkanap; legfeljebb 14 nap.
+  const urgentAllowed = hasLawyer || form.navProcedure === 'yes' || (Array.isArray(form.details?.taxTasks) && form.details.taxTasks.includes('NAV'));
+  const dlRange = deadlineRange(form.urgent && urgentAllowed);
+  const deadlineInRange = (iso: string) => {
+    const day = todayBudapest(new Date(iso));
+    return day >= dlRange.min && day <= dlRange.max;
+  };
+
   const canNext = () => {
     // Item 6: NAV eljárás mező kötelező (ha könyvelés/adó ág); „Igen” esetén a leírás is.
     const navRequired = hasAccountant || hasTax;
     const navOk = !navRequired
       || (form.navProcedure !== ''
-        && (form.navProcedure !== 'yes' || (form.navProcedureDesc?.trim().length ?? 0) >= MIN_DESC));
+        && (form.navProcedure !== 'yes' || ((form.navProcedureDesc?.trim().length ?? 0) >= MIN_DESC
+          && has('navDeadline') && (det('navDeadline') !== 'YES' || has('navDeadlineDate')))));
     // Item 5: ha távolságot ad meg, a Székhely/helyszín (település) kötelező és validált.
     const distRefOk = !wantsDistance || isValidCity(form.officeLocation);
     switch (currentKey) {
@@ -420,7 +473,13 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'legalArea': return form.legalArea !== '' && form.legalSubAreas.length > 0;
       case 'description': return descOk();
       case 'lawyerDesc': return (form.lawyerDescription?.trim().length ?? 0) >= MIN_DESC;
-      case 'deadline': return form.deadline !== '';
+      case 'acctWork': return has('outInvoices') && has('inInvoices') && has('bankItems') && has('payroll')
+        && (det('payroll') !== 'YES' || (Number(det('payrollCount')) > 0));
+      case 'taxTask': return has('taxTasks') && (!form.details?.taxTasks?.includes('TRANSFER_PRICING') || (has('tpParties') && has('tpValue') && has('tpDocStatus')));
+      case 'auditInfo': return has('auditEngagement') && has('fiscalYearEnd') && (det('fiscalYearEnd') !== 'OTHER' || has('fiscalYearEndDate')) && has('auditHistory');
+      case 'lawyerCase': return has('counterparty') && has('legalDeadlineType')
+        && (['NONE', 'UNKNOWN'].includes(det('legalDeadlineType')) || has('legalDeadlineDate'));
+      case 'deadline': return form.deadline !== '' && deadlineInRange(form.deadline);
       case 'registration': return authMode === 'login'
         ? (loginEmail !== '' && loginPassword !== '')
         : (form.name !== '' && form.email !== '' && passwordOk(form.password) && passwordConfirm === form.password);
@@ -589,6 +648,10 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'legalArea': return renderLegalAreaStep();
       case 'description': return renderDescriptionStep();
       case 'lawyerDesc': return renderLawyerDescriptionStep();
+      case 'acctWork': return renderAcctWorkStep();
+      case 'taxTask': return renderTaxTaskStep();
+      case 'auditInfo': return renderAuditInfoStep();
+      case 'lawyerCase': return renderLawyerCaseStep();
       case 'deadline': return renderDeadlineStep();
       case 'registration': return renderRegistrationStep();
       default: return null;
@@ -688,7 +751,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </RadioGroup>
         </div>
         <div>
-          <Label className="text-base font-semibold">Kért díjtípus (kötelező)</Label>
+          <Label className="text-base font-semibold">{branch === 'LAWYER' ? 'Milyen díjazásra nyitott? (kötelező)' : 'Kért díjtípus (kötelező)'}</Label>
+          {branch === 'LAWYER' && <p className="text-xs text-muted-foreground mt-0.5">Ez az Ön preferenciája; az ügyvéd az ajánlatában a saját díjformáját adja meg.</p>}
           <RadioGroup value={form.feeByBranch?.[branch] ?? ''} onValueChange={(v: string) => setBranchFee(branch, v)} className="mt-2 space-y-2">
             {feeOpts.map((ft: any) => {
               const ftDisabled = noRecurring && (ft.value === 'MONTHLY' || ft.value === 'YEARLY');
@@ -903,9 +967,19 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         </div>
 
         {form.isExisting === 'existing' && !isIndividual && (
-          <div>
-            <Label>Adószám (opcionális)</Label>
-            <Input value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="12345678-1-42" />
+          <div className="rounded-lg border border-border p-4 space-y-2">
+            <div className="flex items-start gap-2">
+              <Checkbox checked={form.shareTaxNumber} onCheckedChange={(v: any) => update('shareTaxNumber', v === true)} id="share-tax" />
+              <Label htmlFor="share-tax" className="font-normal leading-snug cursor-pointer">
+                Megosztom az adószámomat az ajánlattevőkkel a pontosabb ajánlat érdekében.
+              </Label>
+            </div>
+            <p className="text-xs text-muted-foreground">
+              Az adószámból a vállalkozás azonosítható, és az ajánlattevők a nyilvános cégadatait is megnézhetik. Ha nem jelöli be, kérése név nélkül jut el hozzájuk.
+            </p>
+            {form.shareTaxNumber && (
+              <Input value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="12345678-1-42" />
+            )}
           </div>
         )}
 
@@ -985,13 +1059,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             <Label className="text-base font-semibold">Nyilvántartások állapota</Label>
             {hasAccountant && (
               <>
-                <div>
-                  <Label>Könyvelés rendezett?</Label>
-                  <RadioGroup value={form.bookkeepingOrdered} onValueChange={(v: string) => update('bookkeepingOrdered', v)} className="mt-2 flex gap-4">
-                    <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="bk-ordered-yes" /><Label htmlFor="bk-ordered-yes">Igen</Label></div>
-                    <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="bk-ordered-no" /><Label htmlFor="bk-ordered-no">Nem</Label></div>
-                  </RadioGroup>
-                </div>
+                {cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE)}
                 <div>
                   <Label>Visszamenőleges könyvelés szükséges?</Label>
                   <RadioGroup value={form.retroactive} onValueChange={(v: string) => update('retroactive', v)} className="mt-2 flex gap-4">
@@ -1028,6 +1096,9 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
                     <div className="flex items-center space-x-2"><RadioGroupItem value="COMPLIANCE" id="nav-compliance" /><Label htmlFor="nav-compliance">Jogkövetési vizsgálat</Label></div>
                     <div className="flex items-center space-x-2"><RadioGroupItem value="AUDIT" id="nav-audit" /><Label htmlFor="nav-audit">Adóellenőrzés</Label></div>
                     <div className="flex items-center space-x-2"><RadioGroupItem value="ENFORCEMENT" id="nav-enforcement" /><Label htmlFor="nav-enforcement">Végrehajtási eljárás</Label></div>
+                    {NAV_STAGE_EXTRA.map((o) => (
+                      <div key={o.value} className="flex items-center space-x-2"><RadioGroupItem value={o.value} id="nav-{o.value}" /><Label htmlFor="nav-{o.value}">{o.label}</Label></div>
+                    ))}
                   </RadioGroup>
                 </div>
                 <div>
@@ -1042,6 +1113,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
                     {(form.navProcedureDesc?.trim().length ?? 0)}/50 karakter (legalább 50)
                   </p>
                 </div>
+                {renderNavExtras('nav')}
               </>
             )}
           </div>
@@ -1190,11 +1262,11 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         {taxTypesBlock}
         <div>
           <Label>Adózási forma</Label>
-          <Select value={form.taxForm} onValueChange={(v: string) => update('taxForm', v)}>
+          <Select value={det('taxFormCode') ?? ''} onValueChange={(v: string) => setDet('taxFormCode', v)}>
             <SelectTrigger><SelectValue placeholder="Válasszon..." /></SelectTrigger>
             <SelectContent>
-              {TAX_FORMS.map((tf) => (
-                <SelectItem key={tf} value={tf}>{tf}</SelectItem>
+              {(form.companyForm === 'Egyéni vállalkozó' ? TAX_FORMS_SOLE : TAX_FORMS_COMPANY).map((tf) => (
+                <SelectItem key={tf.value} value={tf.value}>{tf.label}</SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -1375,7 +1447,35 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           officeLocation={form.officeLocation} showOk
         />
         <Label className="text-base font-semibold">Ajánlati határidő</Label>
-        <p className="text-sm text-muted-foreground">Meddig várja az ajánlatokat?</p>
+        <p className="text-sm text-muted-foreground">
+          Meddig várja az ajánlatokat? Legalább 3 munkanapot javaslunk, hogy a szakértőknek legyen idejük átgondolt ajánlatot adni; legfeljebb 14 nap választható.
+        </p>
+        {urgentAllowed && (
+          <div className="rounded-lg border border-border p-3 space-y-2">
+            <div className="flex items-start gap-2">
+              <Checkbox
+                id="urgent"
+                checked={form.urgent}
+                onCheckedChange={(v: any) => {
+                  const on = v === true;
+                  setForm((prev: FormData) => {
+                    const r = deadlineRange(on);
+                    const keep = prev.deadline && todayBudapest(new Date(prev.deadline)) >= r.min && todayBudapest(new Date(prev.deadline)) <= r.max;
+                    return { ...prev, urgent: on, deadline: keep ? prev.deadline : '' };
+                  });
+                }}
+              />
+              <Label htmlFor="urgent" className="font-normal leading-snug cursor-pointer">
+                Sürgős: már 1 munkanap múlva is lezárulhat az ajánlattétel.
+              </Label>
+            </div>
+            {form.urgent && (
+              <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">
+                Rövid határidő esetén kevesebb ajánlat érkezhet, és előfordulhat, hogy egy sem. A szakértők látják, hogy a kérés sürgős.
+              </p>
+            )}
+          </div>
+        )}
         <Popover open={deadlineOpen} onOpenChange={setDeadlineOpen}>
           <PopoverTrigger asChild>
             <Button variant="outline" className="w-full justify-start text-left">
@@ -1388,7 +1488,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
               mode="single"
               selected={selectedDate}
               onSelect={(d: Date | undefined) => { update('deadline', d?.toISOString() ?? ''); setDeadlineOpen(false); }}
-              disabled={(date: Date) => date < new Date()}
+              disabled={(date: Date) => !deadlineInRange(date.toISOString())}
+              defaultMonth={selectedDate ?? new Date(dlRange.suggested.getTime() + 12 * 3600e3)}
             />
           </PopoverContent>
         </Popover>
@@ -1625,12 +1726,6 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             </RadioGroup>
           </div>
         )}
-        {form.hasTaxNumber && (
-          <div>
-            <Label>Adószám (opcionális)</Label>
-            <Input value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="12345678-1-42" />
-          </div>
-        )}
         <div>
           <Label>Lakóhely / helyszín (település){wantsDistance ? ' *' : ''}</Label>
           <CityAutocomplete
@@ -1652,13 +1747,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         {form.hasTaxNumber && hasAccountant && (
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">
             <Label className="text-base font-semibold">Nyilvántartások állapota</Label>
-            <div>
-              <Label>Könyvelés rendezett?</Label>
-              <RadioGroup value={form.bookkeepingOrdered} onValueChange={(v: string) => update('bookkeepingOrdered', v)} className="mt-2 flex gap-4">
-                <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="ibk-ordered-yes" /><Label htmlFor="ibk-ordered-yes">Igen</Label></div>
-                <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="ibk-ordered-no" /><Label htmlFor="ibk-ordered-no">Nem</Label></div>
-              </RadioGroup>
-            </div>
+            {cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE)}
             <div>
               <Label>Visszamenőleges könyvelés szükséges?</Label>
               <RadioGroup value={form.retroactive} onValueChange={(v: string) => update('retroactive', v)} className="mt-2 flex gap-4">
@@ -1697,6 +1786,9 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
                     <div className="flex items-center space-x-2"><RadioGroupItem value="COMPLIANCE" id="inav-compliance" /><Label htmlFor="inav-compliance">Jogkövetési vizsgálat</Label></div>
                     <div className="flex items-center space-x-2"><RadioGroupItem value="AUDIT" id="inav-audit" /><Label htmlFor="inav-audit">Adóellenőrzés</Label></div>
                     <div className="flex items-center space-x-2"><RadioGroupItem value="ENFORCEMENT" id="inav-enforcement" /><Label htmlFor="inav-enforcement">Végrehajtási eljárás</Label></div>
+                    {NAV_STAGE_EXTRA.map((o) => (
+                      <div key={o.value} className="flex items-center space-x-2"><RadioGroupItem value={o.value} id="inav-{o.value}" /><Label htmlFor="inav-{o.value}">{o.label}</Label></div>
+                    ))}
                   </RadioGroup>
                 </div>
                 <div>
@@ -1706,6 +1798,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
                     {(form.navProcedureDesc?.trim().length ?? 0)}/50 karakter (legalább 50)
                   </p>
                 </div>
+                {renderNavExtras('nav')}
               </>
             )}
           </div>
@@ -1753,6 +1846,136 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
     );
   }
 
+
+  // NAV-eljárás kiegészítő kérdései (határidő kötelező, vitatott összeg opcionális).
+  function renderNavExtras(prefix: string) {
+    return (
+      <>
+        {cr('navDeadline', 'Van közelgő határidő az eljárásban?', YES_NO_UNKNOWN, true)}
+        {det('navDeadline') === 'YES' && (
+          <div>
+            <Label htmlFor={`${prefix}-navdl`}>A határidő dátuma *</Label>
+            <Input id={`${prefix}-navdl`} type="date" value={det('navDeadlineDate') ?? ''} onChange={(e: any) => setDet('navDeadlineDate', e.target.value)} className="max-w-[200px]" />
+          </div>
+        )}
+        {cr('disputedAmount', 'Vitatott összeg / adókülönbözet (opcionális)', DISPUTED_AMOUNT)}
+      </>
+    );
+  }
+
+  // ---- Könyvelés: a munka mennyisége (folyamatos megbízásnál) ----
+  function renderAcctWorkStep() {
+    return (
+      <div className="space-y-5">
+        <Label className="text-base font-semibold">A könyvelési munka mennyisége</Label>
+        <p className="text-sm text-muted-foreground">A könyvelési díj elsősorban ezektől függ. Ha valamit nem tud pontosan, válassza a „Nem tudom” lehetőséget.</p>
+        {cr('outInvoices', 'Kimenő számlák száma havonta', INVOICE_BANDS, true)}
+        {cr('inInvoices', 'Bejövő számlák és egyéb bizonylatok havonta', INVOICE_BANDS, true)}
+        {cr('bankItems', 'Banki tételek havonta (összesen)', BANK_BANDS, true)}
+        {cr('payroll', 'Bérszámfejtés', PAYROLL_NEED, true)}
+        {det('payroll') === 'YES' && (
+          <div>
+            <Label htmlFor="payroll-count">Hány főre? *</Label>
+            <Input id="payroll-count" type="number" min="1" value={det('payrollCount') ?? ''} onChange={(e: any) => setDet('payrollCount', e.target.value)} placeholder="pl. 4" className="max-w-[160px]" />
+            <p className="text-xs text-muted-foreground mt-1">A bérszámfejtést a könyvelők jellemzően fejenként árazzák, ezért itt pontos számot kérünk.</p>
+          </div>
+        )}
+        <OptionalBlock>
+          {form.isVatPayer !== 'no' && cr('vatFrequency', 'ÁFA-bevallás gyakorisága', VAT_FREQUENCY)}
+          {form.companyForm !== 'Egyéni vállalkozó' && cr('reportType', 'Beszámoló típusa', REPORT_TYPES)}
+          {cr('inventory', 'Készletnyilvántartás', INVENTORY_OPTS)}
+          {cr('cashDesk', 'Házipénztár', CASH_DESK_OPTS)}
+          {cr('docFormat', 'Bizonylatok formája', DOC_FORMAT_OPTS)}
+          <div>
+            <Label htmlFor="inv-sw">Számlázóprogram</Label>
+            <Input id="inv-sw" value={det('invoicingSoftware') ?? ''} onChange={(e: any) => setDet('invoicingSoftware', e.target.value)} placeholder="pl. Billingo, Számlázz.hu, Szamlazz, nincs" />
+          </div>
+          {cr('switchReason', 'Miért keres új könyvelőt?', SWITCH_REASONS)}
+        </OptionalBlock>
+      </div>
+    );
+  }
+
+  // ---- Adótanácsadás: a feladat típusa ----
+  function renderTaxTaskStep() {
+    const tasks: string[] = Array.isArray(det('taxTasks')) ? det('taxTasks') : [];
+    const tasksFor = form.entityType === 'INDIVIDUAL' ? TAX_TASKS.filter((t) => !['TRANSACTION', 'TRANSFER_PRICING', 'VAT_REFUND'].includes(t.value)) : TAX_TASKS;
+    return (
+      <div className="space-y-5">
+        <Label className="text-base font-semibold">Milyen adózási feladatról van szó?</Label>
+        {mr('taxTasks', 'A feladat típusa (több is választható)', tasksFor, true)}
+        {tasks.includes('TRANSFER_PRICING') && (
+          <div className="rounded-lg border p-4 space-y-4">
+            <p className="text-sm font-semibold">Transzferár</p>
+            {cr('tpParties', 'Hány kapcsolt féllel van ügylete?', TP_PARTIES, true)}
+            {mr('tpTypes', 'Milyen ügylettípusok?', TP_TYPES)}
+            {cr('tpValue', 'Az ügyletek éves értéke', TP_VALUE, true)}
+            {cr('tpDocStatus', 'Első dokumentáció vagy meglévő frissítése?', TP_DOC_STATUS, true)}
+            {cr('tpBenchmark', 'Kell összehasonlító adatbázis-elemzés?', YES_NO_UNKNOWN)}
+          </div>
+        )}
+        <OptionalBlock>
+          {form.entityType !== 'INDIVIDUAL' && !tasks.includes('TRANSFER_PRICING')
+            && cr('relatedParty', 'Van kapcsolt vállalkozása (anyavállalat, leányvállalat, közös tulajdonos)?', RELATED_PARTY)}
+          {form.entityType === 'INDIVIDUAL' && cr('taxResidency', 'Hol volt adóilletősége az érintett évben?', RESIDENCY_OPTS)}
+          {form.navProcedure !== 'yes' && cr('disputedAmount', 'Vitatott összeg / adókülönbözet (ha van)', DISPUTED_AMOUNT)}
+        </OptionalBlock>
+      </div>
+    );
+  }
+
+  // ---- Könyvvizsgálat ----
+  function renderAuditInfoStep() {
+    return (
+      <div className="space-y-5">
+        <Label className="text-base font-semibold">A könyvvizsgálat adatai</Label>
+        {cr('auditEngagement', 'A megbízás típusa', AUDIT_ENGAGEMENT, true)}
+        {cr('fiscalYearEnd', 'Üzleti év vége (mérlegfordulónap)', FISCAL_YEAR_END, true)}
+        {det('fiscalYearEnd') === 'OTHER' && (
+          <div>
+            <Label htmlFor="fye">Melyik nap? *</Label>
+            <Input id="fye" value={det('fiscalYearEndDate') ?? ''} onChange={(e: any) => setDet('fiscalYearEndDate', e.target.value)} placeholder="pl. június 30." className="max-w-[200px]" />
+          </div>
+        )}
+        <div>
+          <Label htmlFor="audit-year">Melyik évre? </Label>
+          <Input id="audit-year" value={det('auditYear') ?? ''} onChange={(e: any) => setDet('auditYear', e.target.value)} placeholder="pl. 2026" className="max-w-[160px]" />
+        </div>
+        {cr('auditHistory', 'Előzmény', AUDIT_HISTORY, true)}
+        <OptionalBlock>
+          {['SWITCH', 'CONTINUING'].includes(det('auditHistory')) && cr('priorOpinion', 'Az előző évi könyvvizsgálói vélemény', PRIOR_OPINION)}
+          {cr('groupStatus', 'Csoporthoz tartozik?', GROUP_STATUS)}
+          {cr('bookkeepingBy', 'Ki könyvel?', BOOKKEEPING_BY)}
+          {cr('auditInventory', 'Van jelentős készlet?', AUDIT_INVENTORY)}
+          {cr('reportLanguage', 'Milyen nyelven kéri a jelentést?', REPORT_LANGUAGE)}
+        </OptionalBlock>
+      </div>
+    );
+  }
+
+  // ---- Ügyvéd: ellenérdekű fél, határidő ----
+  function renderLawyerCaseStep() {
+    const dl = det('legalDeadlineType');
+    return (
+      <div className="space-y-5">
+        <Label className="text-base font-semibold">A jogi ügy körülményei</Label>
+        {cr('counterparty', 'Van ellenérdekű fél az ügyben?', COUNTERPARTY, true, 'A nevét most ne adja meg: a kiválasztott ügyvédnek a kapcsolatfelvétel után mondja el, aki ekkor ellenőrzi, hogy nem áll-e fenn összeférhetetlenség.')}
+        {cr('legalDeadlineType', 'Van közelgő határidő?', LEGAL_DEADLINE_TYPES, true)}
+        {dl && !['NONE', 'UNKNOWN'].includes(dl) && (
+          <div>
+            <Label htmlFor="legal-dl">A határidő dátuma *</Label>
+            <Input id="legal-dl" type="date" value={det('legalDeadlineDate') ?? ''} onChange={(e: any) => setDet('legalDeadlineDate', e.target.value)} className="max-w-[200px]" />
+          </div>
+        )}
+        <OptionalBlock>
+          {cr('legalSide', 'Melyik oldalon áll?', LEGAL_SIDE)}
+          {cr('legalValue', 'Ügyérték / perérték', LEGAL_VALUE)}
+          {cr('docLanguage', 'A dokumentumok nyelve', DOC_LANGUAGE)}
+        </OptionalBlock>
+      </div>
+    );
+  }
+
   // ---- Magánszemély ág: határon átnyúló vonatkozás ----
   function renderCrossBorderStep() {
     return (
@@ -1774,4 +1997,51 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       </div>
     );
   }
+}
+
+// ---- A bővített kérdések megjelenítői (a SmartForm-on kívül, hogy ne épüljenek újra minden gépeléskor) ----
+function ChoiceRow({ idp, label, opts, required, hint, value, onChange }: {
+  idp: string; label: string; opts: Opt[]; required?: boolean; hint?: string; value: string; onChange: (v: string) => void;
+}) {
+  return (
+    <div>
+      <Label>{label}{required ? ' *' : ''}</Label>
+      {hint && <p className="text-xs text-muted-foreground mt-0.5">{hint}</p>}
+      <RadioGroup value={value} onValueChange={onChange} className="mt-2 flex flex-wrap gap-x-4 gap-y-2">
+        {opts.map((o) => (
+          <div key={o.value} className="flex items-center space-x-2">
+            <RadioGroupItem value={o.value} id={`d-${idp}-${o.value}`} />
+            <Label htmlFor={`d-${idp}-${o.value}`} className="font-normal cursor-pointer">{o.label}</Label>
+          </div>
+        ))}
+      </RadioGroup>
+    </div>
+  );
+}
+
+function MultiRow({ idp, label, opts, required, value, onToggle }: {
+  idp: string; label: string; opts: Opt[]; required?: boolean; value: string[]; onToggle: (v: string) => void;
+}) {
+  return (
+    <div>
+      <Label>{label}{required ? ' *' : ''}</Label>
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+        {opts.map((o) => (
+          <div key={o.value} className="flex items-center space-x-2">
+            <Checkbox checked={value.includes(o.value)} onCheckedChange={() => onToggle(o.value)} id={`m-${idp}-${o.value}`} />
+            <Label htmlFor={`m-${idp}-${o.value}`} className="font-normal cursor-pointer">{o.label}</Label>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function OptionalBlock({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="rounded-lg border border-dashed border-border p-4 space-y-4">
+      <p className="text-sm font-semibold">Pontosabb ajánlatért <span className="font-normal text-muted-foreground">(ajánlott, nem kötelező)</span></p>
+      {children}
+    </div>
+  );
 }
