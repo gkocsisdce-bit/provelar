@@ -32,7 +32,7 @@ export async function GET(request: Request) {
   const slots = cats.map((cat) => {
     const g = goal[TARGET_CATS.indexOf(cat as any)];
     const taken = local.filter((p) => p.categories.some((c) => c.category === cat)).length;
-    return { cat, goal: g, remaining: Math.max(0, g - taken) };
+    return { cat, goal: g, remaining: Math.max(0, g - taken), earlyRemaining: Math.max(0, 2 * g - Math.max(taken, g)) };
   });
   return NextResponse.json({ county, slots });
 }

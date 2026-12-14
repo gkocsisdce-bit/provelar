@@ -98,6 +98,10 @@ test('Díjak és hónap', () => {
   assert.equal(priceNetFor('TAX_ADVISOR', f, new Date('2030-01-11T10:00:00Z')), 9900);
   assert.equal(priceNetFor('AUDITOR', { isFounder: true, subscription: { trialStartedAt: null } }), 11900);
   assert.equal(priceNetFor('AUDITOR', { isFounder: false, subscription: null }), 14900);
+  // Korai csatlakozó: a díjmentes időszak végétől 6 hónapig alapítói ár.
+  const e = { isEarly: true, subscription: { trialStartedAt: new Date('2027-01-10T10:00:00Z'), trialEnd: new Date('2027-02-10T10:00:00Z') } };
+  assert.equal(priceNetFor('LAWYER', e, new Date('2027-08-09T10:00:00Z')), 14900);
+  assert.equal(priceNetFor('LAWYER', e, new Date('2027-08-11T10:00:00Z')), 18900);
   // Budapesti idő szerint: dec. 31. 23:30 UTC már január.
   assert.equal(monthKey(new Date('2026-12-31T23:30:00Z')), '2027-01');
   assert.equal(monthKey(new Date('2026-12-31T22:30:00Z')), '2026-12');

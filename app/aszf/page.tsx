@@ -123,7 +123,8 @@ export default function TermsPage() {
           ajánlatkérés nélküli hónap díjmentes. Egy szakterület díja havonta legfeljebb egyszer jár, a díj független attól, hogy a
           Szolgáltató tett-e ajánlatot, illetve kapott-e megbízást. A szakterületenkénti díjakat a Platform a regisztráció során, a választott szakterületekre, valamint a Szolgáltató felületén közli.
           Az alapító Szolgáltató a díjmentes időszaka kezdetétől számított 3 évig a csatlakozásakor érvényes alapítói díjat fizeti,
-          ha tagsága ezalatt megszakítás nélkül fennáll (alapítói árgarancia); ezt követően a mindenkori díj érvényes.
+          ha tagsága ezalatt megszakítás nélkül fennáll (alapítói árgarancia); ezt követően a mindenkori díj érvényes. A korai
+          csatlakozó Szolgáltató az első díjköteles hónaptól számított 6 hónapig fizeti az alapítói díjat.
         </li>
         <li>
           Díjmentes időszak: a jóváhagyott Szolgáltató díjmentes időszakot kap, amely nem a jóváhagyással, hanem az első olyan
@@ -132,7 +133,8 @@ export default function TermsPage() {
         <li>
           Alapító az a Szolgáltató, aki székhelye megyéjében, valamelyik szakterületén a Platformon közzétett megyei
           célszámon belül regisztrált (a sorrendet a regisztráció időpontja határozza meg). Az alapítói jogállás a
-          jóváhagyáskor dől el, és utólag nem szűnik meg.
+          jóváhagyáskor dől el, és utólag nem szűnik meg. Korai csatlakozó az a Szolgáltató, aki ugyanilyen módon az alapítók
+          után, a megyei célszámmal azonos számú helyen belül regisztrált.
         </li>
         <li>
           Ajánlás: minden olyan ajánlásért, amelynek alapján az ajánlott Szolgáltatót jóváhagyjuk, az ajánló Szolgáltató +1

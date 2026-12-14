@@ -214,6 +214,9 @@ model Professional {
   // Alapító: a székhely megyéjében, valamelyik szakterületén a megyei célon belül regisztrált (jóváhagyáskor dől el, utólag nem vész el).
   isFounder           Boolean             @default(false)
   founderCounty       String?
+  // Korai csatlakozó (Gábor, 2026-12-14): az alapítók után ugyanannyian (megyénként, szakterületenként) – az első díjköteles
+  // hónaptól 6 hónapig alapítói díjat fizetnek. Jóváhagyáskor dől el, utólag nem vész el.
+  isEarly             Boolean             @default(false)
   // Ajánlás: saját meghívó kód; ki ajánlotta (link vagy megadott e-mail alapján); jóváírt hónapok (összesen legfeljebb 12).
   referralCode        String?             @unique
   referredById        String?

@@ -7,7 +7,7 @@ import { logAudit } from '@/lib/audit';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { BRAND_NAME } from '@/lib/brand';
 import { creditReferral } from '@/lib/referrals';
-import { decideFounder, trialMonthsFor, TRIAL_NOT_STARTED_END } from '@/lib/founders';
+import { decideTier, trialMonthsFor, TRIAL_NOT_STARTED_END } from '@/lib/founders';
 
 export async function POST(request: Request) {
   try {
@@ -32,9 +32,11 @@ export async function POST(request: Request) {
       // hanem az első értesített ügyfélkéréssel (lib/matching.ts). Addig az előfizetés aktív, lejárat nélkül.
       // Újbóli jóváhagyásnál (pl. profilmódosítás után) a meglévő előfizetés és alapítói jelölés marad.
       const existingSub = await prisma.subscription.findUnique({ where: { professionalId } });
+      const tier = professional.isFounder || professional.isEarly ? null : await decideTier(professional);
       const founder = professional.isFounder
         ? { isFounder: true, county: professional.founderCounty }
-        : await decideFounder(professional);
+        : { isFounder: tier?.tier === 'FOUNDER', county: tier?.county ?? null };
+      const isEarly = professional.isEarly || tier?.tier === 'EARLY';
 
       await prisma.professional.update({
         where: { id: professionalId },
@@ -42,6 +44,7 @@ export async function POST(request: Request) {
           status: 'VALIDATED',
           trialEligible: true,
           isFounder: founder.isFounder,
+          isEarly: !founder.isFounder && isEarly,
           founderCounty: founder.isFounder ? founder.county : null,
           primaryCategory: professional.primaryCategory ?? (professional.categories ?? [])[0]?.category ?? null,
         },
@@ -78,7 +81,7 @@ export async function POST(request: Request) {
           <p>Engedélyeit ellenőriztük és fiókját jóváhagytuk.</p>
           ${existingSub
             ? '<p>Profilja módosításait jóváhagytuk, a fiókja ismét aktív.</p>'
-            : `${founder.isFounder ? `<p>Ön a ${founder.county === 'Budapest' ? 'budapesti' : `${founder.county} megyei`} <strong>alapító szakemberek</strong> egyike.</p>` : ''}
+            : `${founder.isFounder ? `<p>Ön a ${founder.county === 'Budapest' ? 'budapesti' : `${founder.county} megyei`} <strong>alapító szakemberek</strong> egyike: a díjmentes időszak után 3 évig kedvezményes alapítói díjat fizet.</p>` : isEarly ? `<p>Ön a ${tier?.county === 'Budapest' ? 'budapesti' : `${tier?.county} megyei`} <strong>korai csatlakozók</strong> egyike: a díjmentes időszak után az első díjköteles hónaptól 6 hónapig alapítói díjat fizet.</p>` : ''}
               <p>Díjat addig nem fizet, amíg nem kapott megkeresést: <strong>${trialMonthsFor(founder.isFounder, professional.country)} hónapos ingyenes időszaka</strong>
               az első ügyfélkéréssel indul, amelyről értesítjük.</p>`}
         </div>`,
@@ -90,7 +93,7 @@ export async function POST(request: Request) {
         entityType: 'Professional',
         entityId: professionalId,
         userId: adminId,
-        details: `Founder: ${founder.isFounder}${founder.county ? ` (${founder.county})` : ''}`,
+        details: `Founder: ${founder.isFounder}, early: ${!founder.isFounder && isEarly}${founder.county ? ` (${founder.county})` : ''}`,
       });
     } else {
       await prisma.professional.update({

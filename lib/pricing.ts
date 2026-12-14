@@ -28,10 +28,21 @@ export const FOUNDER_PRICE_YEARS = 3;
 /** @deprecated a listaár; a tényleges díjhoz a priceNetFor kell a szolgáltatóval. */
 export const CATEGORY_PRICE_NET = LIST_PRICE_NET;
 
-type PriceProf = { isFounder?: boolean | null; subscription?: { trialStartedAt?: Date | string | null } | null } | null | undefined;
+type PriceProf = { isFounder?: boolean | null; isEarly?: boolean | null; subscription?: { trialStartedAt?: Date | string | null; trialEnd?: Date | string | null } | null } | null | undefined;
+
+/** Korai csatlakozó: az első díjköteles hónaptól (a díjmentes időszak végétől) ennyi hónapig alapítói díj. */
+export const EARLY_PRICE_MONTHS = 6;
 
 /** Az alapítói ár még érvényes-e (a garancia a díjmentes időszak kezdetétől 3 évig tart; ha még nem indult, érvényes). */
 export function founderPriceActive(prof: PriceProf, at: Date = new Date()): boolean {
+  if (prof?.isEarly && !prof?.isFounder) {
+    // Korai csatlakozó: a díjmentes időszak végétől 6 hónapig (ha még nem indult vagy tart, a kedvezmény még előtte van).
+    const due = prof.subscription?.trialEnd ? new Date(prof.subscription.trialEnd) : null;
+    if (!due) return true;
+    const end = new Date(due);
+    end.setMonth(end.getMonth() + EARLY_PRICE_MONTHS);
+    return at.getTime() < end.getTime();
+  }
   if (!prof?.isFounder) return false;
   const start = prof.subscription?.trialStartedAt ? new Date(prof.subscription.trialStartedAt) : null;
   if (!start) return true;

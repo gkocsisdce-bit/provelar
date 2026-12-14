@@ -44,8 +44,8 @@ function FounderSlotsInfo({
 }: {
   city: string;
   categories: string[];
-  data: { county: string | null; slots: { cat: string; goal: number; remaining: number }[] } | null;
-  onData: (d: { county: string | null; slots: { cat: string; goal: number; remaining: number }[] } | null) => void;
+  data: { county: string | null; slots: { cat: string; goal: number; remaining: number; earlyRemaining?: number }[] } | null;
+  onData: (d: { county: string | null; slots: { cat: string; goal: number; remaining: number; earlyRemaining?: number }[] } | null) => void;
 }) {
   const key = `${city}|${[...categories].sort().join(',')}`;
   useEffect(() => {
@@ -67,7 +67,8 @@ function FounderSlotsInfo({
       <p>
         <strong>Alapítói kedvezmény:</strong> megyénként és szakterületenként az első 5 könyvelő, 3 adótanácsadó, 2 könyvvizsgáló és 5 ügyvéd
         alapító lesz (Budapesten és Pest megyében több hely van). Az alapítók 3 hónapig, a többiek 1 hónapig használják díj nélkül a portált (ez az időszak csak az első
-        megkereséssel indul), és az alapítók ezután 3 évig kedvezményes alapítói díjat fizetnek.
+        megkereséssel indul), és az alapítók ezután 3 évig kedvezményes alapítói díjat fizetnek. Az alapítók után
+        ugyanennyi korai csatlakozó az első díjköteles hónaptól 6 hónapig szintén alapítói díjat fizet.
       </p>
       {place && data?.slots.length ? (
         <ul className="mt-2 space-y-1">
@@ -77,7 +78,11 @@ function FounderSlotsInfo({
               {s.remaining > 0 ? (
                 <strong>az első {s.goal} {CAT_SINGULAR[s.cat]} alapító, még {s.remaining} hely szabad.</strong>
               ) : (
-                <>{article(s.goal)} {s.goal} alapítói hely már elkelt. Önnek 1 hónap díjmentes használatot biztosítunk, amely csak az első megkereséssel indul.</>
+                (s.earlyRemaining ?? 0) > 0 ? (
+                  <>{article(s.goal)} {s.goal} alapítói hely már elkelt, de <strong>még {s.earlyRemaining} korai csatlakozói hely szabad</strong>: 1 hónap díjmentes időszak, utána 6 hónapig alapítói díj.</>
+                ) : (
+                  <>Az alapítói és a korai csatlakozói helyek elkeltek. Önnek 1 hónap díjmentes használatot biztosítunk, amely csak az első megkereséssel indul.</>
+                )
               )}
             </li>
           ))}
