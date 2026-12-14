@@ -21,6 +21,7 @@ const KEY = 'pv_launch_county';
 export function LaunchGate({ counties, openCounties }: { counties: string[]; openCounties: string[] }) {
   const [county, setCounty] = useState('');
   const [confirmed, setConfirmed] = useState(false);
+  const [onlineMode, setOnlineMode] = useState(false);
 
   // Oldalfrissítés után ne kelljen újra kiválasztani.
   useEffect(() => {
@@ -57,7 +58,19 @@ export function LaunchGate({ counties, openCounties }: { counties: string[]; ope
     );
   }
 
-  if (confirmed) return <WaitlistForm county={county} onChange={change} />;
+  if (confirmed && onlineMode) {
+    return (
+      <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          Megye: <strong className="text-foreground">{county}</strong> · online együttműködés{' '}
+          <button type="button" onClick={() => { setOnlineMode(false); change(); }} className="underline underline-offset-4 hover:text-foreground">módosítás</button>
+        </p>
+        <SmartForm launchCounty={county} onlineOnly />
+      </div>
+    );
+  }
+
+  if (confirmed) return <WaitlistForm county={county} onChange={change} onOnline={() => setOnlineMode(true)} />;
 
   return (
     <Card className="mx-auto max-w-lg">
@@ -85,7 +98,7 @@ export function LaunchGate({ counties, openCounties }: { counties: string[]; ope
   );
 }
 
-function WaitlistForm({ county, onChange }: { county: string; onChange: () => void }) {
+function WaitlistForm({ county, onChange, onOnline }: { county: string; onChange: () => void; onOnline: () => void }) {
   const [email, setEmail] = useState('');
   const [cats, setCats] = useState<string[]>([]);
   const [consent, setConsent] = useState(false);
@@ -146,6 +159,14 @@ function WaitlistForm({ county, onChange }: { county: string; onChange: () => vo
         </p>
       </CardHeader>
       <CardContent>
+        <div className="mb-6 rounded border border-primary/30 bg-primary/5 p-4 text-sm">
+          <p className="font-semibold">Online együttműködéssel már most kérhet ajánlatot</p>
+          <p className="mt-1 text-muted-foreground">
+            Ha nem ragaszkodik a személyes találkozóhoz, kérését az ország bármely részéről, online dolgozó ellenőrzött szakemberek is megkaphatják.
+          </p>
+          <Button type="button" className="mt-3" onClick={onOnline}>Online ajánlatot kérek</Button>
+        </div>
+        <p className="mb-3 text-sm font-medium">Vagy kérjen értesítést, amikor a személyes együttműködés is elindul:</p>
         <form onSubmit={submit} className="space-y-4">
           <div>
             <Label htmlFor="wl-email">E-mail-cím *</Label>

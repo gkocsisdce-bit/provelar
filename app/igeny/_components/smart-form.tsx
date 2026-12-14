@@ -221,7 +221,7 @@ function PrivacyNote() {
   );
 }
 
-export function SmartForm({ launchCounty, invite }: { launchCounty?: string; invite?: string } = {}) {
+export function SmartForm({ launchCounty, invite, onlineOnly }: { launchCounty?: string; invite?: string; onlineOnly?: boolean } = {}) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormData>(defaultForm);
@@ -337,9 +337,12 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         const parsed = JSON.parse(saved);
         // Korábbi változat által elmentett jelszó eltávolítása.
         if (parsed && 'password' in parsed) delete parsed.password;
-        setForm({ ...defaultForm, ...(parsed ?? {}) });
+        setForm({ ...defaultForm, ...(parsed ?? {}), ...(onlineOnly ? { remoteAccepted: 'online' } : {}) });
+      } else if (onlineOnly) {
+        setForm({ ...defaultForm, remoteAccepted: 'online' });
       }
     } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -553,7 +556,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
     const reqRes = await fetch('/api/service-requests', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, launchCounty, invite }),
+      body: JSON.stringify({ ...form, ...(onlineOnly ? { remoteAccepted: 'online' } : {}), launchCounty, invite }),
     });
     const reqData = await reqRes.json();
     if (!reqRes.ok) {
@@ -890,11 +893,18 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
               <RadioGroupItem value="online" id="remote-online" />
               <Label htmlFor="remote-online">Online</Label>
             </div>
-            <div className="flex items-center space-x-2">
-              <RadioGroupItem value="in_person" id="remote-inperson" />
-              <Label htmlFor="remote-inperson">Személyes</Label>
-            </div>
+            {!onlineOnly && (
+              <div className="flex items-center space-x-2">
+                <RadioGroupItem value="in_person" id="remote-inperson" />
+                <Label htmlFor="remote-inperson">Személyes</Label>
+              </div>
+            )}
           </RadioGroup>
+          {onlineOnly && (
+            <p className="mt-2 text-xs text-muted-foreground">
+              Az Ön megyéjében a személyes együttműködés még nem indult el, ezért most online együttműködéssel kérhet ajánlatot.
+            </p>
+          )}
         </div>
 
         {form.remoteAccepted === 'online' ? (

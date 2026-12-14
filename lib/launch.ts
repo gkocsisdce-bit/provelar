@@ -59,12 +59,14 @@ export async function isValidInvite(code: unknown): Promise<boolean> {
 }
 
 /** Szerveroldali ellenőrzés az ajánlatkérés beküldésekor: null, ha mehet; különben hibaszöveg. */
-export async function requestGateError(body: { launchCounty?: unknown; invite?: unknown }, isAdmin: boolean): Promise<string | null> {
+export async function requestGateError(body: { launchCounty?: unknown; invite?: unknown; remoteAccepted?: unknown }, isAdmin: boolean): Promise<string | null> {
   const state = await getLaunchState();
   if (!state.gatingActive || isAdmin) return null;
   if (await isValidInvite(body.invite)) return null;
   if (!isKnownCounty(body.launchCounty)) return 'Kérjük, adja meg, melyik megyében keres szakértőt.';
-  if (!state.openCounties.includes(body.launchCounty)) {
+  // Zárt megyéből is mehet kérés, ha az ügyfél csak online együttműködést kér (Gábor, 2026-12-14):
+  // azt országosan ki tudjuk szolgálni, és a keresletet is építi.
+  if (!state.openCounties.includes(body.launchCounty) && body.remoteAccepted !== 'online') {
     return 'Ebben a megyében az ajánlatkérés még nem indult el. Iratkozzon fel, és értesítjük, amint elindul.';
   }
   return null;

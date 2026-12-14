@@ -5,7 +5,7 @@
 // Gomb előtti díjjelzés: ha az ajánlat elküldésével díj kerül terhelésre, előre, konkrét összeggel kiírjuk.
 
 import { CATEGORY_MAP } from '@/lib/constants';
-import { formatFt } from '@/lib/pricing';
+import { priceText } from '@/lib/pricing';
 
 type Delivery = {
   categories: string[];
@@ -70,8 +70,8 @@ export function FeeBeforeOffer({ fee }: { fee: FeeNote }) {
         return (
           <p key={it.category}>
             {fee.currentMonth
-              ? <>Ebben a hónapban ez az első <strong>{area}</strong> ajánlata: <strong>{formatFt(it.priceNet)} + ÁFA</strong> most kerül terhelésre.</>
-              : <>A(z) {monthName} havi <strong>{area}</strong> díj (<strong>{formatFt(it.priceNet)} + ÁFA</strong>) most kerül terhelésre.</>}
+              ? <>Ebben a hónapban ez az első <strong>{area}</strong> ajánlata: <strong>{priceText(it.priceNet)}</strong> most kerül terhelésre.</>
+              : <>A(z) {monthName} havi <strong>{area}</strong> díj (<strong>{priceText(it.priceNet)}</strong>) most kerül terhelésre.</>}
           </p>
         );
       })}

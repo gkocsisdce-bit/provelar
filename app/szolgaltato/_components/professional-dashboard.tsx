@@ -29,6 +29,7 @@ import { CATEGORY_MAP, feeUnit, FEE_LABELS, LICENSE_TYPES } from '@/lib/constant
 import { SafeDate } from '@/components/safe-format';
 import { ProfileEditor } from './profile-editor';
 import { WhyReceived, FeeBeforeOffer } from '@/components/why-received';
+import { priceText } from '@/lib/pricing';
 import { RequestDetails } from '@/components/request-details';
 import { RequesterPanel } from '@/components/requester-panel';
 import { MessageThread } from '@/components/message-thread';
@@ -76,6 +77,7 @@ export function ProfessionalDashboard() {
   const [profile, setProfile] = useState<any>(null);
   const [requests, setRequests] = useState<any[]>([]);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
+  const [coverage, setCoverage] = useState<any>(null);
   const [offerFields, setOfferFields] = useState<OfferFields>(EMPTY_OFFER_FIELDS);
   const setField = (k: keyof OfferFields, v: string) => setOfferFields((f) => ({ ...f, [k]: v }));
   const [offerPrice, setOfferPrice] = useState('');
@@ -132,6 +134,7 @@ export function ProfessionalDashboard() {
       .then(([prof, reqs]) => {
         setProfile(prof);
         setRequests(Array.isArray(reqs) ? reqs : []);
+        if (prof?.status === 'VALIDATED') fetch('/api/professional/coverage').then((r) => (r.ok ? r.json() : null)).then(setCoverage).catch(() => {});
         if (prof?.status === 'REJECTED') loadMessages();
       })
       .catch(() => toast.error('Hiba az adatok betöltése során'))
@@ -353,12 +356,32 @@ export function ProfessionalDashboard() {
                 {(profile.monthlyCharges as any[]).map((c) => (
                   <li key={c.category}>
                     {CATEGORY_MAP[c.category] ?? c.category}: kapott ajánlatkérést –{' '}
-                    {c.status === 'FREE' ? 'díjmentes időszak, nem fizet' : c.status === 'PAID' ? `${c.priceNet.toLocaleString('hu-HU')} Ft + ÁFA, kifizetve` : `${c.priceNet.toLocaleString('hu-HU')} Ft + ÁFA`}
+                    {c.status === 'FREE' ? 'díjmentes időszak, nem fizet' : c.status === 'PAID' ? `${priceText(c.priceNet)}, kifizetve` : priceText(c.priceNet)}
                   </li>
                 ))}
               </ul>
             )}
             <p className="mt-1 text-xs text-muted-foreground">Díjat szakterületenként csak abban a hónapban fizet, amelyben arra a szakterületre ajánlatkérést kapott.</p>
+          </div>
+        )}
+
+        {/* Lefedettségjelző: mennyi kérés érkezett a környékéről, ebből mennyi jutott el hozzá, és ami nem, az miért. */}
+        {coverage && (
+          <div className="rounded border bg-card p-4 text-sm">
+            <p className="font-semibold">Az elmúlt {coverage.days} napban</p>
+            <p className="mt-1 text-muted-foreground">
+              Az Ön szakterületein <strong className="text-foreground">{coverage.nearby}</strong> kérés érkezett, amely online volt, vagy személyes
+              {coverage.nearKm ? ` a székhelyétől legfeljebb ${coverage.nearKm} km-re` : ' bárhonnan az országból'}. Ebből{' '}
+              <strong className="text-foreground">{coverage.received}</strong> jutott el Önhöz.
+            </p>
+            {(coverage.missed ?? []).length > 0 && (
+              <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                {coverage.missed.map((m: any) => (
+                  <li key={m.reason}>{m.count} kérés nem jutott el Önhöz: {m.label}.</li>
+                ))}
+              </ul>
+            )}
+            <button type="button" onClick={() => setEditorOpen(true)} className="mt-2 text-sm text-primary underline">Beállítások módosítása</button>
           </div>
         )}
 

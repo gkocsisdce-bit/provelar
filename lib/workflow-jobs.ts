@@ -1,4 +1,6 @@
 import { prisma } from '@/lib/prisma';
+import { BILLING_LIVE, monthKey, monthLabel, prevMonthKey, priceText } from '@/lib/pricing';
+import { CATEGORY_MAP } from '@/lib/constants';
 import { marketUrl } from '@/lib/markets';
 import {
   DECISION_DAYS,
@@ -270,12 +272,63 @@ async function trialEndNotices(now: Date): Promise<number> {
   return n;
 }
 
+/**
+ * Havi összesítő a szolgáltatóknak (Gábor, 2026-12-14): a hónap lezárulta után, a következő hónap első napján, a teljes
+ * hónap valós adatai alapján – mely szakterületeire kapott ajánlatkérést, mi volt díjmentes, mennyi a díj. Nem a hónap
+ * közben, mert ott még változhat. Csak az kap levelet, akinek volt díjtétele (kérést kapott). A hónap végi terhelés
+ * (aki kapott kérést, de nem adott ajánlatot) ugyanekkor történik majd, amikor a fizetés be van kötve.
+ */
+async function monthlySummaries(now: Date): Promise<number> {
+  const month = prevMonthKey(monthKey(now));
+  const KEY = 'monthlySummaryDone';
+  const row = await prisma.appSetting.findUnique({ where: { key: KEY } });
+  if (row?.value && row.value >= month) return 0;
+  // Egyszerre csak egy futás vállalja (5 percenként hív az időzítő).
+  const claim = row
+    ? await prisma.appSetting.updateMany({ where: { key: KEY, value: row.value }, data: { value: month } })
+    : await prisma.appSetting.create({ data: { key: KEY, value: month } }).then(() => ({ count: 1 })).catch(() => ({ count: 0 }));
+  if (!claim.count) return 0;
+  const charges = await prisma.monthlyCharge.findMany({
+    where: { month },
+    include: { professional: { include: { user: { select: { email: true, name: true, market: true } } } } },
+    orderBy: { category: 'asc' },
+  });
+  const byProf = new Map<string, typeof charges>();
+  for (const c of charges) byProf.set(c.professionalId, [...(byProf.get(c.professionalId) ?? []), c]);
+  let n = 0;
+  for (const list of byProf.values()) {
+    const prof: any = list[0].professional;
+    const market = prof.user?.market ?? prof.country ?? 'HU';
+    const lines = list.map((c) => {
+      const area = CATEGORY_MAP[c.category] ?? c.category;
+      if (c.status === 'FREE') return `• ${area}: kapott ajánlatkérést – díjmentes időszakban, nem fizet.`;
+      if (c.status === 'PAID') return `• ${area}: kapott ajánlatkérést – ${priceText(c.priceNet)}, már kifizetve (ajánlatadáskor).`;
+      return `• ${area}: kapott ajánlatkérést – ${priceText(c.priceNet)}.`;
+    });
+    const due = list.filter((c) => c.status === 'DUE').reduce((a, c) => a + c.priceNet, 0);
+    await mailProvider(prof, `Havi összesítő – ${monthLabel(month)}`, [
+      `${monthLabel(month)} hónapban az alábbi szakterületeire kapott ajánlatkérést:`,
+      lines.join('<br/>'),
+      'Azokért a szakterületeiért, amelyekre ebben a hónapban nem kapott kérést, nem fizet.',
+      due > 0
+        ? (BILLING_LIVE
+            ? `Fizetendő a hónapra: ${priceText(due)}. Ezt a megadott fizetési módjára most terheljük.`
+            : `Fizetendő a hónapra: ${priceText(due)}. A terhelésről külön értesítjük.`)
+        : 'Ebben a hónapban nincs fizetendő díja.',
+      `Részletek a vezérlőpulton, minden kérésnél a „Miért kaptam?” alatt: ${link(market, '/szolgaltato')}`,
+    ]).catch((e) => console.error('monthly summary failed:', e));
+    n++;
+  }
+  return n;
+}
+
 export async function processWorkflow(now = new Date(), opts: { forceDigest?: boolean } = {}) {
   const digests = await sendDigests(now, !!opts.forceDigest);
   const { reminders, closed } = await runDecisionPhase(now);
   const insurance = await insuranceReminders(now);
   const outcomeReminders = await providerOutcomeReminders(now);
   const trialNotices = await trialEndNotices(now);
+  const monthly = await monthlySummaries(now).catch((e) => { console.error('monthlySummaries:', e); return 0; });
   // Megőrzés: a lezárt igények kérdés-válasz üzenetei 1 év után törlődnek (adatvédelmi tájékoztató!).
   await prisma.requestMessage.deleteMany({
     where: { serviceRequest: { status: 'CLOSED', closedAt: { lt: new Date(now.getTime() - 365 * DAY) } } },
@@ -284,5 +337,5 @@ export async function processWorkflow(now = new Date(), opts: { forceDigest?: bo
   await prisma.actionToken.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
   // Indulási feliratkozók: az értesítés után 30 nappal töröljük a címet (adatvédelmi tájékoztató!).
   await prisma.waitlist.deleteMany({ where: { notifiedAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
-  return { digests, reminders, closed, insurance, outcomeReminders, trialNotices };
+  return { digests, reminders, closed, insurance, outcomeReminders, trialNotices, monthly };
 }

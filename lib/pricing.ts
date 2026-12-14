@@ -1,6 +1,7 @@
 // Díjak és a havi elszámolás alapja (Gábor, 2026-12-14).
 //
-// - Minden szakterületnek saját havidíja van (nettó, + ÁFA), kedvezmény nélkül.
+// - Minden szakterületnek saját havidíja van, kedvezmény nélkül. Az üzemeltető alanyi adómentes (Gábor, 2026-12-14),
+//   ezért ÁFA nem kerül rá; ha ez változik, az OPERATOR_VAT_EXEMPT átállításával minden díjszöveg „+ ÁFA” lesz.
 // - A szolgáltató szakterületenként abban a hónapban fizet, amelyben arra a szakterületre ajánlatkérés jutott el hozzá
 //   (a saját beállításai alapján értesítettük). Ha egy hónapban nem kapott kérést, nem fizet.
 // - Egy szakterület díja havonta legfeljebb egyszer; a kérések sorrendje nem számít.
@@ -26,6 +27,14 @@ export function monthKey(d: Date = new Date()): string {
   return `${y}-${m}`;
 }
 
+/** Alanyi adómentes üzemeltető: a díjra nem kerül ÁFA. */
+export const OPERATOR_VAT_EXEMPT = true;
+
+/** Díj szövegesen, az ÁFA-helyzetnek megfelelően: „2 900 Ft” vagy „2 900 Ft + ÁFA”. */
+export function priceText(n: number): string {
+  return OPERATOR_VAT_EXEMPT ? formatFt(n) : `${formatFt(n)} + ÁFA`;
+}
+
 export function formatFt(n: number): string {
   return `${n.toLocaleString('hu-HU').replace(/ /g, ' ')} Ft`;
 }
@@ -47,3 +56,19 @@ export function cleanRadius(v: unknown): number | null {
   const n = typeof v === 'number' ? v : parseInt(String(v ?? ''), 10);
   return PROVIDER_RADIUS_OPTIONS.some((o) => o.value === n) ? n : null;
 }
+
+/** Az előző hónap kulcsa (ÉÉÉÉ-HH) a megadott hónaphoz képest. */
+export function prevMonthKey(month: string): string {
+  const [y, m] = month.split('-').map((x) => parseInt(x, 10));
+  return m === 1 ? `${y - 1}-12` : `${y}-${String(m - 1).padStart(2, '0')}`;
+}
+
+const MONTH_NAMES = ['január', 'február', 'március', 'április', 'május', 'június', 'július', 'augusztus', 'szeptember', 'október', 'november', 'december'];
+/** „2026. december” */
+export function monthLabel(month: string): string {
+  const [y, m] = month.split('-');
+  return `${y}. ${MONTH_NAMES[parseInt(m, 10) - 1] ?? m}`;
+}
+
+/** Be van-e kötve a tényleges terhelés (Stripe). Addig a díjtételek csak nyilvántartásban vannak. */
+export const BILLING_LIVE = false;

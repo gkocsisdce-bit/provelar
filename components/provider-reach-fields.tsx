@@ -8,7 +8,7 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { CATEGORY_MAP } from '@/lib/constants';
-import { CATEGORY_PRICE_NET, PROVIDER_RADIUS_OPTIONS, formatFt } from '@/lib/pricing';
+import { CATEGORY_PRICE_NET, PROVIDER_RADIUS_OPTIONS, priceText } from '@/lib/pricing';
 
 type Props = {
   categories: string[];
@@ -43,7 +43,7 @@ export function ProviderReachFields(p: Props) {
                 <span className="text-sm">
                   {CATEGORY_MAP[cat] ?? cat}
                   {p.showPrices && CATEGORY_PRICE_NET[cat] ? (
-                    <span className="text-muted-foreground"> – {formatFt(CATEGORY_PRICE_NET[cat])} + ÁFA abban a hónapban, amikor erre kérést kap</span>
+                    <span className="text-muted-foreground"> – {priceText(CATEGORY_PRICE_NET[cat])} abban a hónapban, amikor erre kérést kap</span>
                   ) : null}
                 </span>
               </label>

@@ -232,3 +232,10 @@
 - **Még nincs bekötve:** a tényleges terhelés (Stripe/SimplePay) és a számlázás; a gomb fizetés nélkül is működik. Ezek a fizetési szolgáltató kiválasztása után jönnek.
 - **Javított hiba:** az új kérés értesítésénél az ügyvédi ügytípus-szűrés nem érvényesült (a párosítás nem kapta meg a kérés ügytípusait); megerősítés utáni aktiválásnál az ügyfélkör sem. Most a teljes mentett kérés megy a párosításba.
 - **Tesztek:** `npm test` (scripts/test-matching.ts) – köztük az Ajka 20 km / Csomád eset.
+
+## 2026-12-14 – Külső elemzések nyomán
+- **Online kérés zárt megyéből:** a megyei kapunál, ha az ügyfél megyéje még zárt, felajánljuk az online ajánlatkérést (a személyes opció ekkor nem választható); a szerver is engedi.
+- **Havi összesítő:** a következő hónap 1-jén a teljes előző hónapról (mely szakterületekre kapott kérést, mi volt díjmentes, mennyi a díj). AppSetting `monthlySummaryDone` védi a kétszeri küldéstől.
+- **Lefedettségjelző** a szolgáltatói vezérlőpulton: az elmúlt 30 napban a környékéről (online, vagy személyes 50 km-en / a saját körzetén belül) hány kérés érkezett a szakterületein, ebből hány jutott el hozzá, és ami nem, annak oka.
+- **Működési mutatók** az admin Statisztika fülön: havonta, szakmánként kérés, kiküldés, aktív szolgáltatók és arány, kérés → ajánlat, ajánlat → kapcsolat, megbízás, megtartás.
+- **ÁFA:** az üzemeltető alanyi adómentes, a díjszövegekből kikerült a „+ ÁFA” (lib/pricing OPERATOR_VAT_EXEMPT).

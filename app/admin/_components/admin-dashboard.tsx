@@ -1,6 +1,7 @@
 'use client';
 
 import { AdminFormFunnel } from './admin-form-funnel';
+import { AdminMetrics } from './admin-metrics';
 import { AdminReferral } from './admin-referral';
 import { shortHuf, teamSizeLabel } from '@/lib/profile-options';
 
@@ -376,6 +377,7 @@ export function AdminDashboard() {
           </TabsContent>
 
           <TabsContent value="stats" className="mt-4 space-y-6">
+            <AdminMetrics />
             <AdminContactStats />
             <AdminFormFunnel />
             {/* Fő számok */}
