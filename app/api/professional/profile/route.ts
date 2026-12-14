@@ -12,7 +12,7 @@ import { BRAND_NAME } from '@/lib/brand';
 import { getMarketConfig, LANGUAGE_OPTIONS } from '@/lib/markets';
 import { isOwnKey } from '@/lib/storage';
 import { extrasToDb, profileExtrasError } from '@/lib/profile-options';
-import { cleanRadius, monthKey } from '@/lib/pricing';
+import { cleanRadius, founderPriceActive, monthKey } from '@/lib/pricing';
 
 export async function PUT(request: Request) {
   try {
@@ -209,6 +209,7 @@ export async function GET() {
     if (professional?.subscription) {
       (professional.subscription as any).status = effectiveSubscriptionStatus(professional.subscription);
     }
+    if (professional) (professional as any).founderPriceActive = founderPriceActive(professional as any);
     return NextResponse.json(professional);
   } catch (error: any) {
     return NextResponse.json({ error: 'Szerverhiba' }, { status: 500 });

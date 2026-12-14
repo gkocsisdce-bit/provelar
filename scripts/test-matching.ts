@@ -89,10 +89,15 @@ test('Régi, megyés kérés: a székhely megyéje dönt, országos szolgáltat�
 });
 
 test('Díjak és hónap', () => {
-  assert.equal(priceNetFor('ACCOUNTANT'), 2900);
-  assert.equal(priceNetFor('TAX_ADVISOR'), 7900);
-  assert.equal(priceNetFor('AUDITOR'), 11900);
-  assert.equal(priceNetFor('LAWYER'), 14900);
+  // Listaár, illetve alapítói ár a díjmentes időszak kezdetétől 3 évig.
+  assert.equal(priceNetFor('ACCOUNTANT'), 3900);
+  assert.equal(priceNetFor('LAWYER'), 18900);
+  const f = { isFounder: true, subscription: { trialStartedAt: new Date('2027-01-10T10:00:00Z') } };
+  assert.equal(priceNetFor('ACCOUNTANT', f, new Date('2029-12-31T10:00:00Z')), 2900);
+  assert.equal(priceNetFor('TAX_ADVISOR', f, new Date('2030-01-09T10:00:00Z')), 7900);
+  assert.equal(priceNetFor('TAX_ADVISOR', f, new Date('2030-01-11T10:00:00Z')), 9900);
+  assert.equal(priceNetFor('AUDITOR', { isFounder: true, subscription: { trialStartedAt: null } }), 11900);
+  assert.equal(priceNetFor('AUDITOR', { isFounder: false, subscription: null }), 14900);
   // Budapesti idő szerint: dec. 31. 23:30 UTC már január.
   assert.equal(monthKey(new Date('2026-12-31T23:30:00Z')), '2027-01');
   assert.equal(monthKey(new Date('2026-12-31T22:30:00Z')), '2026-12');

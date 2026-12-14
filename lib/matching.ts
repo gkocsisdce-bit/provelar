@@ -38,7 +38,7 @@ export async function recordDelivery(req: MatchableRequest, prof: any, categorie
     await prisma.monthlyCharge.upsert({
       where: { professionalId_month_category: { professionalId: prof.id, month, category } },
       update: {},
-      create: { professionalId: prof.id, month, category, priceNet: priceNetFor(category), status: freeReason ? 'FREE' : 'DUE', freeReason, firstDeliveryAt: now },
+      create: { professionalId: prof.id, month, category, priceNet: priceNetFor(category, prof, now), status: freeReason ? 'FREE' : 'DUE', freeReason, firstDeliveryAt: now },
     });
   }
 }

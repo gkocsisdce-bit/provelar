@@ -8,15 +8,42 @@
 // - Terhelés: az adott szakterület első ajánlata elküldése előtt, vagy ha nem adott ajánlatot, a hónap végén.
 // - A díjmentes időszakban nincs terhelés (a díjtétel FREE).
 
-export const CATEGORY_PRICE_NET: Record<string, number> = {
+// Listaár és alapítói ár szakterületenként (Gábor, 2026-12-14). Nincs nyilvános díjtábla: a szolgáltató a regisztrációban
+// a választott szakterületei mellett, és a vezérlőpulton látja a díjait.
+export const LIST_PRICE_NET: Record<string, number> = {
+  ACCOUNTANT: 3900,
+  TAX_ADVISOR: 9900,
+  AUDITOR: 14900,
+  LAWYER: 18900,
+};
+export const FOUNDER_PRICE_NET: Record<string, number> = {
   ACCOUNTANT: 2900,
   TAX_ADVISOR: 7900,
   AUDITOR: 11900,
   LAWYER: 14900,
 };
+/** Alapítói árgarancia: a díjmentes időszak kezdetétől (első kérés) számított 3 évig, ha a tagság közben fennáll. */
+export const FOUNDER_PRICE_YEARS = 3;
 
-export function priceNetFor(category: string): number {
-  return CATEGORY_PRICE_NET[category] ?? 0;
+/** @deprecated a listaár; a tényleges díjhoz a priceNetFor kell a szolgáltatóval. */
+export const CATEGORY_PRICE_NET = LIST_PRICE_NET;
+
+type PriceProf = { isFounder?: boolean | null; subscription?: { trialStartedAt?: Date | string | null } | null } | null | undefined;
+
+/** Az alapítói ár még érvényes-e (a garancia a díjmentes időszak kezdetétől 3 évig tart; ha még nem indult, érvényes). */
+export function founderPriceActive(prof: PriceProf, at: Date = new Date()): boolean {
+  if (!prof?.isFounder) return false;
+  const start = prof.subscription?.trialStartedAt ? new Date(prof.subscription.trialStartedAt) : null;
+  if (!start) return true;
+  const end = new Date(start);
+  end.setFullYear(end.getFullYear() + FOUNDER_PRICE_YEARS);
+  return at.getTime() < end.getTime();
+}
+
+/** A szolgáltató tényleges díja az adott szakterületre (alapítói ár a garancia idején, egyébként listaár). */
+export function priceNetFor(category: string, prof?: PriceProf, at: Date = new Date()): number {
+  const founder = founderPriceActive(prof, at) ? FOUNDER_PRICE_NET[category] : undefined;
+  return founder ?? LIST_PRICE_NET[category] ?? 0;
 }
 
 /** A hónap kulcsa (ÉÉÉÉ-HH) budapesti idő szerint. */

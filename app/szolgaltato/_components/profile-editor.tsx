@@ -419,6 +419,7 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
               onRadiusChange={(v) => update('inPersonRadiusKm', v)}
               city={form.city}
               showPrices
+              founder={profile?.isFounder === true && profile?.founderPriceActive !== false}
             />
           </div>
 

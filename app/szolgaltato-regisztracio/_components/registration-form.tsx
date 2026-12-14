@@ -66,8 +66,8 @@ function FounderSlotsInfo({
     <div className="rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm">
       <p>
         <strong>Alapítói kedvezmény:</strong> megyénként és szakterületenként az első 5 könyvelő, 3 adótanácsadó, 2 könyvvizsgáló és 5 ügyvéd
-        alapító lesz (Budapesten és Pest megyében több hely van). Az alapítók 3 hónapig, a többiek 1 hónapig használják díj nélkül a portált;
-        ez az időszak csak az első megkereséssel indul.
+        alapító lesz (Budapesten és Pest megyében több hely van). Az alapítók 3 hónapig, a többiek 1 hónapig használják díj nélkül a portált (ez az időszak csak az első
+        megkereséssel indul), és az alapítók ezután 3 évig kedvezményes alapítói díjat fizetnek.
       </p>
       {place && data?.slots.length ? (
         <ul className="mt-2 space-y-1">

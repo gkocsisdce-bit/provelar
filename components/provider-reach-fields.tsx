@@ -8,7 +8,7 @@
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { CATEGORY_MAP } from '@/lib/constants';
-import { CATEGORY_PRICE_NET, PROVIDER_RADIUS_OPTIONS, priceText } from '@/lib/pricing';
+import { FOUNDER_PRICE_NET, FOUNDER_PRICE_YEARS, LIST_PRICE_NET, PROVIDER_RADIUS_OPTIONS, priceText } from '@/lib/pricing';
 
 type Props = {
   categories: string[];
@@ -20,6 +20,8 @@ type Props = {
   onRadiusChange: (v: number) => void;
   city?: string | null;
   showPrices?: boolean;
+  /** true: alapító (alapítói ár), false: nem alapító (listaár), undefined: még nem dőlt el (mindkettő látszik). */
+  founder?: boolean;
 };
 
 export function ProviderReachFields(p: Props) {
@@ -42,8 +44,16 @@ export function ProviderReachFields(p: Props) {
                 <Checkbox checked={p.acceptingCategories.includes(cat)} onCheckedChange={() => toggle(cat)} />
                 <span className="text-sm">
                   {CATEGORY_MAP[cat] ?? cat}
-                  {p.showPrices && CATEGORY_PRICE_NET[cat] ? (
-                    <span className="text-muted-foreground"> – {priceText(CATEGORY_PRICE_NET[cat])} abban a hónapban, amikor erre kérést kap</span>
+                  {p.showPrices && LIST_PRICE_NET[cat] ? (
+                    <span className="text-muted-foreground">
+                      {' – '}
+                      {p.founder === true
+                        ? <>{priceText(FOUNDER_PRICE_NET[cat])} (alapítói ár, listaár {priceText(LIST_PRICE_NET[cat])})</>
+                        : p.founder === false
+                          ? priceText(LIST_PRICE_NET[cat])
+                          : <>{priceText(LIST_PRICE_NET[cat])}, alapítóként {FOUNDER_PRICE_YEARS} évig {priceText(FOUNDER_PRICE_NET[cat])}</>}
+                      {' '}abban a hónapban, amikor erre kérést kap
+                    </span>
                   ) : null}
                 </span>
               </label>
