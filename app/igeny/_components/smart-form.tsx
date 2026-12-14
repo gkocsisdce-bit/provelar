@@ -30,7 +30,7 @@ import {
   INVOICE_BANDS, BANK_BANDS, PAYROLL_NEED, VAT_FREQUENCY, REPORT_TYPES, INVENTORY_OPTS, CASH_DESK_OPTS, DOC_FORMAT_OPTS, SWITCH_REASONS,
   BOOKKEEPING_STATE, TAX_FORMS_SOLE, TAX_FORMS_COMPANY, TAX_TASKS, RELATED_PARTY, TP_PARTIES, TP_TYPES, TP_VALUE, TP_DOC_STATUS,
   YES_NO_UNKNOWN, DISPUTED_AMOUNT, RESIDENCY_OPTS, NAV_STAGE_EXTRA, AUDIT_ENGAGEMENT, FISCAL_YEAR_END, AUDIT_HISTORY, PRIOR_OPINION,
-  GROUP_STATUS, BOOKKEEPING_BY, AUDIT_INVENTORY, AUDIT_REPORT_DUE, AUDIT_SITES, REPORT_LANGUAGE, COUNTERPARTY, LEGAL_DEADLINE_TYPES, LEGAL_SIDE, LEGAL_VALUE, DOC_LANGUAGE,
+  GROUP_STATUS, BOOKKEEPING_BY, AUDIT_INVENTORY, AUDIT_REPORT_DUE, AUDIT_SITES, FX_TRANSACTIONS, REPORT_LANGUAGE, COUNTERPARTY, LEGAL_DEADLINE_TYPES, LEGAL_SIDE, LEGAL_VALUE, DOC_LANGUAGE,
   deadlineRange, todayBudapest,
   DOC_LANGUAGES, PROC_STAGES, HEADCOUNT_BANDS, RE_TYPES, CO_FORMS, CO_MEMBERS, FAMILY_AGREEMENT, ASSET_VALUE, EMPLOYEES_AFFECTED,
   EMPLOYMENT_LENGTH, CONTRACT_SIZE, CONTRACT_BASIS, DEBTORS_COUNT, LEGAL_TITLE, DEAL_TYPES, OFFENSE_SEVERITY,
@@ -281,8 +281,10 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   const wantsDistance = form.remoteAccepted === 'in_person' && form.geoScope === 'DISTANCE';
 
   const MIN_DESC = 50;
+  // Gábor, 2026-12-14: folyamatos könyvelésnél (adó nélkül) a leírás nem kötelező, a munkamennyiségből árazható.
+  const descATRequired = hasTax || (hasAccountant && coopIsOneTime('ACCOUNTANT'));
   const descOk = () => {
-    if ((hasAccountant || hasTax) && (form.descAccountingTax?.trim().length ?? 0) < MIN_DESC) return false;
+    if (descATRequired && (form.descAccountingTax?.trim().length ?? 0) < MIN_DESC) return false;
     if (hasAuditor && (form.descAuditor?.trim().length ?? 0) < MIN_DESC) return false;
     if (hasLawyer && (form.lawyerDescription?.trim().length ?? 0) < MIN_DESC) return false;
     return true;
@@ -494,9 +496,13 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
     const navOk = !navRequired
       || (form.navProcedure !== ''
         && (form.navProcedure !== 'yes' || ((form.navProcedureDesc?.trim().length ?? 0) >= MIN_DESC
-          && has('navDeadline') && (det('navDeadline') !== 'YES' || has('navDeadlineDate')))));
+          && has('navDeadline') && (det('navDeadline') !== 'YES' || has('navDeadlineDate'))
+          && (!hasTax || has('disputedAmount')))));
     // Item 5: ha távolságot ad meg, a Székhely/helyszín (település) kötelező és validált.
     const distRefOk = !wantsDistance || isValidCity(form.officeLocation);
+    // Könyvelésnél kötelező: az eddigi könyvelés állapota és a visszamenőleges könyvelés (Gábor, 2026-12-14).
+    const recordsOk = !hasAccountant || (has('bookkeepingState') && form.retroactive !== ''
+      && (form.retroactive !== 'yes' || form.retroactiveFrom.trim() !== ''));
     switch (currentKey) {
       case 'entity': return form.entityType !== '';
       case 'category': return form.categories.length > 0;
@@ -516,22 +522,28 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         const baseOk = form.isExisting !== '' && form.mainActivity !== '' && form.companyForm !== '' && shareOk
           && isValidCity(form.officeLocation) && (form.companyForm !== 'Egyéni vállalkozó' || form.isMainJob !== '')
           && (!form.wantsLawyerFormation || (form.lawyerFormationDescription?.trim().length ?? 0) >= MIN_DESC);
-        return baseOk && navOk && distRefOk;
+        return baseOk && navOk && distRefOk && recordsOk;
       }
-      case 'financial': return onlyAuditor
+      case 'financial': if (!onlyAuditor) {
+          const isPriv = form.companyForm === 'Magánszemély';
+          if (hasTax && form.taxTypes.length === 0) return false;
+          if (hasAccountant && !isPriv && (!has('taxFormCode') || form.isVatPayer === '' || !has('fxTransactions'))) return false;
+          return true;
+        }
+        return onlyAuditor
         ? form.accountingStandard !== '' && form.revenue !== '' && form.balanceSheetTotal !== '' && String(form.employeeCount ?? '').trim() !== ''
           && (!coopIsOneTime('AUDITOR') || form.auditServices.length > 0)
         : true;
       case 'international': return true;
-      case 'indivBusiness': return form.mainActivity !== '' && navOk && distRefOk && isValidCity(form.officeLocation) && (!(hasAccountant || hasTax) || form.taxNumberStatus !== '');
-      case 'indivValue': return true;
+      case 'indivBusiness': return form.mainActivity !== '' && navOk && (!form.hasTaxNumber || recordsOk) && distRefOk && isValidCity(form.officeLocation) && (!(hasAccountant || hasTax) || form.taxNumberStatus !== '');
+      case 'indivValue': return !hasTax || form.taxTypes.length > 0;
       case 'crossborder': return form.crossBorder !== '' && (form.crossBorder !== 'yes' || form.crossBorderCountries.trim() !== '');
       case 'legalArea': return form.legalArea !== '' && (form.legalArea === 'OTHER' || (form.legalSubAreas.length > 0 && !lawyerAnswersMissing(form.details, form.legalSubAreas)));
       case 'description': return descOk();
       case 'lawyerDesc': return (form.lawyerDescription?.trim().length ?? 0) >= MIN_DESC;
       case 'acctWork': return has('outInvoices') && has('inInvoices') && has('bankItems') && has('payroll')
         && (det('payroll') !== 'YES' || (Number(det('payrollCount')) > 0));
-      case 'taxTask': return has('taxTasks') && (!form.details?.taxTasks?.includes('TRANSFER_PRICING') || (has('tpParties') && has('tpValue') && has('tpDocStatus')));
+      case 'taxTask': return has('taxTasks') && (!form.details?.taxTasks?.includes('NAV') || form.navProcedure === 'yes' || has('disputedAmount')) && (!form.details?.taxTasks?.includes('TRANSFER_PRICING') || (has('tpParties') && has('tpValue') && has('tpDocStatus')));
       case 'auditInfo': return has('auditEngagement') && has('fiscalYearEnd') && (det('fiscalYearEnd') !== 'OTHER' || has('fiscalYearEndDate')) && has('auditHistory') && has('auditReportDue') && has('groupStatus') && (acctContinuous || has('reportType'));
       case 'lawyerCase': return has('counterparty') && has('legalDeadlineType')
         && (['NONE', 'UNKNOWN'].includes(det('legalDeadlineType')) || has('legalDeadlineDate'))
@@ -1107,9 +1119,9 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             <Label className="text-base font-semibold">Nyilvántartások állapota</Label>
             {hasAccountant && (
               <>
-                {cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE)}
+                {cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE, true)}
                 <div>
-                  <Label>Visszamenőleges könyvelés szükséges?</Label>
+                  <Label>Visszamenőleges könyvelés szükséges? *</Label>
                   <RadioGroup value={form.retroactive} onValueChange={(v: string) => update('retroactive', v)} className="mt-2 flex gap-4">
                     <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="retro-yes" /><Label htmlFor="retro-yes">Igen</Label></div>
                     <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="retro-no" /><Label htmlFor="retro-no">Nem</Label></div>
@@ -1117,7 +1129,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
                 </div>
                 {form.retroactive === 'yes' && (
                   <div>
-                    <Label>Ha visszamenőleges, mikortól?</Label>
+                    <Label>Ha visszamenőleges, mikortól? *</Label>
                     <Input value={form.retroactiveFrom} onChange={(e: any) => update('retroactiveFrom', e.target.value)} placeholder="pl. 2025. január" />
                   </div>
                 )}
@@ -1175,7 +1187,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
 
     const taxTypesBlock = hasTax ? (
       <div>
-        <Label className="text-base font-semibold">Érintett adónemek (több is választható)</Label>
+        <Label className="text-base font-semibold">Érintett adónemek * (több is választható)</Label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
           {TAX_TYPES.map((t) => (
             <div key={t.value} className="flex items-center space-x-2">
@@ -1333,7 +1345,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         </div>
         {taxTypesBlock}
         <div>
-          <Label>Adózási forma</Label>
+          <Label>Adózási forma{hasAccountant && form.companyForm !== 'Magánszemély' ? ' *' : ''}</Label>
           <Select value={det('taxFormCode') ?? ''} onValueChange={(v: string) => setDet('taxFormCode', v)}>
             <SelectTrigger><SelectValue placeholder="Válasszon..." /></SelectTrigger>
             <SelectContent>
@@ -1344,7 +1356,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </Select>
         </div>
         <div>
-          <Label>ÁFA: alany vagy mentes?</Label>
+          <Label>ÁFA: alany vagy mentes?{hasAccountant && form.companyForm !== 'Magánszemély' ? ' *' : ''}</Label>
           <RadioGroup value={form.isVatPayer} onValueChange={(v: string) => update('isVatPayer', v)} className="mt-2 flex gap-4">
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="yes" id="vat-yes" />
@@ -1377,8 +1389,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         )}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Bankszámlák száma</Label>
-            <Input type="number" value={form.bankAccounts} onChange={(e: any) => update('bankAccounts', e.target.value)} placeholder="1" />
+            {hasAccountant && cr('fxTransactions', 'Devizás tranzakciók?', FX_TRANSACTIONS, true)}
           </div>
           <div>
             <Label>Cégautó</Label>
@@ -1462,9 +1473,13 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
               placeholder="Írja le részletesen, milyen szolgáltatásra van szüksége..."
               rows={4}
             />
-            <p className={`text-xs ${(form.descAccountingTax?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
-              {(form.descAccountingTax?.trim().length ?? 0)}/50 karakter (legalább 50)
-            </p>
+            {descATRequired ? (
+              <p className={`text-xs ${(form.descAccountingTax?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
+                {(form.descAccountingTax?.trim().length ?? 0)}/50 karakter (legalább 50)
+              </p>
+            ) : (
+              <p className="text-xs text-muted-foreground">Nem kötelező: a könyvelési díjat a megadott munkamennyiség alapján is meg tudják ajánlani.</p>
+            )}
           </div>
         )}
         {hasAuditor && (
@@ -1833,9 +1848,9 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         {form.hasTaxNumber && hasAccountant && (
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">
             <Label className="text-base font-semibold">Nyilvántartások állapota</Label>
-            {cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE)}
+            {cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE, true)}
             <div>
-              <Label>Visszamenőleges könyvelés szükséges?</Label>
+              <Label>Visszamenőleges könyvelés szükséges? *</Label>
               <RadioGroup value={form.retroactive} onValueChange={(v: string) => update('retroactive', v)} className="mt-2 flex gap-4">
                 <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="iretro-yes" /><Label htmlFor="iretro-yes">Igen</Label></div>
                 <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="iretro-no" /><Label htmlFor="iretro-no">Nem</Label></div>
@@ -1917,7 +1932,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         </div>
         {hasTax && (
           <div>
-            <Label className="text-base font-semibold">Érintett adónemek (több is választható)</Label>
+            <Label className="text-base font-semibold">Érintett adónemek * (több is választható)</Label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
               {TAX_TYPES_INDIVIDUAL.map((t) => (
                 <div key={t.value} className="flex items-center space-x-2">
@@ -1967,7 +1982,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             <Input id={`${prefix}-navdl`} type="date" value={det('navDeadlineDate') ?? ''} onChange={(e: any) => setDet('navDeadlineDate', e.target.value)} className="max-w-[200px]" />
           </div>
         )}
-        {cr('disputedAmount', 'Vitatott összeg / adókülönbözet (opcionális)', DISPUTED_AMOUNT)}
+        {cr('disputedAmount', hasTax ? 'Vitatott összeg / adókülönbözet' : 'Vitatott összeg / adókülönbözet (opcionális)', DISPUTED_AMOUNT, hasTax)}
       </>
     );
   }
@@ -2033,11 +2048,12 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             {cr('tpBenchmark', 'Kell összehasonlító adatbázis-elemzés?', YES_NO_UNKNOWN)}
           </div>
         )}
+        {tasks.includes('NAV') && form.navProcedure !== 'yes' && cr('disputedAmount', 'Vitatott összeg / adókülönbözet', DISPUTED_AMOUNT, true)}
         <OptionalBlock>
           {form.entityType !== 'INDIVIDUAL' && !tasks.includes('TRANSFER_PRICING')
             && cr('relatedParty', 'Van kapcsolt vállalkozása (anyavállalat, leányvállalat, közös tulajdonos)?', RELATED_PARTY)}
           {form.entityType === 'INDIVIDUAL' && cr('taxResidency', 'Hol volt adóilletősége az érintett évben?', RESIDENCY_OPTS)}
-          {form.navProcedure !== 'yes' && cr('disputedAmount', 'Vitatott összeg / adókülönbözet (ha van)', DISPUTED_AMOUNT)}
+          {form.navProcedure !== 'yes' && !tasks.includes('NAV') && cr('disputedAmount', 'Vitatott összeg / adókülönbözet (ha van)', DISPUTED_AMOUNT)}
           {form.entityType !== 'INDIVIDUAL' && !acctContinuous && form.companyForm !== 'Egyéni vállalkozó' && cr('reportType', 'Beszámoló típusa', REPORT_TYPES)}
           {form.entityType !== 'INDIVIDUAL' && !hasAuditor && cr('groupStatus', 'Csoporthoz tartozik?', GROUP_STATUS)}
           {cr('procStage', 'Van folyamatban lévő eljárás?', PROC_STAGES)}
