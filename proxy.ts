@@ -43,7 +43,7 @@ function loginPage(next: string, error: boolean): NextResponse {
   const label = process.env.APP_ENV === 'staging' ? 'Tesztkörnyezet' : 'Fejlesztés alatt';
   const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>ProVelar – ${label}</title>
+<title>ProVelar – ${label}</title><link rel="icon" href="/favicon-v2.svg" type="image/svg+xml"><link rel="icon" href="/favicon-v2-32.png" sizes="32x32">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
 background:#F4F5EF;color:#152324;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px}
@@ -71,7 +71,7 @@ function safeNext(raw: unknown): string {
   return s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\') ? s : '/';
 }
 
-const PUBLIC_ASSETS = new Set(['/email-logo-mark.png']);
+const PUBLIC_ASSETS = new Set(['/email-logo-mark.png', '/favicon.ico', '/favicon-v2.svg', '/favicon-v2-32.png', '/apple-touch-icon-v2.png']);
 
 export async function proxy(request: NextRequest) {
   const password = process.env.PREVIEW_PASSWORD;
