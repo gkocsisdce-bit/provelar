@@ -121,7 +121,7 @@ export default function TermsPage() {
           Díj szakterületenként: a Szolgáltató egy adott szakterületéért abban a naptári hónapban fizet díjat, amelyben a Platform
           az adott szakterületen legalább egy, a Szolgáltató saját beállításainak megfelelő ajánlatkérésről értesítette. Az
           ajánlatkérés nélküli hónap díjmentes. Egy szakterület díja havonta legfeljebb egyszer jár, a díj független attól, hogy a
-          Szolgáltató tett-e ajánlatot, illetve kapott-e megbízást. A díjak összegét a Platformon közzétett díjtábla tartalmazza.
+          Szolgáltató tett-e ajánlatot, illetve kapott-e megbízást. A szakterületenkénti díjakat a Platform a regisztráció során, a választott szakterületekre, valamint a Szolgáltató felületén közli.
           Az alapító Szolgáltató a csatlakozásakor érvényes díjat fizeti mindaddig, amíg tagsága megszakítás nélkül fennáll
           (alapítói árgarancia).
         </li>
