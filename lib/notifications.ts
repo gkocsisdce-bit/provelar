@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import { prisma } from '@/lib/prisma';
 import { BRAND_NAME } from '@/lib/brand';
 import { getMarketConfig } from '@/lib/markets';
+import { emailLayout } from '@/lib/email-layout';
 
 // E-mail-küldés SMTP-n keresztül, szolgáltatófüggetlenül (Rackhost, Brevo, Mailjet, Postmark…):
 // csak a környezeti változókat kell beállítani.
@@ -119,6 +120,7 @@ export async function sendNotificationEmail({
   market?: string | null;
 }): Promise<{ success: boolean; queued?: boolean; error?: string }> {
   if (!recipientEmail) return { success: false, error: 'no recipient' };
+  body = emailLayout(body, { market });
   let row: OutboxRow;
   try {
     row = await prisma.emailOutbox.create({

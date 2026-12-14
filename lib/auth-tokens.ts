@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import { BRAND_NAME } from '@/lib/brand';
 import { marketUrl } from '@/lib/markets';
+import { emailLayout } from '@/lib/email-layout';
 
 export function generateCode(): string {
   // 6 jegyű numerikus kód
@@ -17,23 +18,12 @@ export function appBaseUrl(market?: string | null): string {
 }
 
 const BRAND = BRAND_NAME;
-const PRIMARY = '#152324';
+const PRIMARY = '#16211F';
 
 function shell(inner: string): string {
-  return `
-  <div style="background:#f3f4f6;padding:32px 0;font-family:Arial,Helvetica,sans-serif;">
-    <div style="max-width:480px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,0.1);">
-      <div style="background:${PRIMARY};padding:20px 32px;">
-        <span style="color:#ffffff;font-size:18px;font-weight:bold;">${BRAND}</span>
-      </div>
-      <div style="padding:32px;color:#111827;">
-        ${inner}
-      </div>
-      <div style="padding:16px 32px;background:#f9fafb;color:#9ca3af;font-size:12px;text-align:center;">
-        Ezt az emailt a(z) ${BRAND} küldte. Ha nem Ön kezdeményezte, hagyja figyelmen kívül.
-      </div>
-    </div>
-  </div>`;
+  return emailLayout(inner, {
+    footer: `Ezt az emailt a(z) ${BRAND} küldte. Ha nem Ön kezdeményezte, hagyja figyelmen kívül.`,
+  });
 }
 
 export function buildVerificationEmail(code: string, magicLink: string): string {

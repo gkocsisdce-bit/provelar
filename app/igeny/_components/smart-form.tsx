@@ -644,6 +644,12 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   return (
     <Card className="shadow-[var(--shadow-lg)]">
       <CardHeader>
+        {step === 1 && (
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark.svg" alt="" aria-hidden="true" className="mx-auto mb-3 h-16 w-auto" />
+          </>
+        )}
         <CardTitle className="font-display text-xl">
           {isLawyerOnly ? 'Ügyvéd keresése' : 'Szakértő keresése'}
         </CardTitle>

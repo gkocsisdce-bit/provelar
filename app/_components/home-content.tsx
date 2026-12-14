@@ -78,6 +78,8 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
         />
         <div className="relative mx-auto max-w-[1200px] px-4 py-16 text-center sm:py-20 md:py-28">
           <FadeIn>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="mx-auto mb-7 h-20 w-auto md:h-28" />
             <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl md:text-6xl">
               Találja meg a legjobb szakértőt
             </h1>

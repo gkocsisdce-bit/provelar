@@ -46,6 +46,8 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-md shadow-[var(--shadow-lg)]">
       <CardHeader className="text-center">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo-mark.svg" alt="" aria-hidden="true" className="mx-auto mb-3 h-16 w-auto" />
         <CardTitle className="font-display text-2xl">Bejelentkezés</CardTitle>
         <CardDescription>Lépjen be fiókjába</CardDescription>
       </CardHeader>
