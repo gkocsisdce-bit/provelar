@@ -472,6 +472,13 @@ export function ProfessionalRegistrationForm() {
             Kapcsolatfelvételi adatait csak akkor kapja meg az ügyfél, ha Ön ajánlatot ad, és Ön a kiválasztott legjobb 3 szolgáltató között van.
           </p>
         )}
+        {step === 1 && (
+          <ul className="mx-auto mt-3 max-w-md space-y-1 text-left text-sm text-muted-foreground">
+            <li>• <strong className="text-foreground">Nem tömeges kiküldés:</strong> a kérés csak az illeszkedő szakemberekhez jut el.</li>
+            <li>• <strong className="text-foreground">Nem vagyunk közvetítő:</strong> az ügyfél Önnel szerződik, nincs jutalék, nincs felár.</li>
+            <li>• <strong className="text-foreground">Csak akkor fizet, ha kap kérést</strong> – és csak arra a szakterületére.</li>
+          </ul>
+        )}
         <div className="mt-3">
           <div className="flex justify-between text-sm text-muted-foreground mb-1">
             <span>{step}. lépés / {totalSteps}</span>

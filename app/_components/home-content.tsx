@@ -213,7 +213,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                 },
                 {
                   title: 'Zéró időpocsékolás',
-                  desc: 'Csak a szakterületének és működési területének megfelelő, előszűrt, strukturált igényekről kap értesítést, és ajánlat előtt kérdezhet. Az ügyfél igényenként legfeljebb három ajánlattevővel léphet kapcsolatba: ha Önnel lép kapcsolatba, Ön a legjobb három között van.',
+                  desc: 'Csak a beállításainak (szakterület, ügyfélkör, online vagy személyes munka, távolság) megfelelő, előszűrt, strukturált igényekről kap értesítést, és ajánlat előtt kérdezhet. Az ügyfél igényenként legfeljebb három ajánlattevővel léphet kapcsolatba: ha Önnel lép kapcsolatba, Ön a legjobb három között van.',
                 },
                 {
                   title: 'A kamarai szabályokhoz igazodva',
@@ -225,6 +225,23 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                   <p className="mt-3 text-sm leading-relaxed text-[#F4F5EF]/75">{p.desc}</p>
                 </div>
               ))}
+            </div>
+            {/* Miben más: név nélkül, csak igaz állításokkal (Gábor, 2026-12-15). */}
+            <div className="mt-14 rounded-lg border border-white/15 p-6 md:p-8">
+              <h3 className="font-display text-2xl font-semibold">Miben más a ProVelar?</h3>
+              <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
+                {[
+                  ['Nem tömeges kiküldés', 'Az ajánlatkérés nem jut el több száz szakemberhez: csak azokhoz, akiknek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
+                  ['Nem vagyunk közvetítő', 'Az ügyfél Önnel szerződik, az ügyfélkapcsolat az Öné. A munkáját nem adjuk tovább drágábban, és a megbízásaiból nem vonunk le jutalékot.'],
+                  ['Csak akkor fizet, ha kap kérést', 'Díj csak azokban a hónapokban jár, amelyekben ajánlatkérést kap, és csak azokért a szakterületeiért, amelyekre kérést kapott.'],
+                  ['A saját árán ajánl', 'Nincs rá felár, ezért nem kell lejjebb mennie, hogy versenyképes maradjon.'],
+                ].map(([t, d]) => (
+                  <li key={t}>
+                    <p className="font-semibold text-[#C79F57]">{t}</p>
+                    <p className="mt-1 text-sm leading-relaxed text-[#F4F5EF]/75">{d}</p>
+                  </li>
+                ))}
+              </ul>
             </div>
             <div className="mx-auto mt-12 flex max-w-md flex-col gap-3 sm:flex-row sm:justify-center">
               <Link href="/szolgaltato-regisztracio" className="w-full sm:w-auto">
