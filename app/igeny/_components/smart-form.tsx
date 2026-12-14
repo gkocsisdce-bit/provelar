@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, createContext, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
@@ -71,6 +71,7 @@ interface FormData {
   subCategories: string[];
   description: string;
   descAccountingTax: string;
+  formMode: string; // quick | full
   descAuditor: string;
   wantsLawyerFormation: boolean;
   lawyerFormationDescription: string;
@@ -144,6 +145,7 @@ const defaultForm: FormData = {
   subCategories: [],
   description: '',
   descAccountingTax: '',
+  formMode: '',
   descAuditor: '',
   wantsLawyerFormation: false,
   lawyerFormationDescription: '',
@@ -328,6 +330,18 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   const totalSteps = stepKeys.length;
   const currentKey = stepKeys[step - 1] ?? 'entity';
 
+  // Névtelen lépésmérés: melyik lépésig jutnak el a kitöltők (lemorzsolódás). Egy böngészőfül = egy munkamenet.
+  useEffect(() => {
+    if (!mounted) return;
+    try {
+      let sid = sessionStorage.getItem('pv_form_session');
+      if (!sid) { sid = (globalThis.crypto?.randomUUID?.() ?? String(Math.random()).slice(2)); sessionStorage.setItem('pv_form_session', sid); }
+      const payload = JSON.stringify({ session: sid, step: currentKey, idx: step, total: stepKeys.length, mode: form.formMode || null, cats: form.categories });
+      navigator.sendBeacon?.('/api/track/form-step', new Blob([payload], { type: 'application/json' })) || fetch('/api/track/form-step', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: payload, keepalive: true });
+    } catch { /* a mérés soha ne zavarja a kitöltést */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentKey, mounted]);
+
   useEffect(() => {
     setMounted(true);
     try {
@@ -505,7 +519,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       && (form.retroactive !== 'yes' || form.retroactiveFrom.trim() !== ''));
     switch (currentKey) {
       case 'entity': return form.entityType !== '';
-      case 'category': return form.categories.length > 0;
+      case 'category': return form.categories.length > 0 && form.formMode !== '';
       case 'clientType': return form.clientType !== '';
       case 'cooperation': return feeBranches.every((b) => (form.coopByBranch?.[b] ?? '') !== '' && (b === 'AUDITOR' || (form.feeByBranch?.[b] ?? '') !== ''));
       case 'geo': {
@@ -572,6 +586,11 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
     }
     toast.success('Igényét sikeresen elküldtük!');
     localStorage.removeItem(STORAGE_KEY);
+    try {
+      const sid = sessionStorage.getItem('pv_form_session');
+      if (sid) fetch('/api/track/form-step', { method: 'POST', headers: { 'Content-Type': 'application/json' }, keepalive: true,
+        body: JSON.stringify({ session: sid, step: 'submitted', idx: stepKeys.length + 1, total: stepKeys.length, mode: form.formMode || null, cats: form.categories }) });
+    } catch { /* ignore */ }
     return true;
   };
 
@@ -655,6 +674,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   };
 
   return (
+    <QuickModeContext.Provider value={form.formMode === 'quick'}>
     <Card className="shadow-[var(--shadow-lg)]">
       <CardHeader>
         {step === 1 && (
@@ -705,6 +725,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         </div>
       </CardContent>
     </Card>
+    </QuickModeContext.Provider>
   );
 
   // ---- Lépés-diszpécser (kulcs alapján) ----
@@ -801,6 +822,29 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             csak olyan szakértő adhat, aki regisztrált könyvelő <strong className="font-extrabold text-red-700 dark:text-red-400">ÉS</strong> adószakember
             is egyben – a „csak könyvelők" nem fogják megkapni ajánlatkérését. Ha Önnek elég a könyvelő véleménye,
             ne pipálja be az „Adózási szakértők" opciót.
+          </div>
+        )}
+        {form.categories.length > 0 && (
+          <div className="space-y-2 pt-2">
+            <Label className="text-base font-semibold">Milyen részletes legyen az ajánlatkérés? *</Label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {[
+                { id: 'quick', label: 'Gyors ajánlatkérés', time: 'kb. 3 perc', desc: 'Csak az ajánlathoz szükséges kérdések. A szakemberek ebből is tudnak árajánlatot adni.' },
+                { id: 'full', label: 'Részletes ajánlatkérés', time: 'kb. 6 perc', desc: 'Néhány további kérdés is: pontosabb, személyre szabottabb ajánlatot kap.' },
+              ].map((m) => (
+                <div
+                  key={m.id}
+                  className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${form.formMode === m.id ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'}`}
+                  onClick={() => update('formMode', m.id)}
+                >
+                  <div className="flex items-baseline justify-between gap-2">
+                    <span className="font-medium">{m.label}</span>
+                    <span className="text-xs text-muted-foreground">{m.time}</span>
+                  </div>
+                  <p className="text-sm text-muted-foreground mt-1">{m.desc}</p>
+                </div>
+              ))}
+            </div>
           </div>
         )}
       </div>
@@ -1709,7 +1753,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   function renderLegalAreaStep() {
     const area = lawyerArea(form.legalArea);
     const subs = area?.subs ?? [];
-    const questions = lawyerQuestionsFor(form.legalSubAreas ?? []);
+    const questions = lawyerQuestionsFor(form.legalSubAreas ?? []).filter((q) => q.required || form.formMode !== 'quick');
     const chooseArea = (v: string) => {
       setForm((prev: FormData) => {
         // Területváltáskor az alterületek és az alterület-kérdések válaszai törlődnek.
@@ -2204,7 +2248,11 @@ function MultiRow({ idp, label, opts, required, value, onToggle }: {
   );
 }
 
+const QuickModeContext = createContext(false);
+
 function OptionalBlock({ children }: { children: React.ReactNode }) {
+  // Gyors ajánlatkérésnél az ajánlott, nem kötelező kérdések nem jelennek meg.
+  if (useContext(QuickModeContext)) return null;
   return (
     <div className="rounded-lg border border-dashed border-border p-4 space-y-4">
       <p className="text-sm font-semibold">Pontosabb ajánlatért <span className="font-normal text-muted-foreground">(ajánlott, nem kötelező)</span></p>

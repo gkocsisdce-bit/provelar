@@ -234,6 +234,7 @@ export async function POST(request: Request) {
         feesByBranch: cf.feesByBranch,
         details: (g.lawyer ? { ...(pickDetails(rawDetails, g.categories) ?? {}), ...pickLawyerDetails(rawDetails, g.legalSubArea === 'COMPANY_LAW' ? [] : lawyerSubs) } : pickDetails(rawDetails, g.categories)) ?? undefined,
         urgent,
+        detailed: body.formMode === 'full',
         clientSegment,
       };
       if (g.lawyer) {

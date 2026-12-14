@@ -214,3 +214,9 @@
 - A korábbi általános „Melyik oldalon áll?” és a területenkénti kiegészítő kérdések helyett az ügytípus saját kérdései; a közös kérdések (ellenérdekű fél, határidő, ügyérték, nyelv) maradtak.
 - Ügyvéd a profiljában megjelölheti, milyen ügytípusokat vállal; csak ezekbe eső kéréseket kap. Üres = minden (a meglévő ügyvédeknél is).
 - Új mező: Professional.lawyerSubAreas. A régi kérések jogterület/alterület értékei olvashatók maradnak.
+
+## 2026-12-14 – Árazási minimum, gyors/részletes ajánlatkérés, lemorzsolódás-mérés
+- Könyvvizsgálat, könyvelés, adó: kötelező/opcionális kérdések Gábor döntései szerint (Excel). Bankszámlák száma helyett devizás tranzakciók.
+- Az ügyfél a szakterület kiválasztása után választ: gyors (csak az árazáshoz szükséges kérdések) vagy részletes. Gyorsnál a „Pontosabb ajánlatért” blokkok és az ügyvédi nem kötelező kérdések nem jelennek meg.
+- A szolgáltató a részletes kérésen „Részletes kérés” jelölést lát (ServiceRequest.detailed). A gyors kérés nem kap jelölést.
+- Névtelen lépésmérés (FormStepEvent): admin → Statisztika → „meddig jutnak el a kitöltők”, gyors/részletes bontásban.

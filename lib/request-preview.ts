@@ -35,6 +35,7 @@ export function previewRequests(form: any): PreviewGroup[] {
     deadline: form.deadline || null,
     reportDeadline: form.reportDeadline || null,
     urgent,
+    detailed: form.formMode === 'full',
   };
   const accounting: any = {
     isExisting: form.isExisting === 'existing' ? true : form.isExisting === 'starting' ? false : null,

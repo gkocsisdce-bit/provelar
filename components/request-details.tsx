@@ -98,6 +98,7 @@ function buildSections(req: any): Section[] {
   push(base, 'Területi igény', geoParts.length ? geoParts.join(' – ') : null);
   if (req?.remoteAccepted) push(base, 'Munkavégzés módja', req.remoteAccepted === 'ONLINE' || req.remoteAccepted === 'online' ? 'Online is megfelel' : 'Csak személyes');
   if (req?.urgent) push(base, 'Sürgősség', <span className="font-semibold text-destructive">Sürgős</span>);
+  if (req?.detailed) push(base, 'Kérés típusa', <span className="font-semibold">Részletes kérés</span>);
   push(base, 'Ajánlattételi határidő', req?.deadline ? <><SafeDate date={req.extendedDeadline || req.deadline} options={{ dateStyle: 'medium' }} /> 16:00</> : null);
   push(base, 'Teljesítés céldátuma', req?.reportDeadline ? <SafeDate date={req.reportDeadline} options={{ dateStyle: 'medium' }} /> : null);
   push(base, 'Határon átnyúló vonatkozás', yesNo(req?.crossBorder));

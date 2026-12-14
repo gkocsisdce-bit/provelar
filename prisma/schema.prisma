@@ -420,6 +420,8 @@ model ServiceRequest {
   // 2026-12-13: a bővített űrlap válaszai csoportonként (lib/request-details.ts), és a sürgős jelölés.
   details        Json?
   urgent         Boolean   @default(false)
+  // Részletes ajánlatkérés (az ügyfél a „Részletes” űrlapot választotta). A szolgáltató jelölést lát róla.
+  detailed       Boolean   @default(false)
   // A kérés ügyfélköre (lib/eligibility requestSegment), a szolgáltató ügyfélkör-szűréséhez; null = ismeretlen.
   clientSegment  String?
 }
@@ -604,4 +606,19 @@ model Waitlist {
   createdAt        DateTime  @default(now())
 
   @@index([county])
+}
+
+// Ajánlatkérő űrlap lépései (névtelen): hol hagyják abba a kitöltést. Egy munkamenet = egy böngészőfül.
+model FormStepEvent {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+  session   String
+  step      String   // lépés kulcsa (pl. entity, financial, review) vagy "submitted"
+  idx       Int      @default(0)
+  total     Int      @default(0)
+  mode      String?  // quick | full
+  cats      String[] @default([])
+
+  @@index([createdAt])
+  @@index([session])
 }
