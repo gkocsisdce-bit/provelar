@@ -9,11 +9,11 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 
 ## Névtelenség és azonosító adatok (megbeszélendő)
 - [ ] Adószám: az ügyfél választhatja, hogy megosztja-e az ajánlattevőkkel (alapból nem). Pontos szöveg és következmények a jelölőnégyzetnél.
-- [ ] Közvetlen megkeresés a választás előtt: kell-e tiltás, és ha igen, hogyan tudunk róla (lezáráskori kérdés az ügyfélnek), hol látja a szolgáltató a szabályt.
+- [x] (kész: ÁSZF 6. pont, regisztrációs nyilatkozat, szabály a megosztott adószám mellett, ügyféloldali bejelentés) Közvetlen megkeresés a választás előtt: kell-e tiltás, és ha igen, hogyan tudunk róla (lezáráskori kérdés az ügyfélnek), hol látja a szolgáltató a szabályt.
 - [ ] NAV Online Számla adózó-lekérdezés (adószámból név, cím, érvényesség): később megbeszélni, ne vesszen el.
 - [ ] Fő üzenet átírása: a „kölcsönös névtelenség” helyett a szándék „az ügyfél dönti el, mit oszt meg” – a pontos szöveget Gábor finomítja (ne legyen titkolózós hangvételű).
-- [ ] Előnézet mindkét oldalon: az ajánlatkérő a küldés előtt látja, hogyan látják a kérését a szolgáltatók (szakterületenként külön); a szolgáltató az ajánlatadás előtt látja, hogyan látja az ügyfél az ajánlatát. Minden megadott adat szerepeljen, két részre bontva: „most látják” és „csak a kapcsolatfelvétel után látják”. Az előnézet maga legyen a beküldés előtti ellenőrző lépés, ne külön lépés.
-- [ ] Logó: a „nyilvános” kapcsoló alapból be van kapcsolva – ellenőrizni, hogy a kapcsolatfelvétel előtt sehol ne látszódjon.
+- [x] (kész, 2026-12-14) Előnézet mindkét oldalon: az ajánlatkérő a küldés előtt látja, hogyan látják a kérését a szolgáltatók (szakterületenként külön); a szolgáltató az ajánlatadás előtt látja, hogyan látja az ügyfél az ajánlatát. Minden megadott adat szerepeljen, két részre bontva: „most látják” és „csak a kapcsolatfelvétel után látják”. Az előnézet maga legyen a beküldés előtti ellenőrző lépés, ne külön lépés.
+- [x] Logó: ellenőrizve, a kapcsolatfelvétel előtt nem látszik.
 - [ ] Azonosító mezők összehangolása mindkét oldalon: név, adószám, logó, weboldal, bemutatkozó szöveg (benne lehet a név), település + irodaméret együtt. Ami látszik, igazodjon az ügyfél, illetve a szolgáltató szándékához.
 
 ## Előfizetés
@@ -39,7 +39,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [x] Nyitási minimum és megyei cél (= alapítói helyek), sorrend könyvelő-adótanácsadó-könyvvizsgáló-ügyvéd: Budapest 9-3-3-6 / 15-9-6-15; Pest megye 5-2-1-3 / 10-6-4-10; többi megye 3-1-1-2 / 5-3-2-5. Könyvelőnél vidéken 1, Bp-en és Pest megyében a minimum harmada online, országos könyvelővel is betölthető. Admin Indulás fülön állítható, és jelzi: minimum alatt / nyitható / cél elérve.
 - [ ] Meghívó jutalom: meghívott, jóváhagyott szakemberenként +1 hónap a meghívónak (javaslat, Gábor még nem hagyta jóvá).
 - [x] Előfizetési díj (2026-12-14): 5 000 Ft + ÁFA/hó, 50 000 Ft + ÁFA/év (2 hónap ajándék), egy díj minden szakterületre. Alapítói árgarancia: az alapító az induló áron marad, amíg megszakítás nélkül előfizető (a korábbi −30% helyett). Automatikus megújulás, bármikor lemondható (a kifizetett időszak végéig érvényes); éves megújulás előtt 30 nappal levél; sikertelen terhelésnél újrapróbálás, levél, 3 nap türelmi idő. Lejárat után: belép, látja a profilját és korábbi ajánlatait, de új megkeresést nem kap és ajánlatot nem ad; adatai 1 évig megmaradnak.
-- [ ] Levél az ingyenes időszak lejárta előtt 14 nappal: első díj dátuma + ajánlási felhívás (+1 hónap/jóváhagyott ajánlás).
+- [x] Levél a díjmentes időszak lejárta előtt 14 nappal (első díj + ajánlási felhívás) – kész a tesztoldalon.
 - [x] Célközönség (Gábor, 2026-12-14): magasan képzett szakemberek (könyvvizsgálat, adó, jog; könyvelők közül az összetett cégeket kiszolgálók). Ügyfélkör szerinti párosítás kész a tesztoldalon.
 
 ## Indulási kapu (kész, élesítésre vár)
