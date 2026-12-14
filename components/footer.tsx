@@ -12,7 +12,7 @@ export function Footer() {
         <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:justify-between">
           <Link href="/" className="block" aria-label={`${BRAND_NAME} – ${t('brand.tagline')}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-light.svg" alt={`${BRAND_NAME} – ${t('brand.tagline')}`} className="h-32 w-auto md:h-36" />
+            <img src="/logo-light.svg" alt={`${BRAND_NAME} – ${t('brand.tagline')}`} className="h-40 w-auto md:h-48" />
           </Link>
           <nav className="flex flex-col items-center gap-1 sm:flex-row sm:gap-6">
             {[
