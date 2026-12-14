@@ -66,7 +66,9 @@ export async function requestGateError(body: { launchCounty?: unknown; invite?: 
   if (!isKnownCounty(body.launchCounty)) return 'Kérjük, adja meg, melyik megyében keres szakértőt.';
   // Zárt megyéből is mehet kérés, ha az ügyfél csak online együttműködést kér (Gábor, 2026-12-14):
   // azt országosan ki tudjuk szolgálni, és a keresletet is építi.
-  if (!state.openCounties.includes(body.launchCounty) && body.remoteAccepted !== 'online') {
+  // Csak akkor, ha már legalább egy megye nyitva van (Gábor, 2026-12-14).
+  const onlineOk = body.remoteAccepted === 'online' && state.openCounties.length > 0;
+  if (!state.openCounties.includes(body.launchCounty) && !onlineOk) {
     return 'Ebben a megyében az ajánlatkérés még nem indult el. Iratkozzon fel, és értesítjük, amint elindul.';
   }
   return null;
