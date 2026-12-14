@@ -168,7 +168,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
         <div className="mx-auto max-w-[1100px] px-4">
           <SectionTitle
             title="Így néz ki a gyakorlatban"
-            intro="Az ajánlatkérő ellenőrzött szakemberek névtelen profilját és strukturált ajánlatát látja, a szakember pedig részletes igényt – a kapcsolatfelvételig mindkét fél névtelen."
+            intro="Az ajánlatkérő ellenőrzött szakemberek névtelen profilját és strukturált ajánlatát látja, a szakember pedig részletes igényt – a kapcsolatfelvételig alapesetben mindkét fél névtelen."
           />
           <HomeExamples />
         </div>

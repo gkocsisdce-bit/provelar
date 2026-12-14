@@ -435,7 +435,9 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
             <DialogDescription>
               {o?.provider?.revealed
                 ? 'Kapcsolatban vannak: az elérhetőségeket kicserélték.'
-                : 'Az ajánlattevő neve és elérhetősége a kapcsolatfelvétel után látszik – addig Ön is névtelen marad előtte.'}
+                : openOffer?.req?.taxNumber
+                  ? 'Az ajánlattevő neve és elérhetősége a kapcsolatfelvétel után látszik. Ön megosztotta az adószámát, így ő a vállalkozását már most azonosíthatja.'
+                  : 'Az ajánlattevő neve és elérhetősége a kapcsolatfelvétel után látszik – addig Ön is névtelen marad előtte.'}
             </DialogDescription>
           </DialogHeader>
           {o && (
