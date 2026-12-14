@@ -110,7 +110,16 @@ function buildSections(req: any): Section[] {
   const acc: Item[] = [];
   if (req?.isExisting != null) push(acc, 'Vállalkozás állapota', req.isExisting ? 'Működő vállalkozás' : 'Induló vállalkozás');
   push(acc, 'Cégforma', req?.companyForm);
-  push(acc, 'Adószám (az ügyfél megosztotta)', req?.taxNumber);
+  push(acc, 'Adószám (az ügyfél megosztotta)', req?.taxNumber ? (
+    <span className="flex flex-col">
+      <span>{req.taxNumber}</span>
+      <span className="text-xs font-normal text-muted-foreground">
+        Kérjük, a választása előtt ne keresse meg közvetlenül: kérdéseit a portál üzenetküldőjében teheti fel. Minden kérés után
+        visszajelzést kérünk az ügyféltől, és aki ezt a szabályt megszegi, kizárjuk a portálról. Így Ön sem kerül hátrányba azzal
+        szemben, aki elsőként telefonál.
+      </span>
+    </span>
+  ) : null);
   push(acc, 'Főtevékenység', req?.mainActivity);
   if (req?.isMainJob != null) push(acc, 'Jelleg', req.isMainJob ? 'Főállás' : 'Mellékállás');
   push(acc, 'Székhely / telephely', req?.officeLocation);

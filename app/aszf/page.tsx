@@ -115,16 +115,37 @@ export default function TermsPage() {
         kérésben megosztott, harmadik személyre (pl. saját ügyfelére) vonatkozó adatokért és azok jogszerű
         megosztásáért a kérést feladó Szolgáltató felel; csak az ajánlattételhez szükséges mértékű adatot ossza meg.
       </p>
-      <h3>5.4. Díjak, próbaidőszak</h3>
+      <h3>5.4. Díjak, díjmentes időszak</h3>
       <ul>
         <li>
-          Az ajánlattételhez érvényes előfizetés szükséges. Szakterületenként az első jóváhagyott Szolgáltatók
-          (jelenleg legfeljebb 20) 3 hónapos díjmentes próbaidőszakot kapnak.
+          Az ajánlattételhez érvényes előfizetés vagy díjmentes időszak szükséges. A jóváhagyott Szolgáltató díjmentes
+          időszakot kap, amely nem a jóváhagyással, hanem az első olyan ajánlatkéréssel kezdődik, amelyről a Platform
+          értesíti. A díjmentes időszak 3 hónap; az alapító Szolgáltatóknak 6 hónap.
         </li>
         <li>
-          Az előfizetési díjakat és a fizetési feltételeket a mindenkori díjszabás tartalmazza: <V>[kitöltendő]</V>.
-          A próbaidőszak lejárta után díjfizetési kötelezettség csak a Szolgáltató kifejezett megrendelése alapján
-          keletkezik.
+          Alapító az a Szolgáltató, aki székhelye megyéjében, valamelyik szakterületén a Platformon közzétett megyei
+          célszámon belül regisztrált (a sorrendet a regisztráció időpontja határozza meg). Az alapítói jogállás a
+          jóváhagyáskor dől el, és utólag nem szűnik meg.
+        </li>
+        <li>
+          Ajánlás: minden olyan ajánlásért, amelynek alapján az ajánlott Szolgáltatót jóváhagyjuk, az ajánló Szolgáltató
+          +1 hónap díjmentes használatot kap, összesen legfeljebb 12 hónapot. Ha az ajánló már előfizető, az előfizetése
+          hosszabbodik meg. Ajánló csak az ajánlottnál korábban regisztrált Szolgáltató lehet.
+        </li>
+        <li>
+          Az előfizetési díj havonta 5 000 Ft + ÁFA vagy évente 50 000 Ft + ÁFA, egy díj minden szakterületre. Az alapító
+          Szolgáltató az induló díjat fizeti mindaddig, amíg előfizetése megszakítás nélkül fennáll (alapítói árgarancia).
+        </li>
+        <li>
+          A díjmentes időszak lejárta után díjfizetési kötelezettség csak a Szolgáltató kifejezett megrendelése alapján
+          keletkezik. A megrendelt előfizetés a választott időszak végén automatikusan megújul, amíg a Szolgáltató le nem
+          mondja; a lemondás a már kifizetett időszak végén lép hatályba. Éves előfizetés megújulása előtt legalább 30 nappal
+          értesítést küldünk. Sikertelen díjterhelés esetén 3 napos türelmi idő után az előfizetés szünetel.
+        </li>
+        <li>
+          Lejárt vagy szüneteltetett előfizetés mellett a Szolgáltató bejelentkezhet, profilját és korábbi ajánlatait
+          megtekintheti, új ajánlatkérést azonban nem kap és ajánlatot nem tehet. Adatait egy évig megőrizzük, így
+          előfizetését folytathatja.
         </li>
       </ul>
 
@@ -132,6 +153,10 @@ export default function TermsPage() {
       <ul>
         <li>valótlan adatok, más személy vagy engedély adatainak megadása;</li>
         <li>a Platform megkerülésére irányuló tömeges megkeresés, kéretlen reklám küldése a felhasználóknak;</li>
+        <li>
+          az ajánlatkérő közvetlen megkeresése (telefonon, e-mailben vagy más módon) a Platformon kívül, mielőtt az
+          ajánlatkérő a Platformon kapcsolatba lépett volna a Szolgáltatóval, akkor is, ha az ajánlatkérő megosztotta az
+          adószámát; az ajánlatkérő kérdéseit a Platform üzenetküldőjében lehet feltenni;</li>
         <li>jogsértő, megtévesztő vagy mások jó hírnevét sértő tartalom közzététele;</li>
         <li>a Platform működésének megzavarása, jogosulatlan hozzáférés kísérlete.</li>
       </ul>

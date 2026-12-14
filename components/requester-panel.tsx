@@ -256,6 +256,7 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-4">
+                    {req.taxNumber && <DirectContactReport requestId={req.id} />}
                     {!closed && offers.length > 0 && (() => {
                       const left = Math.max(0, req.contactLimit - req.contactsUsed);
                       return (
@@ -610,6 +611,42 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
           )}
         </DialogContent>
       </Dialog>
+    </div>
+  );
+}
+
+// Ha az ügyfél megosztotta az adószámát: jelezheti, ha egy ajánlattevő a választása előtt a portálon kívül megkereste.
+function DirectContactReport({ requestId }: { requestId: string }) {
+  const [open, setOpen] = useState(false);
+  const [note, setNote] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+  if (done) return <p className="text-xs text-muted-foreground">Köszönjük a jelzést, kivizsgáljuk.</p>;
+  if (!open)
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-primary">
+        Egy ajánlattevő a választása előtt közvetlenül megkereste? Jelezze nekünk.
+      </button>
+    );
+  const send = async () => {
+    setBusy(true);
+    try {
+      const r = await fetch(`/api/service-requests/${requestId}/report-contact`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ note }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) toast.error(d?.error || 'Hiba történt');
+      else setDone(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="rounded border p-3 space-y-2 text-sm">
+      <p>Ki és hogyan kereste meg (telefon, e-mail)? A szakembereknek a választás előtt csak a portál üzenetküldőjében szabad kérdezniük.</p>
+      <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={2000} className="w-full rounded border bg-background p-2 text-sm" />
+      <div className="flex gap-2">
+        <button type="button" disabled={busy || note.trim().length < 5} onClick={send} className="rounded bg-primary px-3 py-1.5 text-primary-foreground disabled:opacity-50">Elküldöm</button>
+        <button type="button" onClick={() => setOpen(false)} className="rounded border px-3 py-1.5">Mégse</button>
+      </div>
     </div>
   );
 }
