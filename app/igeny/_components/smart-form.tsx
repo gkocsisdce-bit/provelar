@@ -17,11 +17,13 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Calendar } from '@/components/ui/calendar';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { ChevronLeft, ChevronRight, CalendarIcon, Send, ArrowLeft } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CalendarIcon, Send, ArrowLeft, Lock } from 'lucide-react';
 import { toast } from 'sonner';
 import { NewPasswordFields, PasswordInput } from '@/components/password-fields';
 import { passwordOk } from '@/lib/password-policy';
 import { MatchPreviewBox } from './match-preview-box';
+import { RequestDetails } from '@/components/request-details';
+import { previewRequests } from '@/lib/request-preview';
 import {
   type Opt,
   INVOICE_BANDS, BANK_BANDS, PAYROLL_NEED, VAT_FREQUENCY, REPORT_TYPES, INVENTORY_OPTS, CASH_DESK_OPTS, DOC_FORMAT_OPTS, SWITCH_REASONS,
@@ -316,6 +318,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         keys.push('description', 'deadline');
       }
     }
+    keys.push('review');
     if (!isLoggedIn) keys.push('registration');
     return keys;
   };
@@ -379,6 +382,47 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       return { ...prev, details: { ...(prev.details ?? {}), [k]: cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v] } };
     });
   const has = (k: string) => { const v = det(k); return Array.isArray(v) ? v.length > 0 : v !== undefined && v !== null && v !== ''; };
+
+  // ---- Ellenőrzés beküldés előtt: így látják a szakemberek ----
+  function renderReviewStep() {
+    const groups = previewRequests(form);
+    const jumpTo = (key: string) => {
+      const i = stepKeys.indexOf(key);
+      if (i >= 0) setStep(i + 1);
+    };
+    const editKey = (k: string) =>
+      k === 'law' || k === 'lawform' ? (stepKeys.includes('lawyerCase') ? 'lawyerCase' : 'description')
+      : k === 'aud' ? (stepKeys.includes('auditInfo') ? 'auditInfo' : 'description')
+      : stepKeys.includes('acctWork') ? 'acctWork' : stepKeys.includes('taxTask') ? 'taxTask' : 'description';
+    const title = (cats: string[]) =>
+      cats.length === 2 ? 'könyvelők és adótanácsadók' : cats[0] === 'ACCOUNTANT' ? 'könyvelők' : cats[0] === 'TAX_ADVISOR' ? 'adótanácsadók' : cats[0] === 'AUDITOR' ? 'könyvvizsgálók' : 'ügyvédek';
+    return (
+      <div className="space-y-5">
+        <Label className="text-base font-semibold">Ellenőrzés beküldés előtt</Label>
+        <p className="text-sm text-muted-foreground">
+          Pontosan így látják kérését a szakemberek. {groups.length > 1 ? 'Minden szakterület csak a neki szóló adatokat kapja meg.' : ''} Ha valamit módosítana, a „Módosítás” gombbal visszaléphet.
+        </p>
+        {groups.map((g) => (
+          <div key={g.key} className="rounded-lg border p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="font-semibold">Így látják a {title(g.categories)}</p>
+              <Button type="button" variant="outline" size="sm" onClick={() => jumpTo(editKey(g.key))}>Módosítás</Button>
+            </div>
+            {g.description && <p className="text-sm whitespace-pre-wrap">{g.description}</p>}
+            <RequestDetails req={g.req} />
+          </div>
+        ))}
+        <div className="rounded-lg border border-dashed p-4 text-sm">
+          <p className="flex items-center gap-1.5 font-semibold"><Lock className="h-4 w-4" aria-hidden /> Csak a kapcsolatfelvétel után látják</p>
+          <p className="mt-1 text-muted-foreground">
+            Az Ön neve, e-mail-címe és telefonszáma{form.shareTaxChoice === 'NO' || !form.shareTaxNumber ? ' (adószámát nem osztotta meg, azt nem kapják meg)' : ''}.
+            Ezeket csak az a szakember kapja meg, akivel Ön kapcsolatba lép.
+          </p>
+        </div>
+      </div>
+    );
+  }
+
   // ---- Bővített kérdések: közös megjelenítők (a komponensek a SmartForm-on kívül vannak, hogy gépeléskor ne épüljenek újra) ----
   const cr = (k: string, label: string, opts: Opt[], required = false, hint?: string) => (
     <ChoiceRow idp={k} label={label} opts={opts} required={required} hint={hint} value={det(k) ?? ''} onChange={(v) => setDet(k, v)} />
@@ -666,6 +710,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'auditInfo': return renderAuditInfoStep();
       case 'lawyerCase': return renderLawyerCaseStep();
       case 'deadline': return renderDeadlineStep();
+      case 'review': return renderReviewStep();
       case 'registration': return renderRegistrationStep();
       default: return null;
     }
