@@ -32,7 +32,7 @@ export function Header() {
       <div className={`mx-auto flex max-w-[1200px] items-center justify-between px-4 transition-[height] duration-200 h-16 ${scrolled ? 'md:h-16' : 'md:h-20'}`}>
         <Link href="/" className="flex items-center gap-2.5" aria-label={BRAND_NAME}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className={`w-auto transition-[height] duration-200 h-10 ${scrolled ? 'md:h-10' : 'md:h-12'}`} />
+          <img src="/logo-mark-light-bold.svg" alt="" aria-hidden="true" className={`w-auto transition-[height] duration-200 h-10 ${scrolled ? 'md:h-10' : 'md:h-12'}`} />
           <span className={`font-display font-semibold text-[#F4F5EF] transition-[font-size] duration-200 text-lg ${scrolled ? 'md:text-lg' : 'md:text-xl'}`}>{BRAND_NAME}</span>
         </Link>
 

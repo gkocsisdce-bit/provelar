@@ -251,3 +251,9 @@
 - Második kör: ha 48 órán belül 3-nál kevesebb ajánlat jött, a sorban következő N is megkapja, egyszer (ServiceRequest.secondRoundAt, ütemezett feladat).
 - Lefedettségjelző: új ok „forgó elosztás”. ÁSZF 5.2 kiegészítve.
 - Kezdőlap (szakértőknek) és regisztráció 1. lépés: „Miben más a ProVelar?” – nem tömeges kiküldés, nem közvetítő, csak akkor fizet, ha kap kérést, a saját árán ajánl.
+
+## 2026-12-15 – Logó
+- Alap: nagyobb rés a P és a V között (logo.svg, logo-light.svg, logo-mark.svg, logo-mark-light.svg).
+- Vastagabb gyűrűs változat mindegyikből (*-bold.svg): a gyűrű mért vastagságprofilja 1,8-szorosra növelve, az elvékonyodó végek és a rések megtartásával.
+- Kis méretben a vastag változat: fejléc, alkalmazásikonok (icon-192/512, apple-touch-icon-v3), e-mail-logó. Böngészőfül-ikon: favicon-v4 (új név a gyorsítótár miatt), og-image újragenerálva.
+- Generátor: deploy/design/logo-build.py (forrás: deploy/design/src/).
