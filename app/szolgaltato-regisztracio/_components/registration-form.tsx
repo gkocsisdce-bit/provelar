@@ -472,6 +472,12 @@ export function ProfessionalRegistrationForm() {
           </>
         )}
         <CardTitle className="font-display text-xl">Szolgáltatói regisztráció</CardTitle>
+        {step === 1 && (
+          <p className="mt-2 text-sm text-muted-foreground">
+            Adatai nem kerülnek nyilvános névsorba: név nélküli profilját is csak az az ügyfél látja, akinek ajánlatot ad.
+            Kapcsolatfelvételi adatait csak akkor kapja meg az ügyfél, ha Ön ajánlatot ad, és Ön a kiválasztott legjobb 3 szolgáltató között van.
+          </p>
+        )}
         <div className="mt-3">
           <div className="flex justify-between text-sm text-muted-foreground mb-1">
             <span>{step}. lépés / {totalSteps}</span>
