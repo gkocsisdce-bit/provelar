@@ -10,14 +10,10 @@ export function Footer() {
     <footer className="section-dark mt-auto">
       <div className="mx-auto max-w-[1200px] px-4 py-10">
         <div className="flex flex-col items-center gap-6 md:flex-row md:items-start md:justify-between">
-          <div className="flex flex-col items-center gap-1 md:items-start">
-            <div className="flex items-center gap-2">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="h-9 w-auto" />
-              <span className="font-display text-lg font-semibold">{BRAND_NAME}</span>
-            </div>
-            <span className="text-xs text-[#F4F5EF]/60">{t('brand.tagline')}</span>
-          </div>
+          <Link href="/" className="block" aria-label={`${BRAND_NAME} – ${t('brand.tagline')}`}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo-light.svg" alt={`${BRAND_NAME} – ${t('brand.tagline')}`} className="h-32 w-auto md:h-36" />
+          </Link>
           <nav className="flex flex-col items-center gap-1 sm:flex-row sm:gap-6">
             {[
               ['/aszf', 'ÁSZF'],

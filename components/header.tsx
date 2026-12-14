@@ -5,12 +5,10 @@ import { useSession, signOut } from 'next-auth/react';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { User, LogOut, LayoutDashboard, Menu, X } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { BRAND_NAME } from '@/lib/brand';
-import { useT } from '@/components/i18n-provider';
 
 export function Header() {
-  const t = useT();
   // Kijelentkezés után a böngésző maga navigál a főoldalra (relatív cím), így a proxy mögött
   // futó szerver belső címe (localhost:3000) nem kerülhet az átirányításba.
   const logout = async () => {
@@ -19,18 +17,23 @@ export function Header() {
   };
   const { data: session } = useSession();
   const [mobileOpen, setMobileOpen] = useState(false);
+  // Desktopon nagyobb logó; görgetéskor visszaméreteződik.
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   const role = (session?.user as any)?.role;
 
   return (
     <header className="section-dark sticky top-0 z-50 w-full border-b border-white/10">
-      <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-4">
-        <Link href="/" className="flex items-center gap-2">
+      <div className={`mx-auto flex max-w-[1200px] items-center justify-between px-4 transition-[height] duration-200 h-16 ${scrolled ? 'md:h-16' : 'md:h-20'}`}>
+        <Link href="/" className="flex items-center gap-2.5" aria-label={BRAND_NAME}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="h-10 w-auto" />
-          <span className="flex flex-col leading-tight">
-            <span className="font-display text-lg font-semibold text-[#F4F5EF]">{BRAND_NAME}</span>
-            <span className="hidden sm:block text-xs text-[#F4F5EF]/65">{t('brand.tagline')}</span>
-          </span>
+          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className={`w-auto transition-[height] duration-200 h-10 ${scrolled ? 'md:h-10' : 'md:h-12'}`} />
+          <span className={`font-display font-semibold text-[#F4F5EF] transition-[font-size] duration-200 text-lg ${scrolled ? 'md:text-lg' : 'md:text-xl'}`}>{BRAND_NAME}</span>
         </Link>
 
         {/* Desktop nav */}
