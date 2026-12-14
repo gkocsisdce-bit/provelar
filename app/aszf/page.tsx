@@ -122,8 +122,8 @@ export default function TermsPage() {
           az adott szakterületen legalább egy, a Szolgáltató saját beállításainak megfelelő ajánlatkérésről értesítette. Az
           ajánlatkérés nélküli hónap díjmentes. Egy szakterület díja havonta legfeljebb egyszer jár, a díj független attól, hogy a
           Szolgáltató tett-e ajánlatot, illetve kapott-e megbízást. A szakterületenkénti díjakat a Platform a regisztráció során, a választott szakterületekre, valamint a Szolgáltató felületén közli.
-          Az alapító Szolgáltató a csatlakozásakor érvényes díjat fizeti mindaddig, amíg tagsága megszakítás nélkül fennáll
-          (alapítói árgarancia).
+          Az alapító Szolgáltató a díjmentes időszaka kezdetétől számított 3 évig a csatlakozásakor érvényes alapítói díjat fizeti,
+          ha tagsága ezalatt megszakítás nélkül fennáll (alapítói árgarancia); ezt követően a mindenkori díj érvényes.
         </li>
         <li>
           Díjmentes időszak: a jóváhagyott Szolgáltató díjmentes időszakot kap, amely nem a jóváhagyással, hanem az első olyan
