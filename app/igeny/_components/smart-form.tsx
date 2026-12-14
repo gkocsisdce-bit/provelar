@@ -395,7 +395,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       : k === 'aud' ? (stepKeys.includes('auditInfo') ? 'auditInfo' : 'description')
       : stepKeys.includes('acctWork') ? 'acctWork' : stepKeys.includes('taxTask') ? 'taxTask' : 'description';
     const title = (cats: string[]) =>
-      cats.length === 2 ? 'könyvelők és adótanácsadók' : cats[0] === 'ACCOUNTANT' ? 'könyvelők' : cats[0] === 'TAX_ADVISOR' ? 'adótanácsadók' : cats[0] === 'AUDITOR' ? 'könyvvizsgálók' : 'ügyvédek';
+      cats.length === 2 ? 'a könyvelők és adótanácsadók' : cats[0] === 'ACCOUNTANT' ? 'a könyvelők' : cats[0] === 'TAX_ADVISOR' ? 'az adótanácsadók' : cats[0] === 'AUDITOR' ? 'a könyvvizsgálók' : 'az ügyvédek';
     return (
       <div className="space-y-5">
         <Label className="text-base font-semibold">Ellenőrzés beküldés előtt</Label>
@@ -405,7 +405,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         {groups.map((g) => (
           <div key={g.key} className="rounded-lg border p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-semibold">Így látják a {title(g.categories)}</p>
+              <p className="font-semibold">Így látják {title(g.categories)}</p>
               <Button type="button" variant="outline" size="sm" onClick={() => jumpTo(editKey(g.key))}>Módosítás</Button>
             </div>
             {g.description && <p className="text-sm whitespace-pre-wrap">{g.description}</p>}
