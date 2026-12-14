@@ -38,7 +38,9 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [x] Alapító (2026-12-13): a székhelye megyéjében bármelyik szakterületén a megyei célon belül regisztrált (sorrend: regisztráció időpontja); jóváhagyáskor dől el, utólag nem vész el. A regisztráció pontos ideje (másodpercre) az admin Felhasználók listán és a CSV-ben – a korai támogatók későbbi külön elismeréséhez.
 - [x] Nyitási minimum és megyei cél (= alapítói helyek), sorrend könyvelő-adótanácsadó-könyvvizsgáló-ügyvéd: Budapest 9-3-3-6 / 15-9-6-15; Pest megye 5-2-1-3 / 10-6-4-10; többi megye 3-1-1-2 / 5-3-2-5. Könyvelőnél vidéken 1, Bp-en és Pest megyében a minimum harmada online, országos könyvelővel is betölthető. Admin Indulás fülön állítható, és jelzi: minimum alatt / nyitható / cél elérve.
 - [ ] Meghívó jutalom: meghívott, jóváhagyott szakemberenként +1 hónap a meghívónak (javaslat, Gábor még nem hagyta jóvá).
-- [ ] Előfizetési díj: javaslat 5 900 Ft + ÁFA/hó, 59 000 Ft/év, alapítóknak −30%, egy díj minden szakterületre – véglegesíteni. Nyitott még: folytonossági kedvezmény (Y%), a lejárat után elérhetetlen funkciók listája.
+- [x] Előfizetési díj (2026-12-14): 5 000 Ft + ÁFA/hó, 50 000 Ft + ÁFA/év (2 hónap ajándék), egy díj minden szakterületre. Alapítói árgarancia: az alapító az induló áron marad, amíg megszakítás nélkül előfizető (a korábbi −30% helyett). Automatikus megújulás, bármikor lemondható (a kifizetett időszak végéig érvényes); éves megújulás előtt 30 nappal levél; sikertelen terhelésnél újrapróbálás, levél, 3 nap türelmi idő. Lejárat után: belép, látja a profilját és korábbi ajánlatait, de új megkeresést nem kap és ajánlatot nem ad; adatai 1 évig megmaradnak.
+- [ ] Levél az ingyenes időszak lejárta előtt 14 nappal: első díj dátuma + ajánlási felhívás (+1 hónap/jóváhagyott ajánlás).
+- [x] Célközönség (Gábor, 2026-12-14): magasan képzett szakemberek (könyvvizsgálat, adó, jog; könyvelők közül az összetett cégeket kiszolgálók). Ügyfélkör szerinti párosítás kész a tesztoldalon.
 
 ## Indulási kapu (kész, élesítésre vár)
 - [x] Megyénkénti indulás, feliratkozás, meghívó link, admin Indulás fül, élő illesztési jelzés, admin-riasztás.
