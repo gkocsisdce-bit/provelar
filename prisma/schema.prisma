@@ -220,6 +220,10 @@ model Professional {
   referralEmail       String?
   referralCreditedAt  DateTime?
   referralMonths      Int                 @default(0)
+  // „+1 díjmentes hónap” (Gábor, 2026-12-14): a jóváírt díjmentes hónapok közül felhasznált hónapok (ÉÉÉÉ-HH). Egy ilyen
+  // hónapban a szolgáltató egyik szakterületéért sem fizet. Jóváírás: ajánlás (max. 12), később szakmai cikk (max. 3/év).
+  freeMonths          String[]            @default([])
+  articleMonths       Int                 @default(0)
   riskFlag            Boolean             @default(false)
   riskFlagReason      String?
   rejectionReason     String?
@@ -667,6 +671,7 @@ model MonthlyCharge {
   category        String
   priceNet        Int
   status          String       @default("DUE")
+  freeReason      String?      // TRIAL: díjmentes időszak | CREDIT: jóváírt díjmentes hónap (ajánlás, cikk)
   firstDeliveryAt DateTime
   paidAt          DateTime?
   createdAt       DateTime     @default(now())

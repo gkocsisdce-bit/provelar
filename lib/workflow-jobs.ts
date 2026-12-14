@@ -262,9 +262,9 @@ async function trialEndNotices(now: Date): Promise<number> {
     const market = prof.user?.market ?? prof.country ?? 'HU';
     const left = Math.max(0, 12 - (prof.referralMonths ?? 0));
     await mailProvider(prof, 'Hamarosan lejár a díjmentes időszaka', [
-      `Díjmentes időszaka hamarosan lejár. Utolsó díjmentes nap: ${end}. Az első előfizetési díj ezután esedékes; a megrendelés módjáról külön levélben tájékoztatjuk. Vezérlőpult: ${link(market, '/szolgaltato')}`,
+      `Díjmentes időszaka hamarosan lejár. Utolsó díjmentes nap: ${end}. Ezután díjat csak azokban a hónapokban fizet, amelyekben ajánlatkérést kap, és csak azokért a szakterületeiért, amelyekre kérést kapott. A díjtáblát és a havi összesítőt a vezérlőpulton látja: ${link(market, '/szolgaltato')}`,
       left > 0
-        ? `Ha ajánlja a portált kollégáinak, minden jóváhagyott ajánlásáért +1 hónap díjmentes használatot biztosítunk Önnek (még ${left} hónap érhető el).${code ? ` Meghívó linkje: ${marketUrl(market, `/szolgaltato-regisztracio?ajanlo=${code}`)}` : ''}`
+        ? `Ha ajánlja a portált kollégáinak, minden jóváhagyott ajánlásáért +1 díjmentes hónapot írunk jóvá (még ${left} érhető el).${code ? ` Meghívó linkje: ${marketUrl(market, `/szolgaltato-regisztracio?ajanlo=${code}`)}` : ''}`
         : 'Köszönjük, hogy ajánlásaival már a teljes 12 hónapot megszerezte.',
     ]).catch((e) => console.error('trial end notice failed:', e));
     n++;
@@ -301,7 +301,7 @@ async function monthlySummaries(now: Date): Promise<number> {
     const market = prof.user?.market ?? prof.country ?? 'HU';
     const lines = list.map((c) => {
       const area = CATEGORY_MAP[c.category] ?? c.category;
-      if (c.status === 'FREE') return `• ${area}: kapott ajánlatkérést – díjmentes időszakban, nem fizet.`;
+      if (c.status === 'FREE') return `• ${area}: kapott ajánlatkérést – ${c.freeReason === 'CREDIT' ? 'jóváírt díjmentes hónap' : 'díjmentes időszakban'}, nem fizet.`;
       if (c.status === 'PAID') return `• ${area}: kapott ajánlatkérést – ${priceText(c.priceNet)}, már kifizetve (ajánlatadáskor).`;
       return `• ${area}: kapott ajánlatkérést – ${priceText(c.priceNet)}.`;
     });

@@ -3,7 +3,8 @@ import { sendNotificationEmail } from '@/lib/notifications';
 import { BRAND_NAME } from '@/lib/brand';
 import { marketUrl } from '@/lib/markets';
 
-// Ajánlási rendszer: jóváhagyott ajánlásonként +1 hónap díjmentes használat az ajánlónak, összesen legfeljebb 12 hónap.
+// Ajánlási rendszer: jóváhagyott ajánlásonként +1 díjmentes hónap az ajánlónak, összesen legfeljebb 12. A díjmentes hónap
+// egy olyan hónap, amelyben egyébként fizetne: abban egyik szakterületéért sem fizet (lib/matching useFreeMonthCredit).
 export const REFERRAL_MAX_MONTHS = 12;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // összetéveszthető karakterek nélkül
 
@@ -62,11 +63,6 @@ export async function attachReferral(prof: { id: string; userId: string; created
   else if (email) await prisma.professional.update({ where: { id: prof.id }, data: { referralEmail: email } });
 }
 
-function addMonths(d: Date, n: number): Date {
-  const x = new Date(d);
-  x.setMonth(x.getMonth() + n);
-  return x;
-}
 
 /**
  * Jóváírás az ajánlónak, amikor az ajánlott szolgáltatót jóváhagyjuk. Egyszer fut ajánlásonként.
@@ -89,24 +85,6 @@ export async function creditReferral(referredId: string): Promise<boolean> {
   });
   if (!referrer || referrer.referralMonths >= REFERRAL_MAX_MONTHS) return false;
 
-  const sub = referrer.subscription;
-  const now = new Date();
-  if (sub) {
-    if (sub.status === 'TRIAL' && !sub.trialEnd && !sub.trialStartedAt) {
-      await prisma.subscription.update({ where: { id: sub.id }, data: { trialMonths: (sub.trialMonths ?? 3) + 1 } });
-    } else {
-      const base = sub.endDate.getTime() > now.getTime() ? sub.endDate : now;
-      const end = addMonths(base, 1);
-      await prisma.subscription.update({
-        where: { id: sub.id },
-        data: {
-          endDate: end,
-          ...(sub.status === 'TRIAL' ? { trialEnd: end } : {}),
-          ...(sub.status === 'GRACE' ? { status: 'ACTIVE', graceEndDate: null } : {}),
-        },
-      });
-    }
-  }
   const months = referrer.referralMonths + 1;
   await prisma.professional.update({ where: { id: referrer.id }, data: { referralMonths: months } });
 
@@ -120,7 +98,7 @@ export async function creditReferral(referredId: string): Promise<boolean> {
       body: `
         <p>Kedves ${referrer.user.name || 'Szolgáltató'}!</p>
         <p>Az Ön ajánlására csatlakozott kollégáját jóváhagytuk. Köszönjük, hogy ajánlotta a ${BRAND_NAME}-t.</p>
-        <p>Önnek <strong>+1 hónap díjmentes használatot</strong> biztosítunk. Eddig összesen ${months} hónapot kapott ajánlásaiért${left > 0 ? `, további ${left} hónap érhető el` : ', ezzel elérte a 12 hónapot'}.</p>
+        <p>Önnek <strong>+1 díjmentes hónapot</strong> írtunk jóvá: egy olyan hónapban, amelyben egyébként fizetne, egyik szakterületéért sem számítunk fel díjat. A jóváírt hónapok a díjmentes időszak után, sorban használódnak fel. Eddig összesen ${months} díjmentes hónapot kapott ajánlásaiért${left > 0 ? `, további ${left} érhető el` : ', ezzel elérte a 12 hónapot'}.</p>
         <p>A részleteket a vezérlőpulton látja: <a href="${link}">${link}</a></p>
         <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
       `,

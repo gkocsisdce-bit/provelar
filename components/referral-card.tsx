@@ -47,20 +47,20 @@ export function ReferralCard() {
       </CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p>
-          Minden jóváhagyott ajánlásáért <strong>+1 hónap díjmentes használatot</strong> biztosítunk Önnek, összesen legfeljebb {max} hónapot.
-          Ha már előfizető, az előfizetése hosszabbodik meg.
+          Minden jóváhagyott ajánlásáért <strong>+1 díjmentes hónapot</strong> írunk jóvá Önnek, összesen legfeljebb {max}-t. Díjmentes hónap: egy olyan
+          hónap, amelyben egyébként fizetne, de egyik szakterületéért sem számítunk fel díjat.
         </p>
         <p>
-          {d.isFounder ? 'Az alapítói kedvezménnyel' : 'A díjmentes időszakkal'} együtt így akár <strong>{total} hónapig</strong> teljesen ingyen
-          használhatja a portál minden funkcióját.
+          {d.isFounder ? 'Az alapítói díjmentes időszakkal' : 'A díjmentes időszakkal'} együtt így akár <strong>{total} olyan hónapban</strong> kaphat
+          ajánlatkérést díj nélkül.
         </p>
         <div className="flex flex-wrap gap-2">
           <Input readOnly value={d.link} className="min-w-[240px] flex-1 font-mono text-xs" onFocus={(e: any) => e.target.select()} aria-label="Meghívó link" />
           <Button size="sm" variant="outline" onClick={copy}><Copy className="mr-1 h-4 w-4" />Másolás</Button>
         </div>
         <p className="text-muted-foreground">
-          Eddig {d.approved ?? 0} jóváhagyott ajánlás, {earned} hónap jóváírva
-          {earned < max ? `, további ${max - earned} hónap érhető el.` : ': elérte a 12 hónapot. Köszönjük!'}
+          Eddig {d.approved ?? 0} jóváhagyott ajánlás, {earned} díjmentes hónap jóváírva
+          {earned < max ? `, további ${max - earned} érhető el.` : ': elérte a 12-t. Köszönjük!'}
         </p>
       </CardContent>
     </Card>

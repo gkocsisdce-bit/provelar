@@ -4,7 +4,7 @@ import { CATEGORY_MAP } from '@/lib/constants';
 import { isEligible, matchingCategories, type EligibilityRequest } from '@/lib/eligibility';
 import { reachOf } from '@/lib/geo';
 import { monthKey, priceNetFor } from '@/lib/pricing';
-import { isSubscriptionActive } from '@/lib/subscription';
+import { isInFreePeriod, isSubscriptionActive } from '@/lib/subscription';
 import { BRAND_NAME } from '@/lib/brand';
 import { marketUrl } from '@/lib/markets';
 
@@ -32,13 +32,37 @@ export async function recordDelivery(req: MatchableRequest, prof: any, categorie
     skipDuplicates: true,
   });
   const month = monthKey(now);
+  let freeReason: string | null = inFreePeriod ? 'TRIAL' : null;
+  if (!freeReason) freeReason = (await useFreeMonthCredit(prof.id, month)) ? 'CREDIT' : null;
   for (const category of categories) {
     await prisma.monthlyCharge.upsert({
       where: { professionalId_month_category: { professionalId: prof.id, month, category } },
       update: {},
-      create: { professionalId: prof.id, month, category, priceNet: priceNetFor(category), status: inFreePeriod ? 'FREE' : 'DUE', firstDeliveryAt: now },
+      create: { professionalId: prof.id, month, category, priceNet: priceNetFor(category), status: freeReason ? 'FREE' : 'DUE', freeReason, firstDeliveryAt: now },
     });
   }
+}
+
+/**
+ * „+1 díjmentes hónap”: ha a hónap már jóváírt díjmentes hónap, vagy van fel nem használt jóváírása, a hónap minden
+ * szakterületére díjmentes. A jóváírás a díjmentes időszak után, az első díjköteles hónapokban használódik fel, sorban.
+ * A hónap már rögzített, még ki nem fizetett díjtételei is díjmentessé válnak.
+ */
+export async function useFreeMonthCredit(professionalId: string, month: string): Promise<boolean> {
+  const p = await prisma.professional.findUnique({ where: { id: professionalId }, select: { freeMonths: true, referralMonths: true, articleMonths: true } });
+  if (!p) return false;
+  if (p.freeMonths.includes(month)) return true;
+  if ((p.referralMonths ?? 0) + (p.articleMonths ?? 0) - p.freeMonths.length <= 0) return false;
+  const claimed = await prisma.professional.updateMany({
+    where: { id: professionalId, NOT: { freeMonths: { has: month } }, freeMonths: { equals: p.freeMonths } },
+    data: { freeMonths: { push: month } },
+  });
+  if (!claimed.count) {
+    const again = await prisma.professional.findUnique({ where: { id: professionalId }, select: { freeMonths: true } });
+    return !!again?.freeMonths.includes(month);
+  }
+  await prisma.monthlyCharge.updateMany({ where: { professionalId, month, status: 'DUE' }, data: { status: 'FREE', freeReason: 'CREDIT' } });
+  return true;
 }
 
 async function alertAdminsUnreached(reqs: MatchableRequest[]) {
@@ -115,7 +139,7 @@ export async function notifyMatchingProfessionals(
       const sub = prof.subscription;
       if (sub && sub.status === 'TRIAL' && !sub.trialStartedAt && !sub.trialEnd) {
         const now = new Date();
-        const months = sub.trialMonths ?? 3;
+        const months = sub.trialMonths ?? 1;
         const end = new Date(now);
         end.setMonth(end.getMonth() + months);
         const started = await prisma.subscription.updateMany({
@@ -127,8 +151,8 @@ export async function notifyMatchingProfessionals(
           trialLine = `<p>Ez az első megkeresése a portálon: ezzel elindult ${months} hónapos ingyenes időszaka, amely ${endText}-ig tart.</p>`;
         }
       }
-      // Díjmentes időszakban (TRIAL) a havi díjtétel FREE; egyébként fizetendő.
-      const inFree = sub?.status === 'TRIAL';
+      // Díjmentes időszakban a havi díjtétel FREE; egyébként fizetendő (vagy jóváírt díjmentes hónap).
+      const inFree = trialLine !== '' || isInFreePeriod(sub);
       for (const h of hits) {
         await recordDelivery(h.req, prof, h.cats, inFree).catch((e) => console.error('recordDelivery failed:', e));
       }

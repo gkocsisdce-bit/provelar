@@ -4,7 +4,8 @@ import { countyOf, normalizeCity } from '@/lib/geo';
 import { TARGET_CATS, groupOf, parseTargets } from '@/lib/launch-targets';
 import { getMarketConfig } from '@/lib/markets';
 
-export const FOUNDER_TRIAL_MONTHS = 6;
+// Díjmentes időszak az első értesített kéréstől (Gábor, 2026-12-14): alapítónak 3 hónap, másoknak 1 hónap (lib/markets).
+export const FOUNDER_TRIAL_MONTHS = 3;
 /** Amíg az ingyenes időszak nem indult el, az előfizetés lejárata ez a távoli dátum (aktívnak számít, kaphat megkeresést). */
 export const TRIAL_NOT_STARTED_END = new Date('2099-12-31T23:00:00Z');
 

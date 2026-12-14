@@ -239,3 +239,9 @@
 - **Lefedettségjelző** a szolgáltatói vezérlőpulton: az elmúlt 30 napban a környékéről (online, vagy személyes 50 km-en / a saját körzetén belül) hány kérés érkezett a szakterületein, ebből hány jutott el hozzá, és ami nem, annak oka.
 - **Működési mutatók** az admin Statisztika fülön: havonta, szakmánként kérés, kiküldés, aktív szolgáltatók és arány, kérés → ajánlat, ajánlat → kapcsolat, megbízás, megtartás.
 - **ÁFA:** az üzemeltető alanyi adómentes, a díjszövegekből kikerült a „+ ÁFA” (lib/pricing OPERATOR_VAT_EXEMPT).
+
+## 2026-12-14 – Díjmentességek új szabályai
+- Díjmentes időszak az első értesített kéréstől: alapítónak 3 hónap (korábban 6), másoknak 1 hónap (korábban 3). Régi tagoknál a jóváhagyáskor rögzített hossz marad.
+- A díjmentes időszak után a tag továbbra is kap kérést (díjköteles); a „lejárt előfizetés” a régi modellből megszűnt (lib/subscription).
+- „+1 díjmentes hónap” az ajánlásért (max. 12): egy olyan hónap, amelyben egyébként fizetne – minden szakterületére díjmentes, sorban használódik fel (Professional.freeMonths, MonthlyCharge.freeReason). Előkészítve a szakmai cikkért járó hónapokhoz is (Professional.articleMonths).
+- ÁSZF 5.4 átírva az aktív hónapos díjmodellre (ügyvédi átnézésre), benne a jogutódra átruházás.

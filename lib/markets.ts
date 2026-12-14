@@ -60,7 +60,7 @@ export const MARKETS: Record<MarketCode, MarketConfig> = {
     tagline: 'könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd egy helyen',
     categories: ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR', 'LAWYER'],
     trialQuotaPerCategory: 20,
-    trialMonths: 3,
+    trialMonths: 1,
     live: true,
     acceptsCrossBorder: false,
     contactLimitPerRequest: Number(env('CONTACT_LIMIT_HU') || 3),

@@ -203,7 +203,7 @@ export async function GET() {
         licenses: true,
         subscription: true,
         // E havi díjtételek szakterületenként (átláthatóság: miért és mennyit fizet ebben a hónapban).
-        monthlyCharges: { where: { month: monthKey() }, select: { category: true, priceNet: true, status: true } },
+        monthlyCharges: { where: { month: monthKey() }, select: { category: true, priceNet: true, status: true, freeReason: true } },
       },
     });
     if (professional?.subscription) {

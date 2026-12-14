@@ -66,8 +66,8 @@ function FounderSlotsInfo({
     <div className="rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm">
       <p>
         <strong>Alapítói kedvezmény:</strong> megyénként és szakterületenként az első 5 könyvelő, 3 adótanácsadó, 2 könyvvizsgáló és 5 ügyvéd
-        alapító lesz (Budapesten és Pest megyében több hely van). Az alapítók 6 hónapig, a többiek 3 hónapig használják díj nélkül a portált,
-        amely csak az első megkereséssel indul.
+        alapító lesz (Budapesten és Pest megyében több hely van). Az alapítók 3 hónapig, a többiek 1 hónapig használják díj nélkül a portált;
+        ez az időszak csak az első megkereséssel indul.
       </p>
       {place && data?.slots.length ? (
         <ul className="mt-2 space-y-1">
@@ -77,7 +77,7 @@ function FounderSlotsInfo({
               {s.remaining > 0 ? (
                 <strong>az első {s.goal} {CAT_SINGULAR[s.cat]} alapító, még {s.remaining} hely szabad.</strong>
               ) : (
-                <>{article(s.goal)} {s.goal} alapítói hely már elkelt. Önnek 3 hónap díjmentes használatot biztosítunk, amely csak az első megkereséssel indul.</>
+                <>{article(s.goal)} {s.goal} alapítói hely már elkelt. Önnek 1 hónap díjmentes használatot biztosítunk, amely csak az első megkereséssel indul.</>
               )}
             </li>
           ))}

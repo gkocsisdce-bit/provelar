@@ -63,7 +63,7 @@ function subInfo(u: AdminUser): { label: string; active: boolean; line: string }
   const end = sub.status === 'TRIAL' ? sub.trialEnd ?? sub.endDate : sub.endDate;
   const future = (d: string | null) => !!d && new Date(d).getTime() > Date.now();
   if (eff === 'TRIAL' && !sub.trialStartedAt && !sub.trialEnd)
-    return { label: 'Ingyenes időszak', active: true, line: `még nem indult (${sub.trialMonths ?? 3} hó, az első megkereséssel indul)` };
+    return { label: 'Ingyenes időszak', active: true, line: `még nem indult (${sub.trialMonths ?? 1} hó, az első megkereséssel indul)` };
   if (eff === 'TRIAL') return { label: 'Ingyenes időszak', active: true, line: `eddig: ${fmtDate(end)}` };
   if (eff === 'ACTIVE') return { label: 'Aktív', active: true, line: `eddig: ${fmtDate(end)}` };
   if (eff === 'GRACE')

@@ -118,9 +118,16 @@ export default function TermsPage() {
       <h3>5.4. Díjak, díjmentes időszak</h3>
       <ul>
         <li>
-          Az ajánlattételhez érvényes előfizetés vagy díjmentes időszak szükséges. A jóváhagyott Szolgáltató díjmentes
-          időszakot kap, amely nem a jóváhagyással, hanem az első olyan ajánlatkéréssel kezdődik, amelyről a Platform
-          értesíti. A díjmentes időszak 3 hónap; az alapító Szolgáltatóknak 6 hónap.
+          Díj szakterületenként: a Szolgáltató egy adott szakterületéért abban a naptári hónapban fizet díjat, amelyben a Platform
+          az adott szakterületen legalább egy, a Szolgáltató saját beállításainak megfelelő ajánlatkérésről értesítette. Az
+          ajánlatkérés nélküli hónap díjmentes. Egy szakterület díja havonta legfeljebb egyszer jár, a díj független attól, hogy a
+          Szolgáltató tett-e ajánlatot, illetve kapott-e megbízást. A díjak összegét a Platformon közzétett díjtábla tartalmazza.
+          Az alapító Szolgáltató a csatlakozásakor érvényes díjat fizeti mindaddig, amíg tagsága megszakítás nélkül fennáll
+          (alapítói árgarancia).
+        </li>
+        <li>
+          Díjmentes időszak: a jóváhagyott Szolgáltató díjmentes időszakot kap, amely nem a jóváhagyással, hanem az első olyan
+          ajánlatkéréssel kezdődik, amelyről a Platform értesíti. A díjmentes időszak 1 hónap; az alapító Szolgáltatóknak 3 hónap.
         </li>
         <li>
           Alapító az a Szolgáltató, aki székhelye megyéjében, valamelyik szakterületén a Platformon közzétett megyei
@@ -128,24 +135,26 @@ export default function TermsPage() {
           jóváhagyáskor dől el, és utólag nem szűnik meg.
         </li>
         <li>
-          Ajánlás: minden olyan ajánlásért, amelynek alapján az ajánlott Szolgáltatót jóváhagyjuk, az ajánló Szolgáltató
-          +1 hónap díjmentes használatot kap, összesen legfeljebb 12 hónapot. Ha az ajánló már előfizető, az előfizetése
-          hosszabbodik meg. Ajánló csak az ajánlottnál korábban regisztrált Szolgáltató lehet.
+          Ajánlás: minden olyan ajánlásért, amelynek alapján az ajánlott Szolgáltatót jóváhagyjuk, az ajánló Szolgáltató +1
+          díjmentes hónapot kap, összesen legfeljebb 12-t. Díjmentes hónap: olyan naptári hónap, amelyben a Szolgáltató egyébként
+          díjat fizetne, de egyik szakterületéért sem fizet. A jóváírt díjmentes hónapok a díjmentes időszak után, a díjköteles
+          hónapokban, sorban használódnak fel. Ajánló csak az ajánlottnál korábban regisztrált Szolgáltató lehet.
         </li>
         <li>
-          Az előfizetési díj havonta 5 000 Ft + ÁFA vagy évente 50 000 Ft + ÁFA, egy díj minden szakterületre. Az alapító
-          Szolgáltató az induló díjat fizeti mindaddig, amíg előfizetése megszakítás nélkül fennáll (alapítói árgarancia).
+          Díjfizetési kötelezettség a díjmentes időszak és a díjmentes hónapok után, a fizetési mód megadásával (megrendelés)
+          keletkezik. A díjat a Platform a megadott fizetési módra terheli: az adott szakterület hónapon belüli első ajánlatának
+          elküldése előtt, egyébként a hónapot követő első napon. A Platform a hónap lezárulta után összesítőt küld a hónap
+          ajánlatkéréseiről és díjairól. A díjak [kitöltendő: az üzemeltető adózási státusza – alanyi adómentesség esetén ÁFA
+          nélkül].
         </li>
         <li>
-          A díjmentes időszak lejárta után díjfizetési kötelezettség csak a Szolgáltató kifejezett megrendelése alapján
-          keletkezik. A megrendelt előfizetés a választott időszak végén automatikusan megújul, amíg a Szolgáltató le nem
-          mondja; a lemondás a már kifizetett időszak végén lép hatályba. Éves előfizetés megújulása előtt legalább 30 nappal
-          értesítést küldünk. Sikertelen díjterhelés esetén 3 napos türelmi idő után az előfizetés szünetel.
+          Sikertelen díjterhelés esetén 3 napos türelmi idő után a Szolgáltató a díj rendezéséig nem kap új ajánlatkérést és nem
+          tehet ajánlatot. A Szolgáltató bejelentkezhet, profilját és korábbi ajánlatait megtekintheti. Adatait egy évig
+          megőrizzük. A Szolgáltató a tagságát bármikor megszüntetheti; a már keletkezett díjak ettől függetlenül esedékesek.
         </li>
         <li>
-          Lejárt vagy szüneteltetett előfizetés mellett a Szolgáltató bejelentkezhet, profilját és korábbi ajánlatait
-          megtekintheti, új ajánlatkérést azonban nem kap és ajánlatot nem tehet. Adatait egy évig megőrizzük, így
-          előfizetését folytathatja.
+          Az Üzemeltető a jelen szerződésből eredő jogait és kötelezettségeit jogutódjára (például az általa alapított gazdasági
+          társaságra) átruházhatja; erről a Szolgáltatót előzetesen értesíti.
         </li>
       </ul>
 

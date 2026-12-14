@@ -5,6 +5,7 @@ import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { marketUrl } from '@/lib/markets';
 import { ensureReferralCode, REFERRAL_MAX_MONTHS } from '@/lib/referrals';
+import { trialMonthsFor } from '@/lib/founders';
 
 // A szolgáltató saját ajánlási adatai a vezérlőpult kártyájához.
 export async function GET() {
@@ -18,7 +19,8 @@ export async function GET() {
   if (!p || p.status !== 'VALIDATED') return NextResponse.json({ available: false });
   const code = await ensureReferralCode(p.id);
   const approved = await prisma.professional.count({ where: { referredById: p.id, referralCreditedAt: { not: null } } });
-  const baseMonths = p.isFounder ? 6 : 3;
+  // A saját díjmentes időszaka (a jóváhagyáskor rögzített hossz; régi tagoknál a korábbi feltételek maradnak).
+  const baseMonths = p.subscription?.trialMonths ?? trialMonthsFor(p.isFounder, p.country);
   return NextResponse.json({
     available: true,
     link: marketUrl(p.country, `/szolgaltato-regisztracio?ajanlo=${code}`),
