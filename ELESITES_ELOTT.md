@@ -71,5 +71,5 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 
 ## Jó ötletek (nyitott, nem sürgős)
 - Szakterületenként mutatni az ellenőrzött szolgáltatók számát (pl. „12 ellenőrzött könyvvizsgáló”), ha már értelmes a szám. Indulásnál alacsony számmal nem tesszük ki. (Gábor, 2026-12-14)
-- Partnerség az azta.ai megoldással, ha már kellő számú szolgáltatónk van. (Gábor, 2026-12-14; a partnerség tartalmát még meg kell beszélni.)
+- Partnerség az azta.ai megoldással (https://azta.ai/hu – adó- és jogi tanácsadói AI-asszisztens, Azta Kft.; célközönsége könyvelők, adótanácsadók, ügyvédek), ha már kellő számú szolgáltatónk van. (Gábor, 2026-12-14.) Lehetséges formák: tagi kedvezmény az azta.ai-ra; kölcsönös ajánlás (az ő felhasználóik a mi célszolgáltatóink); integráció csak a tag külön hozzájárulásával, ügyféladat átadása nélkül.
 - Magyar háttér jelzése: „gyakorló adótanácsadó alapította”, EU-s adattárolás, üzemeltető cég a láblécben (cégadatok után). Szövegtervet előbb megmutatni.
