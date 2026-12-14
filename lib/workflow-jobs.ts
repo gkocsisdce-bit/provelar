@@ -1,6 +1,8 @@
 import { prisma } from '@/lib/prisma';
 import { BILLING_LIVE, monthKey, monthLabel, prevMonthKey, priceText } from '@/lib/pricing';
 import { CATEGORY_MAP } from '@/lib/constants';
+import { SECOND_ROUND_HOURS, SECOND_ROUND_MIN_OFFERS } from '@/lib/distribution';
+import { isRequestExpired } from '@/lib/deadline';
 import { marketUrl } from '@/lib/markets';
 import {
   DECISION_DAYS,
@@ -322,12 +324,42 @@ async function monthlySummaries(now: Date): Promise<number> {
   return n;
 }
 
+/**
+ * Második kör (Gábor, 2026-12-15): ha egy kérésre a kiküldés után 48 órán belül 3-nál kevesebb ajánlat érkezett, a sorban
+ * következő N illeszkedő szolgáltató is megkapja. Kérésenként egyszer; csak a kiküldési naplóval rendelkező kéréseknél.
+ */
+async function secondRounds(now: Date): Promise<number> {
+  const cutoff = new Date(now.getTime() - SECOND_ROUND_HOURS * 60 * 60 * 1000);
+  const reqs = await prisma.serviceRequest.findMany({
+    where: {
+      status: { in: ['ACTIVE', 'EXTENDED'] },
+      secondRoundAt: null,
+      createdAt: { lte: cutoff, gte: new Date(now.getTime() - 14 * DAY) },
+      deliveries: { some: {} },
+    },
+    include: { _count: { select: { offers: true } } },
+  });
+  let n = 0;
+  for (const r of reqs) {
+    if ((r as any)._count.offers >= SECOND_ROUND_MIN_OFFERS) continue;
+    if (isRequestExpired((r as any).deadline, (r as any).extendedDeadline)) continue;
+    const claimed = await prisma.serviceRequest.updateMany({ where: { id: r.id, secondRoundAt: null }, data: { secondRoundAt: now } });
+    if (!claimed.count) continue;
+    const { _count, ...req } = r as any;
+    const { notifyMatchingProfessionals } = await import('@/lib/matching');
+    await notifyMatchingProfessionals([{ ...req, categories: req.categories ?? [] }], r.userId, { round: 2 }).catch((e) => console.error('second round failed:', e));
+    n++;
+  }
+  return n;
+}
+
 export async function processWorkflow(now = new Date(), opts: { forceDigest?: boolean } = {}) {
   const digests = await sendDigests(now, !!opts.forceDigest);
   const { reminders, closed } = await runDecisionPhase(now);
   const insurance = await insuranceReminders(now);
   const outcomeReminders = await providerOutcomeReminders(now);
   const trialNotices = await trialEndNotices(now);
+  const second = await secondRounds(now).catch((e) => { console.error('secondRounds:', e); return 0; });
   const monthly = await monthlySummaries(now).catch((e) => { console.error('monthlySummaries:', e); return 0; });
   // Megőrzés: a lezárt igények kérdés-válasz üzenetei 1 év után törlődnek (adatvédelmi tájékoztató!).
   await prisma.requestMessage.deleteMany({
@@ -337,5 +369,5 @@ export async function processWorkflow(now = new Date(), opts: { forceDigest?: bo
   await prisma.actionToken.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
   // Indulási feliratkozók: az értesítés után 30 nappal töröljük a címet (adatvédelmi tájékoztató!).
   await prisma.waitlist.deleteMany({ where: { notifiedAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
-  return { digests, reminders, closed, insurance, outcomeReminders, trialNotices, monthly };
+  return { digests, reminders, closed, insurance, outcomeReminders, trialNotices, monthly, second };
 }

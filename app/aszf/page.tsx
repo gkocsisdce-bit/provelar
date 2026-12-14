@@ -96,8 +96,15 @@ export default function TermsPage() {
       <h3>5.2. Ajánlattétel</h3>
       <ul>
         <li>
-          A Szolgáltató csak olyan igényre tehet ajánlatot, amely szakterületének, országának, a profilján
-          megjelölt nyelveknek és működési területének megfelel.
+          A Platform az ajánlatkérést azoknak a Szolgáltatóknak küldi meg, akiknek a beállításai (szakterület, amelyre
+          ajánlatkérést vár, ügyfélkör, ügytípus, nyelv, online vagy személyes munka és távolság) illeszkednek hozzá. A Szolgáltató
+          csak olyan ajánlatkérésre tehet ajánlatot, amelyet a Platform neki megküldött.
+        </li>
+        <li>
+          Egy ajánlatkérés legfeljebb a Platform által meghatározott számú illeszkedő Szolgáltatóhoz jut el. Ha ennél többen
+          illeszkednek, a sorrendet a közelség, a beállítások pontos illeszkedése, a korábbi kiküldések szerinti forgó elosztás és
+          az ajánlattételi aktivitás határozza meg; a sorrend díj ellenében nem befolyásolható. Ha az ajánlatkérésre 48 órán belül
+          kevés ajánlat érkezik, a Platform a sorban következő Szolgáltatóknak is megküldheti.
         </li>
         <li>
           Az ajánlat tartalmáért (díj, teljesítési feltételek) a Szolgáltató felel. Az ajánlat pénzneme a

@@ -245,3 +245,9 @@
 - A díjmentes időszak után a tag továbbra is kap kérést (díjköteles); a „lejárt előfizetés” a régi modellből megszűnt (lib/subscription).
 - „+1 díjmentes hónap” az ajánlásért (max. 12): egy olyan hónap, amelyben egyébként fizetne – minden szakterületére díjmentes, sorban használódik fel (Professional.freeMonths, MonthlyCharge.freeReason). Előkészítve a szakmai cikkért járó hónapokhoz is (Professional.articleMonths).
 - ÁSZF 5.4 átírva az aktív hónapos díjmodellre (ügyvédi átnézésre), benne a jogutódra átruházás.
+
+## 2026-12-15 – Címzettkorlát kérésenként, „Miben más a ProVelar?”
+- Egy kérés legfeljebb N illeszkedő szolgáltatóhoz jut el (alap 12, szakmánként az admin Statisztika fülön állítható; AppSetting `deliveryCaps`). Sorrend: közelség (személyesnél km-sávok, online-nál azonos megye), pontos illeszkedés (ügyfélkör, ügytípus kifejezetten bejelölve), forgó elosztás (aki régebben kapott), aktivitás (ajánlatadási arány 90 nap) – lib/distribution.ts. Díj, alapítói státusz nem számít.
+- Második kör: ha 48 órán belül 3-nál kevesebb ajánlat jött, a sorban következő N is megkapja, egyszer (ServiceRequest.secondRoundAt, ütemezett feladat).
+- Lefedettségjelző: új ok „forgó elosztás”. ÁSZF 5.2 kiegészítve.
+- Kezdőlap (szakértőknek) és regisztráció 1. lépés: „Miben más a ProVelar?” – nem tömeges kiküldés, nem közvetítő, csak akkor fizet, ha kap kérést, a saját árán ajánl.

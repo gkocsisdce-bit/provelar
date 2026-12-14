@@ -112,3 +112,24 @@ test('Megyei létszám: a székhely megyéje; online szolgáltató máshol orsz�
   assert.equal(countiesCoveredBy({ city: 'Csomád', acceptsOnline: true }).length, 20);
   assert.deepEqual(countiesCoveredBy({ city: 'Csomád', acceptsOnline: false }), ['Pest']);
 });
+
+test('Címzettkorlát és sorrend: közelség, pontos illeszkedés, forgó elosztás, aktivitás', async () => {
+  const { rankRecipients, capFor, parseCaps } = await import('@/lib/distribution');
+  const req = { ...inPerson('Gödöllő', 'ANY'), clientSegment: 'SME' };
+  const P = (id: string, city: string, segs: string[] = []) => ({ ...prof({ id, city, inPersonRadiusKm: 100, clientSegments: segs }) });
+  const a = P('a', 'Gödöllő', ['SME']);     // 0 km, pontos
+  const b = P('b', 'Gödöllő');              // 0 km, „mindent vállal”
+  const c = P('c', 'Budapest', ['SME']);    // ~26 km, pontos
+  const d = P('d', 'Gödöllő', ['SME']);     // 0 km, pontos, de nemrég kapott kérést
+  const stats = new Map<string, any>([['a', { lastDeliveryAt: 1000 }], ['d', { lastDeliveryAt: 9000 }], ['b', {}], ['c', {}]]);
+  const order = rankRecipients(req, [c, d, b, a], stats).map((p) => p.id);
+  assert.deepEqual(order, ['a', 'd', 'b', 'c']);
+  // Aktivitás csak döntetlennél: azonos szinten a magasabb ajánlatadási arány előbb.
+  const e = P('e', 'Gödöllő', ['SME']);
+  const f = P('f', 'Gödöllő', ['SME']);
+  const st2 = new Map<string, any>([['e', { lastDeliveryAt: null, offerRate: 0.1 }], ['f', { lastDeliveryAt: null, offerRate: 0.8 }]]);
+  assert.deepEqual(rankRecipients(req, [e, f], st2).map((p) => p.id), ['f', 'e']);
+  // Korlát: alap 12, közös kérésnél a szigorúbb.
+  assert.equal(capFor(['ACCOUNTANT'], parseCaps(null)), 12);
+  assert.equal(capFor(['ACCOUNTANT', 'TAX_ADVISOR'], parseCaps('{"ACCOUNTANT":15,"TAX_ADVISOR":8}')), 8);
+});

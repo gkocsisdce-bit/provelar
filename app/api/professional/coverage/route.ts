@@ -19,6 +19,7 @@ const REASON_LABEL: Record<string, string> = {
   legalArea: 'az ügytípus miatt (a profiljában nem jelölte meg)',
   language: 'a kérés nyelve miatt',
   foreign: 'határon átnyúló kérés miatt',
+  rotation: 'a forgó elosztás szerint más illeszkedő szakemberekhez jutott el (egy kérés csak korlátozott számú szakemberhez megy; legközelebb Ön kerül előbbre)',
   other: 'egyéb ok (pl. a kérés a csatlakozása vagy a díjmentes időszak előtt érkezett)',
 };
 
@@ -44,10 +45,13 @@ export async function GET() {
     const d = distanceKm(r.officeLocation, prof.city);
     return d !== null && d <= near;
   });
+  const withLog = new Set(
+    (await prisma.requestDelivery.groupBy({ by: ['requestId'], where: { requestId: { in: nearby.map((r) => r.id) } } })).map((g) => g.requestId),
+  );
   const missed: Record<string, number> = {};
   for (const r of nearby) {
     if (got.has(r.id)) continue;
-    const reason = ineligibilityReason(r as any, prof as any) ?? 'other';
+    const reason = ineligibilityReason(r as any, prof as any) ?? (withLog.has(r.id) ? 'rotation' : 'other');
     missed[reason] = (missed[reason] ?? 0) + 1;
   }
   return NextResponse.json({

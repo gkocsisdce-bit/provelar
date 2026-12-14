@@ -3,6 +3,7 @@ import { sendNotificationEmail } from '@/lib/notifications';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { isEligible, matchingCategories, type EligibilityRequest } from '@/lib/eligibility';
 import { reachOf } from '@/lib/geo';
+import { capFor, parseCaps, rankRecipients, type ProviderStats } from '@/lib/distribution';
 import { monthKey, priceNetFor } from '@/lib/pricing';
 import { isInFreePeriod, isSubscriptionActive } from '@/lib/subscription';
 import { BRAND_NAME } from '@/lib/brand';
@@ -92,11 +93,49 @@ async function alertAdminsUnreached(reqs: MatchableRequest[]) {
   }
 }
 
+/** A címzettek rangsorához: utolsó kiküldés (szakterületenként) és ajánlatadási arány az utóbbi 90 napban. */
+async function loadProviderStats(ids: string[]) {
+  const DAY = 24 * 60 * 60 * 1000;
+  const now = Date.now();
+  const [dels, offers] = await Promise.all([
+    prisma.requestDelivery.findMany({
+      where: { professionalId: { in: ids }, createdAt: { gte: new Date(now - 365 * DAY) } },
+      select: { professionalId: true, createdAt: true, categories: true },
+    }),
+    prisma.offer.groupBy({ by: ['professionalId'], where: { professionalId: { in: ids }, createdAt: { gte: new Date(now - 90 * DAY) } }, _count: { _all: true } }),
+  ]);
+  const byProf = new Map<string, { t: number; cats: string[] }[]>();
+  const recent = new Map<string, number>();
+  for (const d of dels) {
+    const list = byProf.get(d.professionalId) ?? [];
+    list.push({ t: d.createdAt.getTime(), cats: d.categories });
+    byProf.set(d.professionalId, list);
+    if (d.createdAt.getTime() >= now - 90 * DAY) recent.set(d.professionalId, (recent.get(d.professionalId) ?? 0) + 1);
+  }
+  const offerCount = new Map(offers.map((o) => [o.professionalId, o._count._all]));
+  return (req: MatchableRequest) => {
+    const cats = req.categories ?? [];
+    const m = new Map<string, ProviderStats>();
+    for (const id of ids) {
+      const last = (byProf.get(id) ?? []).filter((x) => x.cats.some((c) => cats.includes(c))).reduce((mx, x) => Math.max(mx, x.t), -Infinity);
+      const n = recent.get(id) ?? 0;
+      m.set(id, { lastDeliveryAt: Number.isFinite(last) ? last : null, offerRate: n > 0 ? Math.min(1, (offerCount.get(id) ?? 0) / n) : null });
+    }
+    return m;
+  };
+}
+
+/**
+ * Kiküldés: kérésenként legfeljebb N illeszkedő szolgáltató (lib/distribution: sorrend, korlát), majd szolgáltatónként egy
+ * értesítő levél. A második körben (round = 2) csak azok jöhetnek, akikhez a kérés még nem jutott el.
+ */
 export async function notifyMatchingProfessionals(
   createdReqs: MatchableRequest[],
   excludeUserId: string,
+  opts: { round?: number } = {},
 ) {
   if (!createdReqs.length) return;
+  const round = opts.round ?? 1;
   const countries = Array.from(new Set(createdReqs.map((r) => r.targetCountry || 'HU')));
   try {
     const professionals = await prisma.professional.findMany({
@@ -112,22 +151,40 @@ export async function notifyMatchingProfessionals(
         user: { select: { email: true, name: true, market: true } },
       },
     });
-    // Biztonsági háló: ha egy kérés egyetlen szolgáltatóhoz sem jut el, az admin azonnal tudjon róla.
-    const reach = createdReqs.map(() => 0);
-    for (const prof of professionals) {
-      if (!isSubscriptionActive(prof.subscription)) continue;
-      createdReqs.forEach((req, i) => { if (isEligible(req, prof)) reach[i]++; });
-    }
-    const unreached = createdReqs.filter((_, i) => reach[i] === 0);
-    if (unreached.length) await alertAdminsUnreached(unreached).catch((e) => console.error('unreached alert failed:', e));
+    // Aki nem tud ajánlatot adni (nincs érvényes tagság), annak nem küldünk.
+    const active = professionals.filter((p) => isSubscriptionActive(p.subscription));
+    const capsRow = await prisma.appSetting.findUnique({ where: { key: 'deliveryCaps' } });
+    const caps = parseCaps(capsRow?.value);
+    const statsFor = await loadProviderStats(active.map((p) => p.id));
 
-    for (const prof of professionals) {
-      // Aki nem tud ajánlatot adni (lejárt próbaidő, nincs előfizetés), annak nem küldünk értesítést.
-      if (!isSubscriptionActive(prof.subscription)) continue;
-      const hits = createdReqs
-        .filter((req) => isEligible(req, prof))
-        .map((req) => ({ req, cats: matchingCategories(req, prof) }))
-        .filter((h) => h.cats.length > 0);
+    // Kérésenként a kiválasztott címzettek.
+    const selected = new Map<string, Set<string>>(); // professionalId -> kérés-indexek
+    const reach = createdReqs.map(() => 0);
+    for (let i = 0; i < createdReqs.length; i++) {
+      const req = createdReqs[i];
+      const already = req.id
+        ? new Set((await prisma.requestDelivery.findMany({ where: { requestId: req.id }, select: { professionalId: true } })).map((d) => d.professionalId))
+        : new Set<string>();
+      const eligible = active.filter((p) => isEligible(req, p) && matchingCategories(req, p).length > 0);
+      reach[i] = eligible.length;
+      const candidates = eligible.filter((p) => !already.has(p.id));
+      const chosen = rankRecipients(req, candidates, statsFor(req)).slice(0, capFor(req.categories ?? [], caps));
+      for (const p of chosen) {
+        const set = selected.get(p.id) ?? new Set<string>();
+        set.add(String(i));
+        selected.set(p.id, set);
+      }
+    }
+    // Biztonsági háló: ha egy új kérés egyetlen szolgáltatóhoz sem jut el, az admin azonnal tudjon róla.
+    if (round === 1) {
+      const unreached = createdReqs.filter((_, i) => reach[i] === 0);
+      if (unreached.length) await alertAdminsUnreached(unreached).catch((e) => console.error('unreached alert failed:', e));
+    }
+
+    for (const prof of active) {
+      const idx = selected.get(prof.id);
+      if (!idx) continue;
+      const hits = [...idx].map((i) => createdReqs[Number(i)]).map((req) => ({ req, cats: matchingCategories(req, prof) })).filter((h) => h.cats.length > 0);
       const matchedCats = new Set<string>();
       hits.forEach((h) => h.cats.forEach((c) => matchedCats.add(c)));
       const email = prof.user?.email;

@@ -430,6 +430,8 @@ model ServiceRequest {
   messages            RequestMessage[]
   supplements         RequestSupplement[]
   deliveries          RequestDelivery[]
+  // Második kör (Gábor, 2026-12-15): ha 48 órán belül 3-nál kevesebb ajánlat jött, a következő N szolgáltató is megkapja (egyszer).
+  secondRoundAt       DateTime?
 
   @@index([status])
   @@index([userId])
