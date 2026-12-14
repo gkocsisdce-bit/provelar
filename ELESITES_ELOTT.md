@@ -20,6 +20,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Lejárat előtti emlékeztetők a szolgáltatónak: 30, 14, 7, 3 és 1 nappal a lejárat előtt. Tartalom: „Előfizetése X nap múlva lejár; ha most meghosszabbítja és folytonos marad, Y% kedvezménnyel teheti meg.” (Y értékét meg kell adni.)
 - [ ] Lejáratkor levél: „Előfizetése lejárt; még 3 napig meghosszabbíthatja, és folytonos marad.” (türelmi idő: 3 nap)
 - [ ] A 3 nap után levél: „Előfizetése lejárt; ÉÉÉÉ.HH.NN-tól a következő funkciókat nem éri el: …” (a funkciólistát meg kell határozni).
+- [x] Fizetési szolgáltató (Gábor, 2026-12-14): Stripe, Apple Pay és Google Pay is; kártya csak az első díjköteles hónapnál kell (nem a regisztrációkor), saját, magyar nyelvű beépített fizetési mezővel. SimplePay-ajánlat kérhető későbbi váltáshoz; átutalásos díjbekérő csak akkor, ha a szakemberek igénylik.
 - [ ] Ehhez: fizetés (először Stripe, a SimplePay-kérelem közben indulhat) és a hosszabbítás folyamata, a „folytonos” kedvezmény kezelése.
 - [ ] Számlázás: Billingo vagy Számlázz.hu összekötés (NAV-adatszolgáltatás).
 
