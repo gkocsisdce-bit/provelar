@@ -150,7 +150,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
       </section>
 
       {/* Hogyan működik */}
-      <section className="border-y border-border bg-card py-16 md:py-24">
+      <section id="hogyan-mukodik" className="scroll-mt-20 border-y border-border bg-card py-16 md:py-24">
         <div className="mx-auto max-w-[1100px] px-4">
           <SectionTitle title="Hogyan működik?" />
           <ol className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
