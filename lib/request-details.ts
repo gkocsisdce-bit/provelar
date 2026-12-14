@@ -96,6 +96,31 @@ export const LEGAL_VALUE = o([
 ]);
 export const DOC_LANGUAGE = o([['HU', 'Magyar'], ['EN', 'Angol'], ['DE', 'Német'], ['OTHER', 'Egyéb']]);
 
+// ---- Gábor táblája (2026-12-14): közös nyelvi kérdés, eljárási szakasz az adótanácsadónak ----
+export const DOC_LANGUAGES = o([['HU', 'Magyar'], ['EN', 'Angol'], ['DE', 'Német'], ['BILINGUAL', 'Kétnyelvű'], ['OTHER', 'Egyéb']]);
+export const PROC_STAGES = o([
+  ['NONE', 'Nincs'], ['OUT_OF_COURT', 'Peren kívüli'], ['ADMIN', 'Közigazgatási eljárás'], ['POLICE', 'Rendőrségi szakasz'], ['PROSECUTION', 'Ügyészségi szakasz'],
+  ['COURT', 'Bírósági szakasz'], ['PAYMENT_ORDER', 'Fizetési meghagyásos eljárás'], ['ENFORCEMENT', 'Végrehajtási eljárás'], ['LIQUIDATION', 'Felszámolási eljárás'], ['BANKRUPTCY', 'Csődeljárás'],
+]);
+
+// ---- Ügyvéd: cég ügyfél és főterületenkénti kiegészítők ----
+export const HEADCOUNT_BANDS = o([['0', 'Nincs alkalmazott'], ['1-9', '1–9 fő'], ['10-49', '10–49 fő'], ['50-249', '50–249 fő'], ['250+', '250 fő felett'], [UNKNOWN, 'Nem tudom']]);
+export const RE_TYPES = o([['FLAT', 'Lakás'], ['HOUSE', 'Ház'], ['PLOT', 'Telek'], ['FARMLAND', 'Termőföld'], ['COMMERCIAL', 'Üzleti ingatlan'], ['OTHER', 'Egyéb']]);
+export const CO_FORMS = o([['KFT', 'Kft.'], ['BT', 'Bt.'], ['ZRT', 'Zrt.'], ['OTHER', 'Egyéb'], [UNKNOWN, 'Még nem tudom']]);
+export const CO_MEMBERS = o([['1', '1 tag'], ['2-3', '2–3 tag'], ['4+', '4 vagy több tag']]);
+export const FAMILY_AGREEMENT = o([['AGREED', 'Közös megegyezés'], ['DISPUTED', 'Vitás'], ['PARTIAL', 'Részben megegyeztünk'], [UNKNOWN, 'Nem tudom']]);
+export const ASSET_VALUE = o([
+  ['<10M', '10 millió Ft alatt'], ['10-50M', '10–50 millió Ft'], ['50-200M', '50–200 millió Ft'], ['200M+', '200 millió Ft felett'], [UNKNOWN, 'Nem tudom'],
+]);
+export const EMPLOYEES_AFFECTED = o([['1', '1 fő'], ['2-10', '2–10 fő'], ['11-50', '11–50 fő'], ['50+', '50 fő felett']]);
+export const EMPLOYMENT_LENGTH = o([['<1', '1 év alatt'], ['1-3', '1–3 év'], ['3-10', '3–10 év'], ['10+', '10 év felett']]);
+export const CONTRACT_SIZE = o([['SHORT', 'Rövid, egyszerű'], ['MEDIUM', 'Közepes'], ['COMPLEX', 'Összetett, sok melléklettel']]);
+export const CONTRACT_BASIS = o([['CUSTOM', 'Egyedi'], ['TEMPLATE', 'Minta alapján'], [UNKNOWN, 'Nem tudom']]);
+export const DEBTORS_COUNT = o([['1', '1'], ['2-5', '2–5'], ['6-20', '6–20'], ['20+', '20 felett']]);
+export const LEGAL_TITLE = o([['NONE', 'Nincs'], ['PAYMENT_ORDER', 'Van fizetési meghagyás'], ['FINAL_DECISION', 'Van jogerős határozat'], [UNKNOWN, 'Nem tudom']]);
+export const DEAL_TYPES = o([['SHARE', 'Üzletrész / részvény adásvétele'], ['ASSET', 'Eszközök (üzletág) adásvétele'], [UNKNOWN, 'Még nem tudom']]);
+export const OFFENSE_SEVERITY = o([['PETTY', 'Szabálysértés'], ['MISDEMEANOR', 'Vétség'], ['FELONY', 'Bűntett'], [UNKNOWN, 'Nem tudom']]);
+
 // ---- Mezők: kulcs → felirat, opciók, melyik csoport látja ----
 type Group = 'ACCOUNTANT' | 'TAX_ADVISOR' | 'AUDITOR' | 'LAWYER';
 type FieldDef = { label: string; opts?: Opt[]; multi?: boolean; kind?: 'text' | 'date' | 'number'; groups: Group[] };
@@ -107,15 +132,15 @@ export const DETAIL_FIELDS: Record<string, FieldDef> = {
   payroll: { label: 'Bérszámfejtés', opts: PAYROLL_NEED, groups: ['ACCOUNTANT'] },
   payrollCount: { label: 'Bérszámfejtés létszáma (fő)', kind: 'number', groups: ['ACCOUNTANT'] },
   bankItems: { label: 'Banki tételek havonta', opts: BANK_BANDS, groups: ['ACCOUNTANT'] },
-  vatFrequency: { label: 'ÁFA-bevallás gyakorisága', opts: VAT_FREQUENCY, groups: ['ACCOUNTANT', 'TAX_ADVISOR'] },
-  reportType: { label: 'Beszámoló típusa', opts: REPORT_TYPES, groups: ['ACCOUNTANT'] },
-  inventory: { label: 'Készletnyilvántartás', opts: INVENTORY_OPTS, groups: ['ACCOUNTANT'] },
+  vatFrequency: { label: 'ÁFA-bevallás gyakorisága', opts: VAT_FREQUENCY, groups: ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR'] },
+  reportType: { label: 'Beszámoló típusa', opts: REPORT_TYPES, groups: ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR'] },
+  inventory: { label: 'Készletnyilvántartás', opts: INVENTORY_OPTS, groups: ['ACCOUNTANT', 'AUDITOR'] },
   cashDesk: { label: 'Házipénztár', opts: CASH_DESK_OPTS, groups: ['ACCOUNTANT'] },
   docFormat: { label: 'Bizonylatok formája', opts: DOC_FORMAT_OPTS, groups: ['ACCOUNTANT'] },
   invoicingSoftware: { label: 'Számlázóprogram', kind: 'text', groups: ['ACCOUNTANT'] },
   switchReason: { label: 'Miért keres új könyvelőt?', opts: SWITCH_REASONS, groups: ['ACCOUNTANT'] },
-  bookkeepingState: { label: 'Az eddigi könyvelés állapota', opts: BOOKKEEPING_STATE, groups: ['ACCOUNTANT', 'TAX_ADVISOR'] },
-  taxFormCode: { label: 'Adózási forma', opts: [...TAX_FORMS_SOLE, ...TAX_FORMS_COMPANY], groups: ['ACCOUNTANT', 'TAX_ADVISOR'] },
+  bookkeepingState: { label: 'Az eddigi könyvelés állapota', opts: BOOKKEEPING_STATE, groups: ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR'] },
+  taxFormCode: { label: 'Adózási forma', opts: [...TAX_FORMS_SOLE, ...TAX_FORMS_COMPANY], groups: ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR'] },
   // Adó
   taxTasks: { label: 'A feladat típusa', opts: TAX_TASKS, multi: true, groups: ['TAX_ADVISOR'] },
   relatedParty: { label: 'Kapcsolt vállalkozás', opts: RELATED_PARTY, groups: ['TAX_ADVISOR'] },
@@ -135,7 +160,7 @@ export const DETAIL_FIELDS: Record<string, FieldDef> = {
   auditYear: { label: 'Vizsgált év', kind: 'text', groups: ['AUDITOR'] },
   auditHistory: { label: 'Előzmény', opts: AUDIT_HISTORY, groups: ['AUDITOR'] },
   priorOpinion: { label: 'Előző évi könyvvizsgálói vélemény', opts: PRIOR_OPINION, groups: ['AUDITOR'] },
-  groupStatus: { label: 'Csoporthoz tartozás', opts: GROUP_STATUS, groups: ['AUDITOR'] },
+  groupStatus: { label: 'Csoporthoz tartozás', opts: GROUP_STATUS, groups: ['TAX_ADVISOR', 'AUDITOR'] },
   bookkeepingBy: { label: 'Ki könyvel?', opts: BOOKKEEPING_BY, groups: ['AUDITOR'] },
   auditInventory: { label: 'Jelentős készlet', opts: AUDIT_INVENTORY, groups: ['AUDITOR'] },
   reportLanguage: { label: 'A jelentés nyelve', opts: REPORT_LANGUAGE, groups: ['AUDITOR'] },
@@ -145,7 +170,32 @@ export const DETAIL_FIELDS: Record<string, FieldDef> = {
   legalDeadlineDate: { label: 'A határidő dátuma', kind: 'date', groups: ['LAWYER'] },
   legalSide: { label: 'Melyik oldalon áll?', opts: LEGAL_SIDE, groups: ['LAWYER'] },
   legalValue: { label: 'Ügyérték / perérték', opts: LEGAL_VALUE, groups: ['LAWYER'] },
-  docLanguage: { label: 'Dokumentumok nyelve', opts: DOC_LANGUAGE, groups: ['LAWYER'] },
+  docLanguage: { label: 'A dokumentumok / jelentés nyelve', opts: DOC_LANGUAGES, groups: ['TAX_ADVISOR', 'AUDITOR', 'LAWYER'] },
+  procStage: { label: 'Folyamatban lévő eljárás', opts: PROC_STAGES, groups: ['TAX_ADVISOR'] },
+  // Ügyvéd: cég ügyfél
+  clientActivity: { label: 'Az ügyfél cég főtevékenysége', kind: 'text', groups: ['LAWYER'] },
+  clientHeadcount: { label: 'Az ügyfél cég létszáma', opts: HEADCOUNT_BANDS, groups: ['LAWYER'] },
+  // Ügyvéd: főterületenként
+  reType: { label: 'Ingatlan típusa', opts: RE_TYPES, groups: ['LAWYER'] },
+  reLoan: { label: 'Banki hitel az adásvételhez', opts: YES_NO_UNKNOWN, groups: ['LAWYER'] },
+  reEncumbrance: { label: 'Terhelés az ingatlanon', opts: YES_NO_UNKNOWN, groups: ['LAWYER'] },
+  foreignParty: { label: 'Külföldi fél vagy tag', opts: YES_NO_UNKNOWN, groups: ['LAWYER'] },
+  coForm: { label: 'Alapítandó cég formája', opts: CO_FORMS, groups: ['LAWYER'] },
+  coMembers: { label: 'Tagok száma', opts: CO_MEMBERS, groups: ['LAWYER'] },
+  coApport: { label: 'Nem pénzbeli hozzájárulás (apport)', opts: YES_NO_UNKNOWN, groups: ['LAWYER'] },
+  coSeatService: { label: 'Székhelyszolgáltatás kell', opts: YES_NO_UNKNOWN, groups: ['LAWYER'] },
+  minorChild: { label: 'Van kiskorú gyermek', opts: YES_NO_UNKNOWN, groups: ['LAWYER'] },
+  familyAgreement: { label: 'Megegyezés a felek között', opts: FAMILY_AGREEMENT, groups: ['LAWYER'] },
+  estateValue: { label: 'A közös vagyon / hagyaték nagysága', opts: ASSET_VALUE, groups: ['LAWYER'] },
+  employeesAffected: { label: 'Érintett munkavállalók', opts: EMPLOYEES_AFFECTED, groups: ['LAWYER'] },
+  employmentLength: { label: 'A munkaviszony hossza', opts: EMPLOYMENT_LENGTH, groups: ['LAWYER'] },
+  contractSize: { label: 'A szerződés terjedelme', opts: CONTRACT_SIZE, groups: ['LAWYER'] },
+  contractBasis: { label: 'Egyedi vagy minta alapján', opts: CONTRACT_BASIS, groups: ['LAWYER'] },
+  debtorsCount: { label: 'Adósok / követelések száma', opts: DEBTORS_COUNT, groups: ['LAWYER'] },
+  legalTitle: { label: 'Meglévő határozat vagy fizetési meghagyás', opts: LEGAL_TITLE, groups: ['LAWYER'] },
+  dealType: { label: 'Az ügylet típusa', opts: DEAL_TYPES, groups: ['LAWYER'] },
+  targetSize: { label: 'A célcég létszáma', opts: HEADCOUNT_BANDS, groups: ['LAWYER'] },
+  offenseSeverity: { label: 'Az ügy súlya', opts: OFFENSE_SEVERITY, groups: ['LAWYER'] },
 };
 
 const MAX_TEXT = 200;

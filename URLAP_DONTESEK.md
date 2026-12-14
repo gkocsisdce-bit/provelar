@@ -55,3 +55,11 @@ Ha az ügyfél a „transzferár-dokumentáció” feladatot választja:
 - Ügyvédi díj: óradíj / fix díj / részben eredményhez kötött / nincs preferenciám (a havi és éves díj kikerült).
 - Határidő: 3 munkanap – 14 nap; sürgősnél 1 munkanap (NAV-ügy, ügyvéd), figyelmeztetéssel; a szerver is ellenőrzi.
 - Ki mit lát: a válaszok csoportonként, csak az érintett szakterületnek (lib/request-details.ts); a könyvvizsgáló nem kapja a NAV-, adózási és könyvelési állapotadatokat.
+
+## 8. Gábor táblája (Ajanlatkero_urlap_kerdesek_GK.xlsx, 2026-12-14)
+- Kötelező lett: adószám megosztásáról kifejezett döntés (igen/nem; igennél az adószám), főállás/mellékállás (egyéni vállalkozónál), székhely/lakóhely (legalább a település).
+- Az adószámot (ha megosztja) az ügyvéd is látja; csak ügyvédet kereső cégnél is megkérdezzük.
+- A könyvvizsgáló is látja: a könyvelés állapotát, az adózási formát, az ÁFA-adatokat, a cégautót, a könyvvizsgálati kötelezettséget, az ÁFA-bevallás gyakoriságát, a beszámoló típusát, a készletnyilvántartást.
+- Az adótanácsadó is látja: a beszámoló típusát, a csoporthoz tartozást, a folyamatban lévő eljárást, a dokumentumok nyelvét.
+- A „jelentés nyelve” és a „dokumentumok nyelve” egy kérdés lett (adó, könyvvizsgáló, ügyvéd).
+- Ügyvéd: cég ügyfélnél főtevékenység, létszám, adószám; főterületenként kiegészítő kérdések (ingatlan típusa kötelező; cégalapításnál forma és tagok száma kötelező; a többi opcionális). A szöveges perérték kikerült (a sáv maradt).

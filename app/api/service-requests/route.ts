@@ -235,9 +235,11 @@ export async function POST(request: Request) {
         // Távolságalapú párosításhoz az ügyvédi igénynél is eltároljuk a kiindulópontot és az együttműködés formáját.
         data.officeLocation = body.officeLocation || null;
         data.remoteAccepted = body.remoteAccepted || null;
+        // A megosztott adószám az ügyvédhez is eljut (összeférhetetlenség-vizsgálat, cégkivonat).
+        data.taxNumber = accountingFields.taxNumber;
       } else if (g.categories.length === 1 && g.categories[0] === 'AUDITOR') {
-        // Könyvvizsgáló: cégadatok igen, de a NAV-eljárás, az adózási és a könyvelési állapot adatai nem (ki mit lát).
-        const { navProcedure, navProcedureType, navProcedureDesc, bookkeepingOrdered, retroactive, retroactiveFrom, taxTypes, taxForm, ...auditFields } = accountingFields;
+        // Könyvvizsgáló: cégadatok, adózási forma, ÁFA és a könyvelés állapota igen; a NAV-eljárás, a visszamenőleges könyvelés és az adónemek nem (Gábor táblája, 2026-12-14).
+        const { navProcedure, navProcedureType, navProcedureDesc, retroactive, retroactiveFrom, taxTypes, ...auditFields } = accountingFields;
         Object.assign(data, auditFields);
       } else {
         Object.assign(data, accountingFields);

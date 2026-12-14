@@ -29,6 +29,8 @@ import {
   YES_NO_UNKNOWN, DISPUTED_AMOUNT, RESIDENCY_OPTS, NAV_STAGE_EXTRA, AUDIT_ENGAGEMENT, FISCAL_YEAR_END, AUDIT_HISTORY, PRIOR_OPINION,
   GROUP_STATUS, BOOKKEEPING_BY, AUDIT_INVENTORY, REPORT_LANGUAGE, COUNTERPARTY, LEGAL_DEADLINE_TYPES, LEGAL_SIDE, LEGAL_VALUE, DOC_LANGUAGE,
   deadlineRange, todayBudapest,
+  DOC_LANGUAGES, PROC_STAGES, HEADCOUNT_BANDS, RE_TYPES, CO_FORMS, CO_MEMBERS, FAMILY_AGREEMENT, ASSET_VALUE, EMPLOYEES_AFFECTED,
+  EMPLOYMENT_LENGTH, CONTRACT_SIZE, CONTRACT_BASIS, DEBTORS_COUNT, LEGAL_TITLE, DEAL_TYPES, OFFENSE_SEVERITY,
 } from '@/lib/request-details';
 import { FadeIn } from '@/components/ui/animate';
 import { format } from 'date-fns';
@@ -127,6 +129,7 @@ interface FormData {
   details: Record<string, any>;
   urgent: boolean;
   shareTaxNumber: boolean;
+  shareTaxChoice: string;
   [key: string]: any;
 }
 
@@ -199,6 +202,7 @@ const defaultForm: FormData = {
   details: {},
   urgent: false,
   shareTaxNumber: false,
+  shareTaxChoice: '',
 };
 
 function PrivacyNote() {
@@ -429,6 +433,10 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   const [deadlineOpen, setDeadlineOpen] = useState(false);
   const [reportOpen, setReportOpen] = useState(false);
 
+  // Ügyvédi kérés cég ügyféltől, vállalkozási adatlap nélkül (csak ügyvédet keres): itt kérdezzük a cégadatokat.
+  const lawyerCompanyOnly = isLawyerOnly && form.entityType !== 'INDIVIDUAL' && form.clientType !== '' && form.clientType !== 'INDIVIDUAL';
+  const isFormation = form.legalArea === 'COMPANY_LAW' && (form.legalSubAreas ?? []).includes('Cégalapítás');
+
   // Ajánlattételi határidő: legalább 3 munkanap, sürgősnél (NAV-ügy, ügyvéd) 1 munkanap; legfeljebb 14 nap.
   const urgentAllowed = hasLawyer || form.navProcedure === 'yes' || (Array.isArray(form.details?.taxTasks) && form.details.taxTasks.includes('NAV'));
   const dlRange = deadlineRange(form.urgent && urgentAllowed);
@@ -461,13 +469,15 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         return true;
       }
       case 'business': {
-        const baseOk = form.isExisting !== '' && form.mainActivity !== '' && form.companyForm !== ''
+        const shareOk = form.isExisting !== 'existing' || form.shareTaxChoice === 'NO' || (form.shareTaxChoice === 'YES' && form.taxNumber.trim().length >= 8);
+        const baseOk = form.isExisting !== '' && form.mainActivity !== '' && form.companyForm !== '' && shareOk
+          && isValidCity(form.officeLocation) && (form.companyForm !== 'Egyéni vállalkozó' || form.isMainJob !== '')
           && (!form.wantsLawyerFormation || (form.lawyerFormationDescription?.trim().length ?? 0) >= MIN_DESC);
         return baseOk && navOk && distRefOk;
       }
       case 'financial': return onlyAuditor ? form.accountingStandard !== '' : true;
       case 'international': return true;
-      case 'indivBusiness': return form.mainActivity !== '' && navOk && distRefOk && (!(hasAccountant || hasTax) || form.taxNumberStatus !== '');
+      case 'indivBusiness': return form.mainActivity !== '' && navOk && distRefOk && isValidCity(form.officeLocation) && (!(hasAccountant || hasTax) || form.taxNumberStatus !== '');
       case 'indivValue': return true;
       case 'crossborder': return form.crossBorder !== '' && (form.crossBorder !== 'yes' || form.crossBorderCountries.trim() !== '');
       case 'legalArea': return form.legalArea !== '' && form.legalSubAreas.length > 0;
@@ -478,7 +488,10 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'taxTask': return has('taxTasks') && (!form.details?.taxTasks?.includes('TRANSFER_PRICING') || (has('tpParties') && has('tpValue') && has('tpDocStatus')));
       case 'auditInfo': return has('auditEngagement') && has('fiscalYearEnd') && (det('fiscalYearEnd') !== 'OTHER' || has('fiscalYearEndDate')) && has('auditHistory');
       case 'lawyerCase': return has('counterparty') && has('legalDeadlineType')
-        && (['NONE', 'UNKNOWN'].includes(det('legalDeadlineType')) || has('legalDeadlineDate'));
+        && (['NONE', 'UNKNOWN'].includes(det('legalDeadlineType')) || has('legalDeadlineDate'))
+        && (!lawyerCompanyOnly || form.shareTaxChoice === 'NO' || (form.shareTaxChoice === 'YES' && form.taxNumber.trim().length >= 8))
+        && (form.legalArea !== 'REAL_ESTATE' || has('reType'))
+        && (!isFormation || (has('coForm') && has('coMembers')));
       case 'deadline': return form.deadline !== '' && deadlineInRange(form.deadline);
       case 'registration': return authMode === 'login'
         ? (loginEmail !== '' && loginPassword !== '')
@@ -966,22 +979,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </RadioGroup>
         </div>
 
-        {form.isExisting === 'existing' && !isIndividual && (
-          <div className="rounded-lg border border-border p-4 space-y-2">
-            <div className="flex items-start gap-2">
-              <Checkbox checked={form.shareTaxNumber} onCheckedChange={(v: any) => update('shareTaxNumber', v === true)} id="share-tax" />
-              <Label htmlFor="share-tax" className="font-normal leading-snug cursor-pointer">
-                Megosztom az adószámomat az ajánlattevőkkel a pontosabb ajánlat érdekében.
-              </Label>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Az adószámból a vállalkozás azonosítható, és az ajánlattevők a nyilvános cégadatait is megnézhetik. Ha nem jelöli be, kérése név nélkül jut el hozzájuk.
-            </p>
-            {form.shareTaxNumber && (
-              <Input value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="12345678-1-42" />
-            )}
-          </div>
-        )}
+        {form.isExisting === 'existing' && !isIndividual && renderTaxShare()}
 
         <div>
           <Label>Főtevékenység *</Label>
@@ -990,7 +988,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
 
         {form.companyForm === 'Egyéni vállalkozó' && (
           <div>
-            <Label>Főállás vagy mellékállás?</Label>
+            <Label>Főállás vagy mellékállás? *</Label>
             <RadioGroup value={form.isMainJob} onValueChange={(v: string) => update('isMainJob', v)} className="mt-2 flex gap-4">
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="main" id="job-main" />
@@ -1035,18 +1033,16 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         )}
 
         <div>
-          <Label>Székhely / lakóhely (település){wantsDistance ? ' *' : ''}</Label>
+          <Label>Székhely / lakóhely (település) *</Label>
           <CityAutocomplete
             value={form.officeLocation}
             onChange={(v) => update('officeLocation', v)}
             placeholder="pl. Budapest – kezdje gépelni, majd válasszon"
-            showInvalid={wantsDistance}
+            showInvalid
           />
-          {wantsDistance && (
-            <p className="text-xs text-muted-foreground mt-1">
-              Távolság alapú keresésnél ez a viszonyítási pont – kérjük, válasszon a listából egy valós települést.
-            </p>
-          )}
+          <p className="text-xs text-muted-foreground mt-1">
+            Elég a település neve; válasszon a listából.{wantsDistance ? ' Távolság alapú keresésnél ez a viszonyítási pont.' : ''}
+          </p>
         </div>
 
         <div>
@@ -1215,6 +1211,38 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
                 <div key={s.value} className="flex items-center space-x-2"><RadioGroupItem value={s.value} id={`std-${s.value}`} /><Label htmlFor={`std-${s.value}`}>{s.label}</Label></div>
               ))}
             </RadioGroup>
+          </div>
+          <div>
+            <Label>Adózási forma</Label>
+            <Select value={det('taxFormCode') ?? ''} onValueChange={(v: string) => setDet('taxFormCode', v)}>
+              <SelectTrigger><SelectValue placeholder="Válasszon..." /></SelectTrigger>
+              <SelectContent>
+                {TAX_FORMS_COMPANY.map((tf) => (<SelectItem key={tf.value} value={tf.value}>{tf.label}</SelectItem>))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div>
+            <Label>ÁFA: alany vagy mentes?</Label>
+            <RadioGroup value={form.isVatPayer} onValueChange={(v: string) => update('isVatPayer', v)} className="mt-2 flex gap-4">
+              <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="avat-yes" /><Label htmlFor="avat-yes">ÁFA-alany</Label></div>
+              <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="avat-no" /><Label htmlFor="avat-no">ÁFA-mentes</Label></div>
+            </RadioGroup>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <Label>Cégautó</Label>
+              <RadioGroup value={form.hasCar} onValueChange={(v: string) => update('hasCar', v)} className="mt-2 flex gap-4">
+                <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="acar-yes" /><Label htmlFor="acar-yes">Igen</Label></div>
+                <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="acar-no" /><Label htmlFor="acar-no">Nem</Label></div>
+              </RadioGroup>
+            </div>
+            <div>
+              <Label>Könyvvizsgálatra kötelezett?</Label>
+              <RadioGroup value={form.auditRequired} onValueChange={(v: string) => update('auditRequired', v)} className="mt-2 flex gap-4">
+                <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="aaud-yes" /><Label htmlFor="aaud-yes">Igen</Label></div>
+                <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="aaud-no" /><Label htmlFor="aaud-no">Nem</Label></div>
+              </RadioGroup>
+            </div>
           </div>
           {coopIsOneTime('AUDITOR') && (
             <div>
@@ -1651,10 +1679,6 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </div>
         )}
         <div>
-          <Label>Perérték / ügyérték / ügylet értéke (opcionális)</Label>
-          <Input value={form.caseValue} onChange={(e: any) => update('caseValue', e.target.value)} placeholder="pl. 15 M Ft" />
-        </div>
-        <div>
           <Label>Van folyamatban lévő eljárás?</Label>
           <RadioGroup value={form.ongoingProcedure} onValueChange={(v: string) => update('ongoingProcedure', v)} className="mt-2 space-y-2">
             {ONGOING_PROCEDURES.map((p) => (
@@ -1731,18 +1755,16 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </div>
         )}
         <div>
-          <Label>Lakóhely / helyszín (település){wantsDistance ? ' *' : ''}</Label>
+          <Label>Lakóhely / helyszín (település) *</Label>
           <CityAutocomplete
             value={form.officeLocation}
             onChange={(v) => update('officeLocation', v)}
             placeholder="pl. Budapest – kezdje gépelni, majd válasszon"
-            showInvalid={wantsDistance}
+            showInvalid
           />
-          {wantsDistance && (
-            <p className="text-xs text-muted-foreground mt-1">
-              Távolság alapú keresésnél ez a viszonyítási pont – kérjük, válasszon a listából egy valós települést.
-            </p>
-          )}
+          <p className="text-xs text-muted-foreground mt-1">
+            Elég a település neve; válasszon a listából.{wantsDistance ? ' Távolság alapú keresésnél ez a viszonyítási pont.' : ''}
+          </p>
         </div>
         <div>
           <Label>Mikortól kéri a szolgáltatást?</Label>
@@ -1851,6 +1873,68 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   }
 
 
+  // Adószám megosztása: kifejezett választás (Gábor táblája: kötelező), igennél az adószám is kell.
+  function renderTaxShare() {
+    return (
+      <div className="rounded-lg border border-border p-4 space-y-2">
+        <Label>Megosztja az adószámát az ajánlattevőkkel? *</Label>
+        <p className="text-xs text-muted-foreground">
+          Az adószámmal pontosabb ajánlatot kaphat, de belőle a vállalkozás azonosítható, és az ajánlattevők a nyilvános cégadatait is megnézhetik. Ha nem osztja meg, kérése név nélkül jut el hozzájuk.
+        </p>
+        <RadioGroup
+          value={form.shareTaxChoice}
+          onValueChange={(v: string) => setForm((prev: FormData) => ({ ...prev, shareTaxChoice: v, shareTaxNumber: v === 'YES' }))}
+          className="flex flex-wrap gap-4"
+        >
+          <div className="flex items-center space-x-2"><RadioGroupItem value="YES" id="share-yes" /><Label htmlFor="share-yes" className="font-normal">Igen, megosztom</Label></div>
+          <div className="flex items-center space-x-2"><RadioGroupItem value="NO" id="share-no" /><Label htmlFor="share-no" className="font-normal">Nem osztom meg</Label></div>
+        </RadioGroup>
+        {form.shareTaxChoice === 'YES' && (
+          <Input value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="12345678-1-42" aria-label="Adószám" />
+        )}
+      </div>
+    );
+  }
+
+  // Ügyvéd: főterületenkénti kiegészítő kérdések (mind opcionális; a kötelezők a lépés tetején).
+  function renderLegalAreaExtras() {
+    switch (form.legalArea) {
+      case 'REAL_ESTATE': return (<>
+        {(form.legalSubAreas ?? []).includes('Adásvételi szerződés') && cr('reLoan', 'Van banki hitel az adásvételhez?', YES_NO_UNKNOWN)}
+        {cr('reEncumbrance', 'Van terhelés az ingatlanon (jelzálog, haszonélvezet, végrehajtás)?', YES_NO_UNKNOWN)}
+        {cr('foreignParty', 'Van külföldi fél?', YES_NO_UNKNOWN)}
+      </>);
+      case 'COMPANY_LAW': return (<>
+        {isFormation && cr('coApport', 'Lesz nem pénzbeli hozzájárulás (apport)?', YES_NO_UNKNOWN)}
+        {isFormation && cr('coSeatService', 'Kell székhelyszolgáltatás?', YES_NO_UNKNOWN)}
+        {cr('foreignParty', 'Van külföldi tag vagy fél?', YES_NO_UNKNOWN)}
+      </>);
+      case 'FAMILY_INHERITANCE': return (<>
+        {cr('minorChild', 'Van kiskorú gyermek?', YES_NO_UNKNOWN)}
+        {cr('familyAgreement', 'Van megegyezés a felek között?', FAMILY_AGREEMENT)}
+        {cr('estateValue', 'A közös vagyon vagy a hagyaték nagysága', ASSET_VALUE)}
+      </>);
+      case 'LABOR_LAW': return (<>
+        {cr('employeesAffected', 'Hány munkavállalót érint?', EMPLOYEES_AFFECTED)}
+        {cr('employmentLength', 'Mennyi ideje áll fenn a munkaviszony?', EMPLOYMENT_LENGTH)}
+      </>);
+      case 'CONTRACTS': return (<>
+        {cr('contractSize', 'A szerződés terjedelme', CONTRACT_SIZE)}
+        {cr('contractBasis', 'Egyedi szerződés vagy minta alapján készüljön?', CONTRACT_BASIS)}
+      </>);
+      case 'DAMAGES_DEBT': return (<>
+        {cr('debtorsCount', 'Hány adós vagy követelés van?', DEBTORS_COUNT)}
+        {cr('legalTitle', 'Van már jogerős határozat vagy fizetési meghagyás?', LEGAL_TITLE)}
+      </>);
+      case 'MA': return (<>
+        {cr('dealType', 'Üzletrész- vagy eszközvásárlás?', DEAL_TYPES)}
+        {cr('targetSize', 'A célcég létszáma', HEADCOUNT_BANDS)}
+      </>);
+      case 'CRIMINAL': return cr('offenseSeverity', 'Milyen súlyú az ügy?', OFFENSE_SEVERITY);
+      default: return null;
+    }
+  }
+
   // NAV-eljárás kiegészítő kérdései (határidő kötelező, vitatott összeg opcionális).
   function renderNavExtras(prefix: string) {
     return (
@@ -1923,6 +2007,10 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             && cr('relatedParty', 'Van kapcsolt vállalkozása (anyavállalat, leányvállalat, közös tulajdonos)?', RELATED_PARTY)}
           {form.entityType === 'INDIVIDUAL' && cr('taxResidency', 'Hol volt adóilletősége az érintett évben?', RESIDENCY_OPTS)}
           {form.navProcedure !== 'yes' && cr('disputedAmount', 'Vitatott összeg / adókülönbözet (ha van)', DISPUTED_AMOUNT)}
+          {form.entityType !== 'INDIVIDUAL' && !acctContinuous && form.companyForm !== 'Egyéni vállalkozó' && cr('reportType', 'Beszámoló típusa', REPORT_TYPES)}
+          {form.entityType !== 'INDIVIDUAL' && !hasAuditor && cr('groupStatus', 'Csoporthoz tartozik?', GROUP_STATUS)}
+          {cr('procStage', 'Van folyamatban lévő eljárás?', PROC_STAGES)}
+          {!hasAuditor && cr('docLanguage', 'Milyen nyelven kéri a dokumentumokat?', DOC_LANGUAGES)}
         </OptionalBlock>
       </div>
     );
@@ -1951,7 +2039,11 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           {cr('groupStatus', 'Csoporthoz tartozik?', GROUP_STATUS)}
           {cr('bookkeepingBy', 'Ki könyvel?', BOOKKEEPING_BY)}
           {cr('auditInventory', 'Van jelentős készlet?', AUDIT_INVENTORY)}
-          {cr('reportLanguage', 'Milyen nyelven kéri a jelentést?', REPORT_LANGUAGE)}
+          {!acctContinuous && form.isVatPayer !== 'no' && cr('vatFrequency', 'ÁFA-bevallás gyakorisága', VAT_FREQUENCY)}
+          {!acctContinuous && cr('reportType', 'Beszámoló típusa', REPORT_TYPES)}
+          {!acctContinuous && cr('inventory', 'Készletnyilvántartás', INVENTORY_OPTS)}
+          {!hasAccountant && !hasTax && cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE)}
+          {cr('docLanguage', 'Milyen nyelven kéri a jelentést, dokumentumokat?', DOC_LANGUAGES)}
         </OptionalBlock>
       </div>
     );
@@ -1963,6 +2055,24 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
     return (
       <div className="space-y-5">
         <Label className="text-base font-semibold">A jogi ügy körülményei</Label>
+        {lawyerCompanyOnly && (
+          <div className="rounded-lg border p-4 space-y-4">
+            <p className="text-sm font-semibold">Az Ön cége</p>
+            <div>
+              <Label htmlFor="client-act">Főtevékenység</Label>
+              <Input id="client-act" value={det('clientActivity') ?? ''} onChange={(e: any) => setDet('clientActivity', e.target.value)} placeholder="pl. építőipari kivitelezés" />
+            </div>
+            {cr('clientHeadcount', 'Létszám', HEADCOUNT_BANDS)}
+            {renderTaxShare()}
+          </div>
+        )}
+        {form.legalArea === 'REAL_ESTATE' && cr('reType', 'Az ingatlan típusa', RE_TYPES, true)}
+        {isFormation && (
+          <>
+            {cr('coForm', 'Az alapítandó cég formája', CO_FORMS, true)}
+            {cr('coMembers', 'Hány tagja lesz?', CO_MEMBERS, true)}
+          </>
+        )}
         {cr('counterparty', 'Van ellenérdekű fél az ügyben?', COUNTERPARTY, true, 'A nevét most ne adja meg: a kiválasztott ügyvédnek a kapcsolatfelvétel után mondja el, aki ekkor ellenőrzi, hogy nem áll-e fenn összeférhetetlenség.')}
         {cr('legalDeadlineType', 'Van közelgő határidő?', LEGAL_DEADLINE_TYPES, true)}
         {dl && !['NONE', 'UNKNOWN'].includes(dl) && (
@@ -1974,7 +2084,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         <OptionalBlock>
           {cr('legalSide', 'Melyik oldalon áll?', LEGAL_SIDE)}
           {cr('legalValue', 'Ügyérték / perérték', LEGAL_VALUE)}
-          {cr('docLanguage', 'A dokumentumok nyelve', DOC_LANGUAGE)}
+          {!hasTax && !hasAuditor && cr('docLanguage', 'A dokumentumok nyelve', DOC_LANGUAGES)}
+          {renderLegalAreaExtras()}
         </OptionalBlock>
       </div>
     );
