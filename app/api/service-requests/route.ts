@@ -12,7 +12,7 @@ import { isRequestExpired } from '@/lib/deadline';
 import { notifyMatchingProfessionals, type MatchableRequest } from '@/lib/matching';
 import { requesterView, attachProviderExtras } from '@/lib/request-views';
 import { getCurrentMarket, getMarketConfig, isMarketCode, requestLanguagesFor } from '@/lib/markets';
-import { isEligible } from '@/lib/eligibility';
+import { isEligible, requestSegment } from '@/lib/eligibility';
 import { formKeyFor } from '@/lib/forms/registry';
 import { isKnownCounty, isValidInvite, requestGateError } from '@/lib/launch';
 
@@ -68,6 +68,7 @@ export async function POST(request: Request) {
     const rawDetails = body.details && typeof body.details === 'object' ? body.details : {};
     const navCase = body.navProcedure === 'yes' || (Array.isArray(rawDetails.taxTasks) && rawDetails.taxTasks.includes('NAV'));
     const urgent = body.urgent === true && (hasLaw || navCase);
+    const clientSegment = requestSegment(body);
     const dlErr = deadlineError(body.deadline, urgent);
     if (dlErr) return NextResponse.json({ error: dlErr }, { status: 400 });
 
@@ -224,6 +225,7 @@ export async function POST(request: Request) {
         feesByBranch: cf.feesByBranch,
         details: pickDetails(rawDetails, g.categories) ?? undefined,
         urgent,
+        clientSegment,
       };
       if (g.lawyer) {
         data.clientType = body.clientType || (wantsLawyerFormation ? 'BUSINESS' : null);
@@ -257,6 +259,7 @@ export async function POST(request: Request) {
         geoCities: sr.geoCities,
         maxDistanceKm: sr.maxDistanceKm,
         officeLocation: sr.officeLocation ?? body.officeLocation ?? null,
+        clientSegment,
       });
       await logAudit({
         action: 'SERVICE_REQUEST_CREATED',

@@ -110,6 +110,10 @@ export function ProfessionalProfileFields({
 
       <div className="space-y-2">
         <Label>Jellemző ügyfélkör *</Label>
+        <p className="text-xs text-muted-foreground">
+          Csak a bejelölt ügyfélkörből kap megkeresést, ha az ügyfél adataiból ez egyértelmű. Például ha a mikrovállalkozásokat nem jelöli be,
+          egyéni vállalkozói és kis cégek kéréseit nem kapja meg.
+        </p>
         <div className="grid grid-cols-1 gap-1 min-[420px]:grid-cols-2">
           {CLIENT_SEGMENTS.map((c) => (
             <div key={c.value} className="flex items-center gap-2">

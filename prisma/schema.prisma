@@ -416,6 +416,8 @@ model ServiceRequest {
   // 2026-12-13: a bővített űrlap válaszai csoportonként (lib/request-details.ts), és a sürgős jelölés.
   details        Json?
   urgent         Boolean   @default(false)
+  // A kérés ügyfélköre (lib/eligibility requestSegment), a szolgáltató ügyfélkör-szűréséhez; null = ismeretlen.
+  clientSegment  String?
 }
 
 model Offer {

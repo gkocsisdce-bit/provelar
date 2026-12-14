@@ -8,6 +8,8 @@
 //  4. Határon átnyúló kérés (a kérő piaca ≠ célország): csak annak, aki fogad külföldi kérést.
 //  5. Terület: megye / település / légvonalbeli távolság a célországon belül (lib/geo).
 //  6. A saját kérését senki nem kapja meg (ezt a hívó a felhasználó azonosítójával szűri).
+//  7. Ügyfélkör: ha a kérés ügyfélköre ismert, csak az kapja meg, aki ezt az ügyfélkört bejelölte (Gábor, 2026-12-14:
+//     a prémium szakemberekhez ne jussanak el kis ügyek, ha nem vállalják). Ismeretlen ügyfélkörnél nincs szűrés.
 
 import { geoMatches, type ProfessionalGeo, type RequestGeo } from '@/lib/geo';
 
@@ -16,6 +18,7 @@ export type EligibilityRequest = RequestGeo & {
   targetCountry?: string | null;
   originMarket?: string | null;
   language?: string | null;
+  clientSegment?: string | null;
 };
 
 export type EligibilityProfessional = ProfessionalGeo & {
@@ -23,6 +26,7 @@ export type EligibilityProfessional = ProfessionalGeo & {
   languages?: string[] | null;
   acceptsForeignRequests?: boolean | null;
   categories?: { category: string }[] | string[] | null;
+  clientSegments?: string[] | null;
 };
 
 const DEFAULT_COUNTRY = 'HU';
@@ -42,7 +46,7 @@ export function matchingCategories(req: EligibilityRequest, prof: EligibilityPro
   return reqCats.filter((c) => profCats.includes(c));
 }
 
-export type IneligibleReason = 'country' | 'category' | 'language' | 'foreign' | 'area';
+export type IneligibleReason = 'country' | 'category' | 'language' | 'foreign' | 'area' | 'segment';
 
 /** Null, ha a szolgáltató megkaphatja a kérést; különben az első nem teljesülő feltétel. */
 export function ineligibilityReason(req: EligibilityRequest, prof: EligibilityProfessional): IneligibleReason | null {
@@ -55,9 +59,31 @@ export function ineligibilityReason(req: EligibilityRequest, prof: EligibilityPr
   const origin = req.originMarket || target;
   if (origin !== target && !prof.acceptsForeignRequests) return 'foreign';
   if (!geoMatches(req, prof)) return 'area';
+  const segs = prof.clientSegments ?? [];
+  if (req.clientSegment && segs.length > 0 && !segs.includes(req.clientSegment)) return 'segment';
   return null;
 }
 
 export function isEligible(req: EligibilityRequest, prof: EligibilityProfessional): boolean {
   return ineligibilityReason(req, prof) === null;
+}
+
+/**
+ * A kérés ügyfélköre az űrlap válaszaiból (a szolgáltatói profil CLIENT_SEGMENTS értékei).
+ * Csak akkor ad értéket, ha egyértelmű; különben null (nincs szűrés).
+ */
+export function requestSegment(body: any): string | null {
+  if (!body) return null;
+  if (body.entityType === 'INDIVIDUAL' || body.clientType === 'INDIVIDUAL') return 'INDIVIDUAL';
+  const form = String(body.companyForm ?? '');
+  if (/Alapítvány|Egyesület/.test(form) || body.clientType === 'NONPROFIT') return 'NONPROFIT';
+  const d = body.details && typeof body.details === 'object' ? body.details : {};
+  const taxCode = String(d.taxFormCode ?? '');
+  if (form === 'Egyéni vállalkozó' || body.clientType === 'SOLE_PROP' || ['KATA', 'ATALANYADO', 'VALLALKOZOI_SZJA'].includes(taxCode)) return 'MICRO';
+  const emp = parseInt(String(body.employeeCount ?? ''), 10);
+  const band = String(d.clientHeadcount ?? '');
+  const n = Number.isFinite(emp) && emp > 0 ? emp
+    : band === '1-9' ? 5 : band === '10-49' ? 20 : band === '50-249' ? 100 : band === '250+' ? 300 : NaN;
+  if (Number.isFinite(n)) return n >= 250 ? 'LARGE' : n >= 10 ? 'SME' : 'MICRO';
+  return null;
 }

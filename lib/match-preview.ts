@@ -2,7 +2,7 @@
 // Ugyanazt az alkalmassági szabályt használja, mint a valódi kiküldés (lib/eligibility), és ugyanúgy
 // bontja a kérést szakterület-csoportokra, mint a beküldés (app/api/service-requests).
 import { prisma } from '@/lib/prisma';
-import { isEligible, type EligibilityRequest } from '@/lib/eligibility';
+import { isEligible, requestSegment, type EligibilityRequest } from '@/lib/eligibility';
 import { isSubscriptionActive } from '@/lib/subscription';
 
 export type Band = 'none' | 'few' | 'ok';
@@ -39,6 +39,7 @@ export function geoFromBody(body: any) {
         : Array.isArray(body?.geoCities) ? body.geoCities : [],
     maxDistanceKm: !online && body?.geoScope === 'DISTANCE' && body?.maxDistanceKm ? parseInt(body.maxDistanceKm) || null : null,
     officeLocation: body?.officeLocation || null,
+    clientSegment: requestSegment(body),
   };
 }
 

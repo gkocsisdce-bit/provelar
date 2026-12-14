@@ -205,3 +205,6 @@
 - Regisztrációnál opcionális „Ajánló kolléga” e-mail-cím; pontos egyezésnél automatikus párosítás, egyébként admin javaslatlista. Ajánló csak korábban regisztrált szolgáltató lehet.
 - Jóváhagyott ajánlásonként +1 hónap az ajánlónak (még nem indult díjmentes időszaknál a hossza nő, egyébként a lejárat tolódik), összesen legfeljebb 12 hónap; értesítő levél.
 - Regisztráció 2. lépés: alapítói kedvezmény magyarázata és a székhely megyéjére szabott szabad helyek.
+
+## 2026-12-14 – Ügyfélkör szerinti párosítás
+- A kérés ügyfélköre (magánszemély, mikro, KKV, nagyvállalat, nonprofit) az űrlap válaszaiból; ha egyértelmű, csak az a szolgáltató kapja meg, aki ezt az ügyfélkört bejelölte a profiljában. Ismeretlen ügyfélkörnél nincs szűrés. A profilban magyarázat.
