@@ -78,6 +78,14 @@ export const PRIOR_OPINION = o([
 ]);
 export const GROUP_STATUS = o([['STANDALONE', 'Önálló'], ['SUBSIDIARY', 'Leányvállalat'], ['PARENT', 'Anyavállalat leányokkal']]);
 export const BOOKKEEPING_BY = o([['INTERNAL', 'Belső könyvelés'], ['EXTERNAL', 'Külső könyvelőiroda']]);
+// Gábor, 2026-12-14: mikorra kell a jelentés, és hány helyszínen folyik a tevékenység.
+export const AUDIT_REPORT_DUE = o([
+  ['STANDARD', 'A törvényes határidőre (a fordulónapot követő 5. hónap végéig)'],
+  ['EARLY', 'Korábban (pl. anyavállalat, bank vagy befektető kéri)'],
+  ['URGENT', 'Sürgősen, 2 hónapon belül'],
+  [UNKNOWN, 'Nem tudom'],
+]);
+export const AUDIT_SITES = o([['1', 'Egy helyszín'], ['2-3', '2–3 telephely'], ['4+', '4 vagy több telephely'], [UNKNOWN, 'Nem tudom']]);
 export const AUDIT_INVENTORY = o([['NONE', 'Nincs'], ['YES', 'Van, a leltáron jelen kell lenni'], [UNKNOWN, 'Nem tudom']]);
 export const REPORT_LANGUAGE = o([['HU', 'Magyar'], ['EN', 'Angol'], ['BILINGUAL', 'Kétnyelvű']]);
 
@@ -163,6 +171,8 @@ export const DETAIL_FIELDS: Record<string, FieldDef> = {
   groupStatus: { label: 'Csoporthoz tartozás', opts: GROUP_STATUS, groups: ['TAX_ADVISOR', 'AUDITOR'] },
   bookkeepingBy: { label: 'Ki könyvel?', opts: BOOKKEEPING_BY, groups: ['AUDITOR'] },
   auditInventory: { label: 'Jelentős készlet', opts: AUDIT_INVENTORY, groups: ['AUDITOR'] },
+  auditReportDue: { label: 'Mikorra kell a könyvvizsgálói jelentés', opts: AUDIT_REPORT_DUE, groups: ['AUDITOR'] },
+  auditSites: { label: 'Telephelyek (készlet) száma', opts: AUDIT_SITES, groups: ['AUDITOR'] },
   // Két külön kérdés (Gábor, 2026-12-14): milyen nyelven kéri az elkészült anyagot, és milyen nyelvűek a nála lévő, inputként használandó dokumentumok.
   reportLanguage: { label: 'Az elkészült anyag (jelentés, vélemény, szerződés) nyelve', opts: DOC_LANGUAGES, groups: ['TAX_ADVISOR', 'AUDITOR', 'LAWYER'] },
   // Ügyvéd

@@ -62,3 +62,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] „Partneri ajánlatok” menüpont: biztosítók (és más partnerek) napidíjért tehetik fel kedvezményes ajánlataikat. Adat nem kerül át a partnerhez; a szolgáltató maga lép kapcsolatba. Hirdetésként jelölni; ügyvédi átnézés (reklámszabályok, biztosításközvetítés).
 - [ ] Partneri ajánlatok levelei: új ajánlatnál értesítés a releváns (vagy minden) szakterületnek; a lejárat előtt 1 nappal emlékeztető, ha még nem nézte meg. Bármilyen partner lehet (biztosítás, kedvezményes szakmai továbbképzés stb.).
 - [ ] Ehhez: külön, nem kötelező hozzájárulás a regisztrációban és a profilban; minden levélben leiratkozási link; heti levélkorlát, hogy ne legyen tolakodó.
+
+## Jó ötletek (nyitott, nem sürgős)
+- Szakterületenként mutatni az ellenőrzött szolgáltatók számát (pl. „12 ellenőrzött könyvvizsgáló”), ha már értelmes a szám. Indulásnál alacsony számmal nem tesszük ki. (Gábor, 2026-12-14)
+- Magyar háttér jelzése: „gyakorló adótanácsadó alapította”, EU-s adattárolás, üzemeltető cég a láblécben (cégadatok után). Szövegtervet előbb megmutatni.

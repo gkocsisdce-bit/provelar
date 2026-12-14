@@ -29,7 +29,7 @@ import {
   INVOICE_BANDS, BANK_BANDS, PAYROLL_NEED, VAT_FREQUENCY, REPORT_TYPES, INVENTORY_OPTS, CASH_DESK_OPTS, DOC_FORMAT_OPTS, SWITCH_REASONS,
   BOOKKEEPING_STATE, TAX_FORMS_SOLE, TAX_FORMS_COMPANY, TAX_TASKS, RELATED_PARTY, TP_PARTIES, TP_TYPES, TP_VALUE, TP_DOC_STATUS,
   YES_NO_UNKNOWN, DISPUTED_AMOUNT, RESIDENCY_OPTS, NAV_STAGE_EXTRA, AUDIT_ENGAGEMENT, FISCAL_YEAR_END, AUDIT_HISTORY, PRIOR_OPINION,
-  GROUP_STATUS, BOOKKEEPING_BY, AUDIT_INVENTORY, REPORT_LANGUAGE, COUNTERPARTY, LEGAL_DEADLINE_TYPES, LEGAL_SIDE, LEGAL_VALUE, DOC_LANGUAGE,
+  GROUP_STATUS, BOOKKEEPING_BY, AUDIT_INVENTORY, AUDIT_REPORT_DUE, AUDIT_SITES, REPORT_LANGUAGE, COUNTERPARTY, LEGAL_DEADLINE_TYPES, LEGAL_SIDE, LEGAL_VALUE, DOC_LANGUAGE,
   deadlineRange, todayBudapest,
   DOC_LANGUAGES, PROC_STAGES, HEADCOUNT_BANDS, RE_TYPES, CO_FORMS, CO_MEMBERS, FAMILY_AGREEMENT, ASSET_VALUE, EMPLOYEES_AFFECTED,
   EMPLOYMENT_LENGTH, CONTRACT_SIZE, CONTRACT_BASIS, DEBTORS_COUNT, LEGAL_TITLE, DEAL_TYPES, OFFENSE_SEVERITY,
@@ -530,7 +530,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'acctWork': return has('outInvoices') && has('inInvoices') && has('bankItems') && has('payroll')
         && (det('payroll') !== 'YES' || (Number(det('payrollCount')) > 0));
       case 'taxTask': return has('taxTasks') && (!form.details?.taxTasks?.includes('TRANSFER_PRICING') || (has('tpParties') && has('tpValue') && has('tpDocStatus')));
-      case 'auditInfo': return has('auditEngagement') && has('fiscalYearEnd') && (det('fiscalYearEnd') !== 'OTHER' || has('fiscalYearEndDate')) && has('auditHistory');
+      case 'auditInfo': return has('auditEngagement') && has('fiscalYearEnd') && (det('fiscalYearEnd') !== 'OTHER' || has('fiscalYearEndDate')) && has('auditHistory') && has('auditReportDue');
       case 'lawyerCase': return has('counterparty') && has('legalDeadlineType')
         && (['NONE', 'UNKNOWN'].includes(det('legalDeadlineType')) || has('legalDeadlineDate'))
         && (!lawyerCompanyOnly || form.shareTaxChoice === 'NO' || (form.shareTaxChoice === 'YES' && form.taxNumber.trim().length >= 8))
@@ -2096,11 +2096,13 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           <Input id="audit-year" value={det('auditYear') ?? ''} onChange={(e: any) => setDet('auditYear', e.target.value)} placeholder="pl. 2026" className="max-w-[160px]" />
         </div>
         {cr('auditHistory', 'Előzmény', AUDIT_HISTORY, true)}
+        {cr('auditReportDue', 'Mikorra kell a könyvvizsgálói jelentés?', AUDIT_REPORT_DUE, true)}
         <OptionalBlock>
           {['SWITCH', 'CONTINUING'].includes(det('auditHistory')) && cr('priorOpinion', 'Az előző évi könyvvizsgálói vélemény', PRIOR_OPINION)}
           {cr('groupStatus', 'Csoporthoz tartozik?', GROUP_STATUS)}
           {cr('bookkeepingBy', 'Ki könyvel?', BOOKKEEPING_BY)}
           {cr('auditInventory', 'Van jelentős készlet?', AUDIT_INVENTORY)}
+          {cr('auditSites', 'Hány helyszínen folyik a tevékenység, vagy van készlet?', AUDIT_SITES)}
           {!acctContinuous && form.isVatPayer !== 'no' && cr('vatFrequency', 'ÁFA-bevallás gyakorisága', VAT_FREQUENCY)}
           {!acctContinuous && cr('reportType', 'Beszámoló típusa', REPORT_TYPES)}
           {!acctContinuous && cr('inventory', 'Készletnyilvántartás', INVENTORY_OPTS)}
