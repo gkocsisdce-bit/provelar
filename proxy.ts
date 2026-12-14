@@ -71,11 +71,15 @@ function safeNext(raw: unknown): string {
   return s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\') ? s : '/';
 }
 
+const PUBLIC_ASSETS = new Set(['/email-logo-mark.png']);
+
 export async function proxy(request: NextRequest) {
   const password = process.env.PREVIEW_PASSWORD;
   const { pathname, search } = request.nextUrl;
   if (!password) return NextResponse.next();
   if (pathname.startsWith('/api/cron/')) return NextResponse.next();
+  // A levelekben megjelenő logónak jelszó nélkül is elérhetőnek kell lennie (a levelezőprogram nem lép be).
+  if (PUBLIC_ASSETS.has(pathname)) return NextResponse.next();
 
   const expected = await cookieValue(password);
   const mode = process.env.PREVIEW_MODE === 'form' ? 'form' : 'basic';
