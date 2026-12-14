@@ -31,9 +31,10 @@ const ACCOUNTING_STANDARD_LABELS: Record<string, string> = Object.fromEntries(
 const TAX_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   [...TAX_TYPES, ...TAX_TYPES_INDIVIDUAL].map((t) => [t.value, t.label])
 );
-const LAWYER_CLIENT_LABELS: Record<string, string> = Object.fromEntries(
-  LAWYER_CLIENT_TYPES.map((a) => [a.value, a.label])
-);
+const LAWYER_CLIENT_LABELS: Record<string, string> = {
+  ...Object.fromEntries(LAWYER_CLIENT_TYPES.map((a) => [a.value, a.label])),
+  BUSINESS: 'Vállalkozás',
+};
 
 const GEO_SCOPE_LABELS: Record<string, string> = {
   NATIONAL: 'Országos',
