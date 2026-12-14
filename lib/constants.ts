@@ -192,31 +192,7 @@ export const LAWYER_CLIENT_TYPES = [
   { value: 'OTHER_ORG', label: 'Egyéb szervezet' },
 ];
 
-// Ügyvéd – probléma-alapú főterületek (B10)
-export const LAWYER_MAIN_AREAS = [
-  { value: 'REAL_ESTATE', label: 'Ingatlanjog' },
-  { value: 'COMPANY_LAW', label: 'Cégjog' },
-  { value: 'FAMILY_INHERITANCE', label: 'Családjog és öröklés' },
-  { value: 'LABOR_LAW', label: 'Munkajog' },
-  { value: 'CRIMINAL', label: 'Büntetőjog' },
-  { value: 'CONTRACTS', label: 'Szerződések' },
-  { value: 'DAMAGES_DEBT', label: 'Kártérítés és követeléskezelés' },
-  { value: 'MA', label: 'Cégeladás, cégvásárlás' },
-  { value: 'OTHER', label: 'Egyéb' },
-];
-
-// Ügyvéd – alterületek főterületenként (többszörös választás)
-export const LAWYER_SUB_AREAS: Record<string, string[]> = {
-  REAL_ESTATE: ['Adásvételi szerződés', 'Bérleti jogviszony', 'Tulajdonjogi vita', 'Társasház / közös tulajdon', 'Építési / ingatlanfejlesztési ügy', 'Termőföld', 'Egyéb'],
-  COMPANY_LAW: ['Cégalapítás', 'Cégmódosítás', 'Társasági szerződés', 'Tagi / tulajdonosi vita', 'Végelszámolás / megszűnés', 'Egyéb'],
-  FAMILY_INHERITANCE: ['Házasság / válás', 'Vagyonmegosztás', 'Gyermekelhelyezés / tartás', 'Öröklés / hagyaték', 'Végrendelet', 'Egyéb'],
-  LABOR_LAW: ['Munkaszerződés', 'Felmondás / jogvita', 'Munkáltatói képviselet', 'Munkavállalói képviselet', 'Egyéb'],
-  CRIMINAL: ['Védelem (terhelt)', 'Sértetti képviselet', 'Gazdasági bűncselekmény', 'Közlekedési ügy', 'Egyéb'],
-  CONTRACTS: ['Szerződés készítése', 'Szerződés véleményezése', 'Szerződésszegés', 'Általános szerződési feltételek', 'Egyéb'],
-  DAMAGES_DEBT: ['Kártérítési igény', 'Követelés behajtása', 'Fizetési meghagyás', 'Végrehajtás', 'Egyéb'],
-  MA: ['Cégeladás (eladói oldal)', 'Cégvásárlás (vevői oldal)', 'Átvilágítás (due diligence)', 'Tranzakciós szerződések', 'Egyéb'],
-  OTHER: ['Egyéb jogi ügy'],
-};
+// Ügyvéd – a főterületek, alterületek és kérdéseik: lib/lawyer-tree.ts (generált kérdésfa).
 
 // Ügyvéd – folyamatban lévő eljárás (B12, egyválasztós)
 export const ONGOING_PROCEDURES = [

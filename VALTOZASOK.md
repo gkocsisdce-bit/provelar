@@ -208,3 +208,9 @@
 
 ## 2026-12-14 – Ügyfélkör szerinti párosítás
 - A kérés ügyfélköre (magánszemély, mikro, KKV, nagyvállalat, nonprofit) az űrlap válaszaiból; ha egyértelmű, csak az a szolgáltató kapja meg, aki ezt az ügyfélkört bejelölte a profiljában. Ismeretlen ügyfélkörnél nincs szűrés. A profilban magyarázat.
+
+## 2026-12-14 – Ügyvédi kérdésfa (v4) és ügytípus-szűrés
+- Új ügyvédi kérdésfa: 14 terület, 54 ügytípus, ügytípusonként saját kérdések (lib/lawyer-tree-data.ts, a „Ugyvedi kerdesfa tervezet v4” táblázatból generálva; forrás: /home/claude/urlap/lawyer_tree.py, generátor: gen_ts.py).
+- A korábbi általános „Melyik oldalon áll?” és a területenkénti kiegészítő kérdések helyett az ügytípus saját kérdései; a közös kérdések (ellenérdekű fél, határidő, ügyérték, nyelv) maradtak.
+- Ügyvéd a profiljában megjelölheti, milyen ügytípusokat vállal; csak ezekbe eső kéréseket kap. Üres = minden (a meglévő ügyvédeknél is).
+- Új mező: Professional.lawyerSubAreas. A régi kérések jogterület/alterület értékei olvashatók maradnak.

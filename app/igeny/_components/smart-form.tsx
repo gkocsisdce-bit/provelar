@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
 import { useSession, getSession } from 'next-auth/react';
 import { credentialsSignIn } from '@/lib/client-signin';
+import { LAWYER_AREA_OPTIONS, lawyerArea, lawyerQuestionsFor, lawyerAnswersMissing, FORMATION_SUB } from '@/lib/lawyer-tree';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -55,8 +56,6 @@ import {
   AUDITOR_REVENUE_BANDS,
   AUDITOR_BALANCE_BANDS,
   LAWYER_CLIENT_TYPES,
-  LAWYER_MAIN_AREAS,
-  LAWYER_SUB_AREAS,
   ONGOING_PROCEDURES,
 } from '@/lib/constants';
 
@@ -479,7 +478,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
 
   // Ügyvédi kérés cég ügyféltől, vállalkozási adatlap nélkül (csak ügyvédet keres): itt kérdezzük a cégadatokat.
   const lawyerCompanyOnly = isLawyerOnly && form.entityType !== 'INDIVIDUAL' && form.clientType !== '' && form.clientType !== 'INDIVIDUAL';
-  const isFormation = form.legalArea === 'COMPANY_LAW' && (form.legalSubAreas ?? []).includes('Cégalapítás');
+  const isFormation = (form.legalSubAreas ?? []).includes(FORMATION_SUB);
 
   // Ajánlattételi határidő: legalább 3 munkanap, sürgősnél (NAV-ügy, ügyvéd) 1 munkanap; legfeljebb 14 nap.
   const urgentAllowed = hasLawyer || form.navProcedure === 'yes' || (Array.isArray(form.details?.taxTasks) && form.details.taxTasks.includes('NAV'));
@@ -524,7 +523,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'indivBusiness': return form.mainActivity !== '' && navOk && distRefOk && isValidCity(form.officeLocation) && (!(hasAccountant || hasTax) || form.taxNumberStatus !== '');
       case 'indivValue': return true;
       case 'crossborder': return form.crossBorder !== '' && (form.crossBorder !== 'yes' || form.crossBorderCountries.trim() !== '');
-      case 'legalArea': return form.legalArea !== '' && form.legalSubAreas.length > 0;
+      case 'legalArea': return form.legalArea !== '' && (form.legalArea === 'OTHER' || (form.legalSubAreas.length > 0 && !lawyerAnswersMissing(form.details, form.legalSubAreas)));
       case 'description': return descOk();
       case 'lawyerDesc': return (form.lawyerDescription?.trim().length ?? 0) >= MIN_DESC;
       case 'acctWork': return has('outInvoices') && has('inInvoices') && has('bankItems') && has('payroll')
@@ -534,8 +533,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'lawyerCase': return has('counterparty') && has('legalDeadlineType')
         && (['NONE', 'UNKNOWN'].includes(det('legalDeadlineType')) || has('legalDeadlineDate'))
         && (!lawyerCompanyOnly || form.shareTaxChoice === 'NO' || (form.shareTaxChoice === 'YES' && form.taxNumber.trim().length >= 8))
-        && (form.legalArea !== 'REAL_ESTATE' || has('reType'))
-        && (!isFormation || (has('coForm') && has('coMembers')));
+;
       case 'deadline': return form.deadline !== '' && deadlineInRange(form.deadline);
       case 'registration': return authMode === 'login'
         ? (loginEmail !== '' && loginPassword !== '')
@@ -1695,51 +1693,63 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   }
 
   function renderLegalAreaStep() {
-    const subs = form.legalArea ? (LAWYER_SUB_AREAS[form.legalArea] ?? []) : [];
+    const area = lawyerArea(form.legalArea);
+    const subs = area?.subs ?? [];
+    const questions = lawyerQuestionsFor(form.legalSubAreas ?? []);
+    const chooseArea = (v: string) => {
+      setForm((prev: FormData) => {
+        // Területváltáskor az alterületek és az alterület-kérdések válaszai törlődnek.
+        const details = Object.fromEntries(Object.entries(prev.details ?? {}).filter(([k]) => !k.startsWith('lq_')));
+        return { ...prev, legalArea: v, legalSubAreas: [], legalSubArea: '', details };
+      });
+    };
     return (
-      <div className="space-y-4">
+      <div className="space-y-5">
         <Label className="text-base font-semibold">Milyen jogi ügyben keres ügyvédet?</Label>
         <div>
-          <Label>Főterület</Label>
-          <Select value={form.legalArea} onValueChange={(v: string) => { update('legalArea', v); update('legalSubAreas', []); update('legalSubArea', ''); }}>
+          <Label>Terület *</Label>
+          <Select value={form.legalArea} onValueChange={chooseArea}>
             <SelectTrigger><SelectValue placeholder="Válasszon..." /></SelectTrigger>
             <SelectContent>
-              {LAWYER_MAIN_AREAS.map((area) => (
-                <SelectItem key={area.value} value={area.value}>{area.label}</SelectItem>
+              {LAWYER_AREA_OPTIONS.map((a) => (
+                <SelectItem key={a.value} value={a.value}>{a.label}</SelectItem>
               ))}
             </SelectContent>
           </Select>
+          {area && <p className="text-xs text-muted-foreground mt-1">{area.desc}</p>}
         </div>
         {subs.length > 0 && (
           <div>
-            <Label>Konkrét ügytípus(ok) (több is választható)</Label>
+            <Label>Milyen ügyről van szó? * <span className="font-normal text-muted-foreground">(több is választható)</span></Label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
-              {subs.map((sub: string) => (
-                <div key={sub} className="flex items-center space-x-2">
-                  <Checkbox
-                    checked={form.legalSubAreas.includes(sub)}
-                    onCheckedChange={() => {
-                      toggleArray('legalSubAreas', sub);
-                    }}
-                    id={`sub-${sub}`}
-                  />
-                  <Label htmlFor={`sub-${sub}`} className="font-normal cursor-pointer">{sub}</Label>
+              {subs.map((sub) => (
+                <div key={sub.key} className="flex items-center space-x-2">
+                  <Checkbox checked={form.legalSubAreas.includes(sub.key)} onCheckedChange={() => toggleArray('legalSubAreas', sub.key)} id={`sub-${sub.key}`} />
+                  <Label htmlFor={`sub-${sub.key}`} className="font-normal cursor-pointer">{sub.label}</Label>
                 </div>
               ))}
             </div>
           </div>
         )}
-        <div>
-          <Label>Van folyamatban lévő eljárás?</Label>
-          <RadioGroup value={form.ongoingProcedure} onValueChange={(v: string) => update('ongoingProcedure', v)} className="mt-2 space-y-2">
-            {ONGOING_PROCEDURES.map((p) => (
-              <div key={p} className="flex items-center space-x-2">
-                <RadioGroupItem value={p} id={`ongoing-${p}`} />
-                <Label htmlFor={`ongoing-${p}`} className="font-normal">{p}</Label>
-              </div>
-            ))}
-          </RadioGroup>
-        </div>
+        {form.legalArea === 'OTHER' && (
+          <p className="text-sm text-muted-foreground">A következő lépésekben röviden leírhatja, miben kér segítséget.</p>
+        )}
+        {questions.length > 0 && (
+          <div className="space-y-4 rounded-lg border p-4">
+            <p className="text-sm font-semibold">Néhány kérdés az ügyről</p>
+            {questions.map((q) => {
+              const opts = q.opts.map(([value, label]) => ({ value, label }));
+              if (q.type === 'multi') return <div key={q.id}>{mr(q.id, `${q.label} (több is választható)`, opts, q.required)}</div>;
+              if (q.type === 'one') return <div key={q.id}>{cr(q.id, q.label, opts, q.required)}</div>;
+              return (
+                <div key={q.id}>
+                  <Label htmlFor={q.id}>{q.label}{q.required ? ' *' : ''}</Label>
+                  <Input id={q.id} type={q.type === 'date' ? 'date' : 'text'} value={det(q.id) ?? ''} onChange={(e: any) => setDet(q.id, e.target.value)} className={q.type === 'date' ? 'max-w-[200px]' : ''} />
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
     );
   }
@@ -1947,45 +1957,6 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
     );
   }
 
-  // Ügyvéd: főterületenkénti kiegészítő kérdések (mind opcionális; a kötelezők a lépés tetején).
-  function renderLegalAreaExtras() {
-    switch (form.legalArea) {
-      case 'REAL_ESTATE': return (<>
-        {(form.legalSubAreas ?? []).includes('Adásvételi szerződés') && cr('reLoan', 'Van banki hitel az adásvételhez?', YES_NO_UNKNOWN)}
-        {cr('reEncumbrance', 'Van terhelés az ingatlanon (jelzálog, haszonélvezet, végrehajtás)?', YES_NO_UNKNOWN)}
-        {cr('foreignParty', 'Van külföldi fél?', YES_NO_UNKNOWN)}
-      </>);
-      case 'COMPANY_LAW': return (<>
-        {isFormation && cr('coApport', 'Lesz nem pénzbeli hozzájárulás (apport)?', YES_NO_UNKNOWN)}
-        {isFormation && cr('coSeatService', 'Kell székhelyszolgáltatás?', YES_NO_UNKNOWN)}
-        {cr('foreignParty', 'Van külföldi tag vagy fél?', YES_NO_UNKNOWN)}
-      </>);
-      case 'FAMILY_INHERITANCE': return (<>
-        {cr('minorChild', 'Van kiskorú gyermek?', YES_NO_UNKNOWN)}
-        {cr('familyAgreement', 'Van megegyezés a felek között?', FAMILY_AGREEMENT)}
-        {cr('estateValue', 'A közös vagyon vagy a hagyaték nagysága', ASSET_VALUE)}
-      </>);
-      case 'LABOR_LAW': return (<>
-        {cr('employeesAffected', 'Hány munkavállalót érint?', EMPLOYEES_AFFECTED)}
-        {cr('employmentLength', 'Mennyi ideje áll fenn a munkaviszony?', EMPLOYMENT_LENGTH)}
-      </>);
-      case 'CONTRACTS': return (<>
-        {cr('contractSize', 'A szerződés terjedelme', CONTRACT_SIZE)}
-        {cr('contractBasis', 'Egyedi szerződés vagy minta alapján készüljön?', CONTRACT_BASIS)}
-      </>);
-      case 'DAMAGES_DEBT': return (<>
-        {cr('debtorsCount', 'Hány adós vagy követelés van?', DEBTORS_COUNT)}
-        {cr('legalTitle', 'Van már jogerős határozat vagy fizetési meghagyás?', LEGAL_TITLE)}
-      </>);
-      case 'MA': return (<>
-        {cr('dealType', 'Üzletrész- vagy eszközvásárlás?', DEAL_TYPES)}
-        {cr('targetSize', 'A célcég létszáma', HEADCOUNT_BANDS)}
-      </>);
-      case 'CRIMINAL': return cr('offenseSeverity', 'Milyen súlyú az ügy?', OFFENSE_SEVERITY);
-      default: return null;
-    }
-  }
-
   // NAV-eljárás kiegészítő kérdései (határidő kötelező, vitatott összeg opcionális).
   function renderNavExtras(prefix: string) {
     return (
@@ -2131,13 +2102,6 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             {renderTaxShare()}
           </div>
         )}
-        {form.legalArea === 'REAL_ESTATE' && cr('reType', 'Az ingatlan típusa', RE_TYPES, true)}
-        {isFormation && (
-          <>
-            {cr('coForm', 'Az alapítandó cég formája', CO_FORMS, true)}
-            {cr('coMembers', 'Hány tagja lesz?', CO_MEMBERS, true)}
-          </>
-        )}
         {cr('counterparty', 'Van ellenérdekű fél az ügyben?', COUNTERPARTY, true, 'A nevét most ne adja meg: a kiválasztott ügyvédnek a kapcsolatfelvétel után mondja el, aki ekkor ellenőrzi, hogy nem áll-e fenn összeférhetetlenség.')}
         {cr('legalDeadlineType', 'Van közelgő határidő?', LEGAL_DEADLINE_TYPES, true)}
         {dl && !['NONE', 'UNKNOWN'].includes(dl) && (
@@ -2147,11 +2111,9 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </div>
         )}
         <OptionalBlock>
-          {cr('legalSide', 'Melyik oldalon áll?', LEGAL_SIDE)}
           {cr('legalValue', 'Ügyérték / perérték', LEGAL_VALUE)}
           {!hasTax && !hasAuditor && cr('reportLanguage', 'Milyen nyelven kéri az elkészült anyagot (jelentés, vélemény, szerződés)?', DOC_LANGUAGES)}
           {!hasTax && !hasAuditor && mr('docLanguage', 'Milyen nyelvűek az ügyhöz kapcsolódó, Önnél lévő dokumentumok? (több is választható)', DOC_LANGUAGES)}
-          {renderLegalAreaExtras()}
         </OptionalBlock>
       </div>
     );

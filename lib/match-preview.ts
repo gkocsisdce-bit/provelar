@@ -65,7 +65,7 @@ export async function previewMatches(body: any, excludeUserId?: string | null) {
   const pros = await eligibleProfessionals(excludeUserId);
   return {
     groups: groups.map((g) => {
-      const req: EligibilityRequest = { ...geo, categories: g, targetCountry: 'HU', originMarket: 'HU', language: 'hu' };
+      const req: EligibilityRequest = { ...geo, categories: g, targetCountry: 'HU', originMarket: 'HU', language: 'hu', legalSubAreas: g.includes('LAWYER') && Array.isArray(body?.legalSubAreas) ? body.legalSubAreas : [] };
       const n = pros.filter((p) => isEligible(req, p)).length;
       return { categories: g, band: bandOf(n), count: n };
     }),

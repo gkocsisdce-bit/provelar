@@ -8,11 +8,11 @@ import {
   ACCOUNTING_STANDARDS,
   TAX_TYPES,
   TAX_TYPES_INDIVIDUAL,
-  LAWYER_MAIN_AREAS,
   LAWYER_CLIENT_TYPES,
 } from '@/lib/constants';
 import { SafeDate } from '@/components/safe-format';
 import { detailRows } from '@/lib/request-details';
+import { lawyerAreaLabel, lawyerSubLabel, lawyerDetailRows } from '@/lib/lawyer-tree';
 import type { ReactNode } from 'react';
 
 // --- Feloldó segédtérképek ---
@@ -30,9 +30,6 @@ const ACCOUNTING_STANDARD_LABELS: Record<string, string> = Object.fromEntries(
 );
 const TAX_TYPE_LABELS: Record<string, string> = Object.fromEntries(
   [...TAX_TYPES, ...TAX_TYPES_INDIVIDUAL].map((t) => [t.value, t.label])
-);
-const LAWYER_AREA_LABELS: Record<string, string> = Object.fromEntries(
-  LAWYER_MAIN_AREAS.map((a) => [a.value, a.label])
 );
 const LAWYER_CLIENT_LABELS: Record<string, string> = Object.fromEntries(
   LAWYER_CLIENT_TYPES.map((a) => [a.value, a.label])
@@ -163,15 +160,18 @@ function buildSections(req: any): Section[] {
   // --- 5) Jogi ---
   const law: Item[] = [];
   push(law, 'Ügyféltípus', req?.clientType ? (LAWYER_CLIENT_LABELS[req.clientType] ?? req.clientType) : null);
-  push(law, 'Jogterület', req?.legalArea ? (LAWYER_AREA_LABELS[req.legalArea] ?? req.legalArea) : null);
-  if ((req?.legalSubAreas ?? []).length > 0) push(law, 'Alterületek', req.legalSubAreas.join(', '));
-  else if (req?.legalSubArea) push(law, 'Alterület', req.legalSubArea);
+  push(law, 'Jogterület', lawyerAreaLabel(req?.legalArea));
+  if ((req?.legalSubAreas ?? []).length > 0) push(law, 'Ügytípus', req.legalSubAreas.map(lawyerSubLabel).join(', '));
+  else if (req?.legalSubArea) push(law, 'Ügytípus', lawyerSubLabel(req.legalSubArea));
   push(law, 'Ügyérték / perérték', req?.caseValue);
   push(law, 'Folyamatban lévő eljárás', req?.ongoingProcedure);
   if (law.length) sections.push({ title: 'Jogi ügy adatai', items: law });
 
   // --- 6) A bővített űrlap válaszai (csak az ennek a szakterületnek szóló kérdések) ---
-  const more: Item[] = detailRows(req?.details).map((r) => ({ label: r.label, value: r.value }));
+  const more: Item[] = [
+    ...lawyerDetailRows(req?.details).map(([label, value]) => ({ label, value })),
+    ...detailRows(req?.details).map((r) => ({ label: r.label, value: r.value })),
+  ];
   if (more.length) sections.push({ title: 'Az ajánlathoz szükséges részletek', items: more });
 
   return sections;

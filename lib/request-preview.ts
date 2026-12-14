@@ -2,6 +2,7 @@
 // (app/api/service-requests/route.ts) eltárol, így a RequestDetails komponens pontosan azt mutatja,
 // amit az adott szakterület szakemberei látni fognak. Ha a szerver leképezése változik, ezt is igazítani kell.
 
+import { pickLawyerDetails, FORMATION_SUB } from '@/lib/lawyer-tree';
 import { COOPERATION_BY_BRANCH } from '@/lib/constants';
 import { pickDetails, TAX_FORMS_COMPANY, TAX_FORMS_SOLE } from '@/lib/request-details';
 
@@ -96,8 +97,9 @@ export function previewRequests(form: any): PreviewGroup[] {
     const req: any = { categories: g.categories, ...base, ...coopFee(g.categories), details: pickDetails(details, g.categories) };
     if (g.lawyer) {
       req.clientType = form.clientType || (formation ? 'BUSINESS' : null);
-      req.legalArea = form.legalArea || (g.formation ? 'BUSINESS' : null);
-      req.legalSubAreas = g.formation ? ['COMPANY_LAW'] : form.legalSubAreas ?? [];
+      req.legalArea = g.formation ? 'COMPANY_LAW' : form.legalArea || null;
+      req.legalSubAreas = g.formation ? [FORMATION_SUB] : form.legalSubAreas ?? [];
+      if (!g.formation) req.details = { ...(req.details ?? {}), ...pickLawyerDetails(details, req.legalSubAreas) };
       req.caseValue = caseValue;
       req.ongoingProcedure = form.ongoingProcedure || null;
       req.officeLocation = form.officeLocation || null;

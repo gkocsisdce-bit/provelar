@@ -192,6 +192,8 @@ model Professional {
   focusAreas          String[]            @default([])
   industries          String[]            @default([])
   clientSegments      String[]            @default([])
+  // Ügyvéd: vállalt alterületek (lib/lawyer-tree kulcsai). Üres = minden ügyvédi kérést megkap.
+  lawyerSubAreas      String[]            @default([])
   // Szakmai felelősségbiztosítás (könyvvizsgálónál és ügyvédnél kötelező)
   hasInsurance        Boolean             @default(false)
   insurer             String?

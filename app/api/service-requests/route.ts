@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { deadlineError, pickDetails, TAX_FORMS_COMPANY, TAX_FORMS_SOLE } from '@/lib/request-details';
+import { cleanLawyerSubs, lawyerAnswersMissing, lawyerArea, pickLawyerDetails, FORMATION_SUB } from '@/lib/lawyer-tree';
 const taxFormLabel = (code: unknown): string | null =>
   [...TAX_FORMS_SOLE, ...TAX_FORMS_COMPANY].find((t) => t.value === code && t.value !== 'ADVICE')?.label ?? (code === 'ADVICE' ? 'Még nem döntött, tanácsot kér' : null);
 import { NextResponse } from 'next/server';
@@ -71,6 +72,14 @@ export async function POST(request: Request) {
     const clientSegment = requestSegment(body);
     const dlErr = deadlineError(body.deadline, urgent);
     if (dlErr) return NextResponse.json({ error: dlErr }, { status: 400 });
+
+    // Ügyvédi kérés: terület, alterület(ek) és az alterületek kötelező kérdései.
+    const lawyerSubs = cleanLawyerSubs(body.legalSubAreas);
+    if (hasLaw) {
+      if (!lawyerArea(body.legalArea)) return NextResponse.json({ error: 'Kérjük, válassza ki a jogi ügy területét.' }, { status: 400 });
+      if (body.legalArea !== 'OTHER' && lawyerSubs.length === 0) return NextResponse.json({ error: 'Kérjük, jelölje meg, milyen ügyről van szó.' }, { status: 400 });
+      if (lawyerAnswersMissing(rawDetails, lawyerSubs)) return NextResponse.json({ error: 'Kérjük, válaszoljon az ügyre vonatkozó kötelező kérdésekre.' }, { status: 400 });
+    }
 
     // Egy beküldésből származó kérések összekötése.
     const batchId = (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
@@ -223,15 +232,15 @@ export async function POST(request: Request) {
         cooperationOption: cf.cooperationOption,
         feeType: cf.feeType,
         feesByBranch: cf.feesByBranch,
-        details: pickDetails(rawDetails, g.categories) ?? undefined,
+        details: (g.lawyer ? { ...(pickDetails(rawDetails, g.categories) ?? {}), ...pickLawyerDetails(rawDetails, g.legalSubArea === 'COMPANY_LAW' ? [] : lawyerSubs) } : pickDetails(rawDetails, g.categories)) ?? undefined,
         urgent,
         clientSegment,
       };
       if (g.lawyer) {
         data.clientType = body.clientType || (wantsLawyerFormation ? 'BUSINESS' : null);
-        data.legalArea = body.legalArea || (g.legalSubArea === 'COMPANY_LAW' ? 'BUSINESS' : null);
-        data.legalSubArea = g.legalSubArea || (Array.isArray(body.legalSubAreas) ? body.legalSubAreas[0] : null) || null;
-        data.legalSubAreas = g.legalSubArea === 'COMPANY_LAW' ? ['COMPANY_LAW'] : (Array.isArray(body.legalSubAreas) ? body.legalSubAreas : []);
+        data.legalArea = g.legalSubArea === 'COMPANY_LAW' ? 'COMPANY_LAW' : (lawyerArea(body.legalArea) ? body.legalArea : null);
+        data.legalSubArea = g.legalSubArea === 'COMPANY_LAW' ? FORMATION_SUB : (lawyerSubs[0] ?? null);
+        data.legalSubAreas = g.legalSubArea === 'COMPANY_LAW' ? [FORMATION_SUB] : lawyerSubs;
         data.caseValue = caseValueCombined;
         data.ongoingProcedure = body.ongoingProcedure || null;
         // Távolságalapú párosításhoz az ügyvédi igénynél is eltároljuk a kiindulópontot és az együttműködés formáját.

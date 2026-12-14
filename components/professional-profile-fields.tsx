@@ -1,5 +1,6 @@
 'use client';
 
+import { LAWYER_TREE } from '@/lib/lawyer-tree';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -129,6 +130,53 @@ export function ProfessionalProfileFields({
           ))}
         </div>
       </div>
+
+      {categories.includes('LAWYER') && (
+        <div className="space-y-2">
+          <Label>Milyen ügyeket vállal ügyvédként? <span className="font-normal text-muted-foreground">(nem kötelező)</span></Label>
+          <p className="text-xs text-muted-foreground">
+            Csak a bejelölt ügytípusokba eső ügyvédi kéréseket kapja meg. Ha nem jelöl be semmit, minden ügyvédi kérést megkap
+            ({value.lawyerSubAreas.length > 0 ? `most ${value.lawyerSubAreas.length} ügytípus van bejelölve` : 'most nincs szűrés'}).
+          </p>
+          <div className="space-y-1">
+            {LAWYER_TREE.filter((a) => a.subs.length > 0).map((area) => {
+              const picked = area.subs.filter((sub) => value.lawyerSubAreas.includes(sub.key)).length;
+              const all = picked === area.subs.length;
+              const toggleAll = () =>
+                set({
+                  lawyerSubAreas: all
+                    ? value.lawyerSubAreas.filter((k) => !area.subs.some((sub) => sub.key === k))
+                    : [...new Set([...value.lawyerSubAreas, ...area.subs.map((sub) => sub.key)])],
+                });
+              return (
+                <details key={area.key} className="rounded border px-3 py-2">
+                  <summary className="cursor-pointer text-sm">
+                    {area.label}
+                    {picked > 0 && <span className="ml-2 text-xs text-muted-foreground">{picked}/{area.subs.length}</span>}
+                  </summary>
+                  <div className="mt-2 space-y-1">
+                    <button type="button" className="text-xs text-primary underline-offset-2 hover:underline" onClick={toggleAll}>
+                      {all ? 'Egyik sem' : 'Mind'}
+                    </button>
+                    {area.subs.map((sub) => (
+                      <div key={sub.key} className="flex items-center gap-2">
+                        <Checkbox
+                          id={`lsa-${sub.key}`}
+                          checked={value.lawyerSubAreas.includes(sub.key)}
+                          onCheckedChange={(on) =>
+                            set({ lawyerSubAreas: on ? [...value.lawyerSubAreas, sub.key] : value.lawyerSubAreas.filter((x) => x !== sub.key) })
+                          }
+                        />
+                        <Label htmlFor={`lsa-${sub.key}`} className="font-normal">{sub.label}</Label>
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       <div className="space-y-2">
         <Label>Iparágak, ahol sokat dolgozik <span className="font-normal text-muted-foreground">(nem kötelező, legfeljebb {MAX_INDUSTRIES})</span></Label>

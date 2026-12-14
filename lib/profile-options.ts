@@ -1,4 +1,5 @@
 // A szolgáltatói szakmai profil választható értékei és ellenőrzése (felület és szerver közösen).
+import { cleanLawyerSubs } from '@/lib/lawyer-tree';
 import { contactInfoError } from '@/lib/contact-filter';
 
 export const TEAM_SIZES = [
@@ -58,6 +59,7 @@ export type ProfileExtras = {
   focusAreas: string[];
   industries: string[];
   clientSegments: string[];
+  lawyerSubAreas: string[];
   introText: string;
   hasInsurance: boolean;
   insurer: string;
@@ -73,6 +75,7 @@ export const EMPTY_EXTRAS: ProfileExtras = {
   focusAreas: [],
   industries: [],
   clientSegments: [],
+  lawyerSubAreas: [],
   introText: '',
   hasInsurance: false,
   insurer: '',
@@ -126,6 +129,7 @@ export function extrasToDb(v: Partial<ProfileExtras>, categories: string[]) {
     focusAreas: (v.focusAreas ?? []).slice(0, MAX_FOCUS),
     industries: (v.industries ?? []).slice(0, MAX_INDUSTRIES),
     clientSegments: (v.clientSegments ?? []).filter((s) => CLIENT_SEGMENTS.some((c) => c.value === s)),
+    lawyerSubAreas: categories.includes('LAWYER') ? cleanLawyerSubs(v.lawyerSubAreas) : [],
     introText: v.introText?.trim() || null,
     hasInsurance: ins,
     insurer: ins ? String(v.insurer ?? '').trim() || null : null,
@@ -144,6 +148,7 @@ export function extrasFromDb(p: any): ProfileExtras {
     focusAreas: p?.focusAreas ?? [],
     industries: p?.industries ?? [],
     clientSegments: p?.clientSegments ?? [],
+    lawyerSubAreas: p?.lawyerSubAreas ?? [],
     introText: p?.introText ?? '',
     hasInsurance: !!p?.hasInsurance,
     insurer: p?.insurer ?? '',

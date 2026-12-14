@@ -10,8 +10,11 @@
 //  6. A saját kérését senki nem kapja meg (ezt a hívó a felhasználó azonosítójával szűri).
 //  7. Ügyfélkör: ha a kérés ügyfélköre ismert, csak az kapja meg, aki ezt az ügyfélkört bejelölte (Gábor, 2026-12-14:
 //     a prémium szakemberekhez ne jussanak el kis ügyek, ha nem vállalják). Ismeretlen ügyfélkörnél nincs szűrés.
+//  8. Ügyvédi ügytípus: ha az ügyvéd megjelölte, milyen ügytípusokat vállal, csak az ezekbe eső ügyvédi kéréseket kapja
+//     (Gábor, 2026-12-14). Ha nem jelölt semmit, vagy a kérés régi, ismeretlen ügytípusú, nincs szűrés.
 
 import { geoMatches, type ProfessionalGeo, type RequestGeo } from '@/lib/geo';
+import { isLawyerSubKey, normalizeLawyerSub } from '@/lib/lawyer-tree';
 
 export type EligibilityRequest = RequestGeo & {
   categories: string[];
@@ -19,6 +22,7 @@ export type EligibilityRequest = RequestGeo & {
   originMarket?: string | null;
   language?: string | null;
   clientSegment?: string | null;
+  legalSubAreas?: string[] | null;
 };
 
 export type EligibilityProfessional = ProfessionalGeo & {
@@ -27,6 +31,7 @@ export type EligibilityProfessional = ProfessionalGeo & {
   acceptsForeignRequests?: boolean | null;
   categories?: { category: string }[] | string[] | null;
   clientSegments?: string[] | null;
+  lawyerSubAreas?: string[] | null;
 };
 
 const DEFAULT_COUNTRY = 'HU';
@@ -46,7 +51,7 @@ export function matchingCategories(req: EligibilityRequest, prof: EligibilityPro
   return reqCats.filter((c) => profCats.includes(c));
 }
 
-export type IneligibleReason = 'country' | 'category' | 'language' | 'foreign' | 'area' | 'segment';
+export type IneligibleReason = 'country' | 'category' | 'language' | 'foreign' | 'area' | 'segment' | 'legalArea';
 
 /** Null, ha a szolgáltató megkaphatja a kérést; különben az első nem teljesülő feltétel. */
 export function ineligibilityReason(req: EligibilityRequest, prof: EligibilityProfessional): IneligibleReason | null {
@@ -61,6 +66,9 @@ export function ineligibilityReason(req: EligibilityRequest, prof: EligibilityPr
   if (!geoMatches(req, prof)) return 'area';
   const segs = prof.clientSegments ?? [];
   if (req.clientSegment && segs.length > 0 && !segs.includes(req.clientSegment)) return 'segment';
+  const taken = prof.lawyerSubAreas ?? [];
+  const reqSubs = (req.legalSubAreas ?? []).filter(isLawyerSubKey).map(normalizeLawyerSub);
+  if ((req.categories ?? []).includes('LAWYER') && taken.length > 0 && reqSubs.length > 0 && !reqSubs.some((k) => taken.includes(k))) return 'legalArea';
   return null;
 }
 
