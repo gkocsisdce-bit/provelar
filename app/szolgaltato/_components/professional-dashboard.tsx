@@ -1,5 +1,6 @@
 'use client';
 
+import { OfferPreview } from '@/components/offer-preview';
 import { useEffect, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -885,6 +886,16 @@ export function ProfessionalDashboard() {
                     />
                   </div>
                 )}
+                <OfferPreview
+                  requestId={selectedRequest.id}
+                  fields={offerFields}
+                  priceNet={offerPrice}
+                  priceAcc={offerPriceAcc}
+                  priceTax={offerPriceTax}
+                  joint={isJointRequest(selectedRequest)}
+                  feeType={selectedRequest?.feeType}
+                  currency={selectedRequest?.currency}
+                />
                 <div className="p-3 bg-amber-50 dark:bg-amber-950/30 rounded-lg border border-amber-200 dark:border-amber-800">
                   <p className="text-xs text-amber-800 dark:text-amber-200">
                     A megadott díjak tájékoztató jellegűek. A végleges díjat a megbízási szerződés tartalmazza.
