@@ -1,5 +1,5 @@
 // A szolgáltatói szakmai profil választható értékei és ellenőrzése (felület és szerver közösen).
-import { cleanLawyerSubs } from '@/lib/lawyer-tree';
+import { cleanLawyerSubs, LAWYER_TREE } from '@/lib/lawyer-tree';
 import { contactInfoError } from '@/lib/contact-filter';
 
 export const TEAM_SIZES = [
@@ -40,8 +40,18 @@ export const FOCUS_BY_CATEGORY: Record<string, string[]> = {
 };
 
 /** A szakterületekhez tartozó választható fókuszok (ismétlés nélkül). */
-export function focusOptionsFor(categories: string[]): string[] {
-  return Array.from(new Set(categories.flatMap((c) => FOCUS_BY_CATEGORY[c] ?? [])));
+export function focusOptionsFor(categories: string[], lawyerSubAreas: string[] = []): string[] {
+  return Array.from(new Set(categories.flatMap((c) => (c === 'LAWYER' ? lawyerFocusOptions(lawyerSubAreas) : FOCUS_BY_CATEGORY[c] ?? []))));
+}
+
+/**
+ * Ügyvédnél a fókuszterületek a kérdésfa területei (Gábor, 2026-12-14: egy lista legyen, ne két hasonló).
+ * Ha megjelölte a vállalt ügytípusokat, csak azok területei közül választhat.
+ */
+export function lawyerFocusOptions(lawyerSubAreas: string[] = []): string[] {
+  const areas = LAWYER_TREE.filter((a) => a.subs.length > 0);
+  const picked = areas.filter((a) => a.subs.some((s) => lawyerSubAreas.includes(s.key)));
+  return [...(picked.length > 0 ? picked : areas).map((a) => a.label), 'Peres képviselet'];
 }
 
 /** Ezeknél a szakterületeknél jogszabály írja elő a szakmai felelősségbiztosítást. */

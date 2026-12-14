@@ -98,6 +98,35 @@ function TargetsEditor({ targets, busy, onSave }: { targets: LaunchTargets; busy
 
 type Pending = { action: 'open' | 'openAll' | 'close'; counties: string[] } | null;
 
+function LawyerSubAreasNotice() {
+  const [info, setInfo] = useState<{ notSet: number; toNotify: number } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const load = () => fetch('/api/admin/lawyer-subareas').then((r) => r.json()).then(setInfo).catch(() => {});
+  useEffect(() => { load(); }, []);
+  if (!info) return null;
+  const send = async () => {
+    if (!window.confirm(`Levelet küldünk ${info.toNotify} ügyvédnek. Mehet?`)) return;
+    setBusy(true);
+    const r = await fetch('/api/admin/lawyer-subareas', { method: 'POST' }).then((x) => x.json()).catch(() => null);
+    setBusy(false);
+    if (r?.sent != null) toast.success(`${r.sent} levél elküldve.`); else toast.error('Nem sikerült elküldeni.');
+    load();
+  };
+  return (
+    <Card>
+      <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm">
+        <div>
+          <div className="font-semibold">Ügyvédek vállalt ügytípusai</div>
+          <div className="text-muted-foreground">
+            {info.notSet} jóváhagyott ügyvéd még nem állította be (ők minden ügyvédi kérést megkapnak). Értesítésre vár: {info.toNotify}.
+          </div>
+        </div>
+        <Button size="sm" variant="outline" disabled={busy || info.toNotify === 0} onClick={send}>Értesítés küldése</Button>
+      </CardContent>
+    </Card>
+  );
+}
+
 export function AdminLaunch() {
   const [data, setData] = useState<Snapshot | null>(null);
   const [pending, setPending] = useState<Pending>(null);
@@ -161,6 +190,7 @@ export function AdminLaunch() {
 
   return (
     <div className="space-y-4">
+      <LawyerSubAreasNotice />
       <Card>
         <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="text-sm">

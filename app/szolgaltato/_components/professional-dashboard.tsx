@@ -418,6 +418,23 @@ export function ProfessionalDashboard() {
           );
         })()}
 
+        {/* Ügyvéd: még nem állította be, milyen ügytípusokat vállal (ekkor minden ügyvédi kérést megkap). */}
+        {(() => {
+          const cats = (profile?.categories ?? []).map((c: any) => c.category);
+          if (!cats.includes('LAWYER') || (profile?.lawyerSubAreas ?? []).length > 0) return null;
+          return (
+            <div className="flex flex-col gap-3 rounded border border-border bg-card p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <div>
+                <p className="font-semibold">Állítsa be, milyen ügyeket vállal</p>
+                <p className="mt-1 text-muted-foreground">
+                  Most minden ügyvédi kérést megkap. Ha megjelöli a vállalt ügytípusokat (pl. cégalapítás, munkaügyi per), csak az ezekbe eső kérésekről értesítjük.
+                </p>
+              </div>
+              <Button size="sm" variant="outline" onClick={() => setEditorOpen(true)}>Beállítom</Button>
+            </div>
+          );
+        })()}
+
         {/* Elutasítás kezelése: indok + teendők + kommunikáció */}
         {profile?.status === 'REJECTED' && (
           <Card className="border-destructive/40 bg-destructive/5">

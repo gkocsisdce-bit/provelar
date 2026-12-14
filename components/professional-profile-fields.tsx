@@ -67,7 +67,8 @@ export function ProfessionalProfileFields({
   const set = (patch: Partial<ProfileExtras>) => onChange({ ...value, ...patch });
   const required = insuranceRequired(categories);
   const showInsurance = required || value.hasInsurance;
-  const focusOptions = focusOptionsFor(categories);
+  // A korábban választott (régi listás) fókuszterületek is látszódjanak, hogy le lehessen venni őket.
+  const focusOptions = Array.from(new Set([...focusOptionsFor(categories, value.lawyerSubAreas), ...value.focusAreas]));
 
   return (
     <div className="space-y-6">
@@ -97,37 +98,6 @@ export function ProfessionalProfileFields({
               ))}
             </SelectContent>
           </Select>
-        </div>
-      </div>
-
-      <div className="space-y-2">
-        <Label>Fókuszterületek * <span className="font-normal text-muted-foreground">(legfeljebb {MAX_FOCUS})</span></Label>
-        {focusOptions.length > 0 ? (
-          <Chips options={focusOptions} selected={value.focusAreas} max={MAX_FOCUS} onChange={(v) => set({ focusAreas: v })} />
-        ) : (
-          <p className="text-sm text-muted-foreground">Előbb válassza ki a szakterületeit.</p>
-        )}
-      </div>
-
-      <div className="space-y-2">
-        <Label>Jellemző ügyfélkör *</Label>
-        <p className="text-xs text-muted-foreground">
-          Csak a bejelölt ügyfélkörből kap megkeresést, ha az ügyfél adataiból ez egyértelmű. Például ha a mikrovállalkozásokat nem jelöli be,
-          egyéni vállalkozói és kis cégek kéréseit nem kapja meg.
-        </p>
-        <div className="grid grid-cols-1 gap-1 min-[420px]:grid-cols-2">
-          {CLIENT_SEGMENTS.map((c) => (
-            <div key={c.value} className="flex items-center gap-2">
-              <Checkbox
-                id={`seg-${c.value}`}
-                checked={value.clientSegments.includes(c.value)}
-                onCheckedChange={(on) =>
-                  set({ clientSegments: on ? [...value.clientSegments, c.value] : value.clientSegments.filter((x) => x !== c.value) })
-                }
-              />
-              <Label htmlFor={`seg-${c.value}`} className="font-normal">{c.label}</Label>
-            </div>
-          ))}
         </div>
       </div>
 
@@ -177,6 +147,40 @@ export function ProfessionalProfileFields({
           </div>
         </div>
       )}
+
+      <div className="space-y-2">
+        <Label>Fókuszterületek * <span className="font-normal text-muted-foreground">(legfeljebb {MAX_FOCUS})</span></Label>
+        {categories.includes('LAWYER') && (
+          <p className="text-xs text-muted-foreground">Ügyvédként a fenti, vállalt ügytípusok területei közül választhat. Ezt látja az ügyfél az ajánlata mellett.</p>
+        )}
+        {focusOptions.length > 0 ? (
+          <Chips options={focusOptions} selected={value.focusAreas} max={MAX_FOCUS} onChange={(v) => set({ focusAreas: v })} />
+        ) : (
+          <p className="text-sm text-muted-foreground">Előbb válassza ki a szakterületeit.</p>
+        )}
+      </div>
+
+      <div className="space-y-2">
+        <Label>Jellemző ügyfélkör *</Label>
+        <p className="text-xs text-muted-foreground">
+          Csak a bejelölt ügyfélkörből kap megkeresést, ha az ügyfél adataiból ez egyértelmű. Például ha a mikrovállalkozásokat nem jelöli be,
+          egyéni vállalkozói és kis cégek kéréseit nem kapja meg.
+        </p>
+        <div className="grid grid-cols-1 gap-1 min-[420px]:grid-cols-2">
+          {CLIENT_SEGMENTS.map((c) => (
+            <div key={c.value} className="flex items-center gap-2">
+              <Checkbox
+                id={`seg-${c.value}`}
+                checked={value.clientSegments.includes(c.value)}
+                onCheckedChange={(on) =>
+                  set({ clientSegments: on ? [...value.clientSegments, c.value] : value.clientSegments.filter((x) => x !== c.value) })
+                }
+              />
+              <Label htmlFor={`seg-${c.value}`} className="font-normal">{c.label}</Label>
+            </div>
+          ))}
+        </div>
+      </div>
 
       <div className="space-y-2">
         <Label>Iparágak, ahol sokat dolgozik <span className="font-normal text-muted-foreground">(nem kötelező, legfeljebb {MAX_INDUSTRIES})</span></Label>
