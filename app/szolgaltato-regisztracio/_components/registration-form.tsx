@@ -697,6 +697,8 @@ export function ProfessionalRegistrationForm() {
                   Büntetőjogi felelősségem tudatában kijelentem, hogy a megadott adatok a valóságnak megfelelnek.
                   Elfogadom az <a href="/aszf" target="_blank" rel="noopener noreferrer" className="text-primary underline">ÁSZF</a>-et,
                   és megismertem az <a href="/adatvedelem" target="_blank" rel="noopener noreferrer" className="text-primary underline">adatvédelmi tájékoztatót</a>.
+                  Tudomásul veszem, hogy az ajánlatkérőt a választása előtt a portálon kívül nem kereshetem meg (akkor sem, ha megosztotta
+                  az adószámát); kérdéseimet a portál üzenetküldőjében teszem fel. A szabály megszegése a portálról való kizárással jár.
                 </Label>
               </div>
             </div>
