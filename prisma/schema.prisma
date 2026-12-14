@@ -291,6 +291,8 @@ model Subscription {
   // Ingyenes időszak: hossza hónapban (alapító 6, egyébként 3); az első értesített ügyfélkéréssel indul.
   trialMonths     Int?
   trialStartedAt  DateTime?
+  // Levél 14 nappal a díjmentes időszak vége előtt (első díj dátuma + ajánlási felhívás) – egyszer.
+  trialEndNoticeAt DateTime?
   simplePayId     String?
   billingoInvoiceId String?
   createdAt       DateTime           @default(now())

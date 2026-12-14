@@ -238,11 +238,44 @@ async function providerOutcomeReminders(now: Date) {
   return sent;
 }
 
+// Díjmentes időszak vége előtt 14 nappal: mikor esedékes az első díj, és az ajánlási lehetőség (+1 hónap ajánlásonként).
+async function trialEndNotices(now: Date): Promise<number> {
+  const subs = await prisma.subscription.findMany({
+    where: { status: 'TRIAL', trialEndNoticeAt: null, trialEnd: { gt: now, lte: new Date(now.getTime() + 14 * DAY) } },
+    include: { professional: { include: { user: { select: { email: true, name: true, market: true } } } } },
+  });
+  let n = 0;
+  for (const sub of subs) {
+    const claimed = await prisma.subscription.updateMany({ where: { id: sub.id, trialEndNoticeAt: null }, data: { trialEndNoticeAt: now } });
+    if (!claimed.count) continue;
+    const prof: any = sub.professional;
+    const end = (sub.trialEnd as Date).toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric' }).replace(/\.$/, '');
+    let code = prof.referralCode as string | null;
+    try {
+      const { ensureReferralCode } = await import('@/lib/referrals');
+      code = await ensureReferralCode(prof.id);
+    } catch {
+      /* a levél kód nélkül is elmegy */
+    }
+    const market = prof.user?.market ?? prof.country ?? 'HU';
+    const left = Math.max(0, 12 - (prof.referralMonths ?? 0));
+    await mailProvider(prof, 'Hamarosan lejár a díjmentes időszaka', [
+      `Díjmentes időszaka hamarosan lejár. Utolsó díjmentes nap: ${end}. Az első előfizetési díj ezután esedékes; a megrendelés módjáról külön levélben tájékoztatjuk. Vezérlőpult: ${link(market, '/szolgaltato')}`,
+      left > 0
+        ? `Ha ajánlja a portált kollégáinak, minden jóváhagyott ajánlásáért +1 hónap díjmentes használatot biztosítunk Önnek (még ${left} hónap érhető el).${code ? ` Meghívó linkje: ${marketUrl(market, `/szolgaltato-regisztracio?ajanlo=${code}`)}` : ''}`
+        : 'Köszönjük, hogy ajánlásaival már a teljes 12 hónapot megszerezte.',
+    ]).catch((e) => console.error('trial end notice failed:', e));
+    n++;
+  }
+  return n;
+}
+
 export async function processWorkflow(now = new Date(), opts: { forceDigest?: boolean } = {}) {
   const digests = await sendDigests(now, !!opts.forceDigest);
   const { reminders, closed } = await runDecisionPhase(now);
   const insurance = await insuranceReminders(now);
   const outcomeReminders = await providerOutcomeReminders(now);
+  const trialNotices = await trialEndNotices(now);
   // Megőrzés: a lezárt igények kérdés-válasz üzenetei 1 év után törlődnek (adatvédelmi tájékoztató!).
   await prisma.requestMessage.deleteMany({
     where: { serviceRequest: { status: 'CLOSED', closedAt: { lt: new Date(now.getTime() - 365 * DAY) } } },
@@ -251,5 +284,5 @@ export async function processWorkflow(now = new Date(), opts: { forceDigest?: bo
   await prisma.actionToken.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
   // Indulási feliratkozók: az értesítés után 30 nappal töröljük a címet (adatvédelmi tájékoztató!).
   await prisma.waitlist.deleteMany({ where: { notifiedAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
-  return { digests, reminders, closed, insurance, outcomeReminders };
+  return { digests, reminders, closed, insurance, outcomeReminders, trialNotices };
 }

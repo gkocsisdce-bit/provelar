@@ -2037,6 +2037,16 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       <div className="space-y-5">
         <Label className="text-base font-semibold">Milyen adózási feladatról van szó?</Label>
         {mr('taxTasks', 'A feladat típusa (több is választható)', tasksFor, true)}
+        {tasks.includes('NAV') && form.navProcedure !== 'yes' && (
+          <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            NAV-ellenőrzést, képviseletet jelölt meg, de korábban azt adta meg, hogy nincs folyamatban NAV-eljárás. Ha van, kérjük,
+            ott adja meg a részleteit (szakasz, határidő), mert az árajánlathoz ezek kellenek.{' '}
+            <button type="button" className="font-medium underline underline-offset-2" onClick={() => {
+              const k = stepKeys.includes('business') ? 'business' : 'indivBusiness';
+              const i = stepKeys.indexOf(k); if (i >= 0) setStep(i + 1);
+            }}>Vissza a NAV-eljáráshoz</button>
+          </div>
+        )}
         {tasks.includes('TRANSFER_PRICING') && (
           <div className="rounded-lg border p-4 space-y-4">
             <p className="text-sm font-semibold">Transzferár</p>
