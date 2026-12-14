@@ -163,14 +163,15 @@ export const DETAIL_FIELDS: Record<string, FieldDef> = {
   groupStatus: { label: 'Csoporthoz tartozás', opts: GROUP_STATUS, groups: ['TAX_ADVISOR', 'AUDITOR'] },
   bookkeepingBy: { label: 'Ki könyvel?', opts: BOOKKEEPING_BY, groups: ['AUDITOR'] },
   auditInventory: { label: 'Jelentős készlet', opts: AUDIT_INVENTORY, groups: ['AUDITOR'] },
-  reportLanguage: { label: 'A jelentés nyelve', opts: REPORT_LANGUAGE, groups: ['AUDITOR'] },
+  // Két külön kérdés (Gábor, 2026-12-14): milyen nyelven kéri az elkészült anyagot, és milyen nyelvűek a nála lévő, inputként használandó dokumentumok.
+  reportLanguage: { label: 'Az elkészült anyag (jelentés, vélemény, szerződés) nyelve', opts: DOC_LANGUAGES, groups: ['TAX_ADVISOR', 'AUDITOR', 'LAWYER'] },
   // Ügyvéd
   counterparty: { label: 'Ellenérdekű fél', opts: COUNTERPARTY, groups: ['LAWYER'] },
   legalDeadlineType: { label: 'Közelgő határidő', opts: LEGAL_DEADLINE_TYPES, groups: ['LAWYER'] },
   legalDeadlineDate: { label: 'A határidő dátuma', kind: 'date', groups: ['LAWYER'] },
   legalSide: { label: 'Melyik oldalon áll?', opts: LEGAL_SIDE, groups: ['LAWYER'] },
   legalValue: { label: 'Ügyérték / perérték', opts: LEGAL_VALUE, groups: ['LAWYER'] },
-  docLanguage: { label: 'A dokumentumok / jelentés nyelve', opts: DOC_LANGUAGES, groups: ['TAX_ADVISOR', 'AUDITOR', 'LAWYER'] },
+  docLanguage: { label: 'Az ügyhöz kapcsolódó, az ügyfélnél lévő dokumentumok nyelve', opts: DOC_LANGUAGES, multi: true, groups: ['TAX_ADVISOR', 'AUDITOR', 'LAWYER'] },
   procStage: { label: 'Folyamatban lévő eljárás', opts: PROC_STAGES, groups: ['TAX_ADVISOR'] },
   // Ügyvéd: cég ügyfél
   clientActivity: { label: 'Az ügyfél cég főtevékenysége', kind: 'text', groups: ['LAWYER'] },

@@ -2010,7 +2010,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           {form.entityType !== 'INDIVIDUAL' && !acctContinuous && form.companyForm !== 'Egyéni vállalkozó' && cr('reportType', 'Beszámoló típusa', REPORT_TYPES)}
           {form.entityType !== 'INDIVIDUAL' && !hasAuditor && cr('groupStatus', 'Csoporthoz tartozik?', GROUP_STATUS)}
           {cr('procStage', 'Van folyamatban lévő eljárás?', PROC_STAGES)}
-          {!hasAuditor && cr('docLanguage', 'Milyen nyelven kéri a dokumentumokat?', DOC_LANGUAGES)}
+          {!hasAuditor && cr('reportLanguage', 'Milyen nyelven kéri az elkészült anyagot (jelentés, vélemény, szerződés)?', DOC_LANGUAGES)}
+          {!hasAuditor && mr('docLanguage', 'Milyen nyelvűek az ügyhöz kapcsolódó, Önnél lévő dokumentumok? (több is választható)', DOC_LANGUAGES)}
         </OptionalBlock>
       </div>
     );
@@ -2043,7 +2044,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           {!acctContinuous && cr('reportType', 'Beszámoló típusa', REPORT_TYPES)}
           {!acctContinuous && cr('inventory', 'Készletnyilvántartás', INVENTORY_OPTS)}
           {!hasAccountant && !hasTax && cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE)}
-          {cr('docLanguage', 'Milyen nyelven kéri a jelentést, dokumentumokat?', DOC_LANGUAGES)}
+          {cr('reportLanguage', 'Milyen nyelven kéri az elkészült anyagot (jelentés, vélemény, szerződés)?', DOC_LANGUAGES)}
+          {mr('docLanguage', 'Milyen nyelvűek az ügyhöz kapcsolódó, Önnél lévő dokumentumok? (több is választható)', DOC_LANGUAGES)}
         </OptionalBlock>
       </div>
     );
@@ -2084,7 +2086,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         <OptionalBlock>
           {cr('legalSide', 'Melyik oldalon áll?', LEGAL_SIDE)}
           {cr('legalValue', 'Ügyérték / perérték', LEGAL_VALUE)}
-          {!hasTax && !hasAuditor && cr('docLanguage', 'A dokumentumok nyelve', DOC_LANGUAGES)}
+          {!hasTax && !hasAuditor && cr('reportLanguage', 'Milyen nyelven kéri az elkészült anyagot (jelentés, vélemény, szerződés)?', DOC_LANGUAGES)}
+          {!hasTax && !hasAuditor && mr('docLanguage', 'Milyen nyelvűek az ügyhöz kapcsolódó, Önnél lévő dokumentumok? (több is választható)', DOC_LANGUAGES)}
           {renderLegalAreaExtras()}
         </OptionalBlock>
       </div>

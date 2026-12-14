@@ -61,5 +61,5 @@ Ha az ügyfél a „transzferár-dokumentáció” feladatot választja:
 - Az adószámot (ha megosztja) az ügyvéd is látja; csak ügyvédet kereső cégnél is megkérdezzük.
 - A könyvvizsgáló is látja: a könyvelés állapotát, az adózási formát, az ÁFA-adatokat, a cégautót, a könyvvizsgálati kötelezettséget, az ÁFA-bevallás gyakoriságát, a beszámoló típusát, a készletnyilvántartást.
 - Az adótanácsadó is látja: a beszámoló típusát, a csoporthoz tartozást, a folyamatban lévő eljárást, a dokumentumok nyelvét.
-- A „jelentés nyelve” és a „dokumentumok nyelve” egy kérdés lett (adó, könyvvizsgáló, ügyvéd).
+- Két külön nyelvi kérdés (adó, könyvvizsgáló, ügyvéd): az elkészült anyag nyelve, és az ügyfélnél lévő, inputként használandó dokumentumok nyelve (több is választható).
 - Ügyvéd: cég ügyfélnél főtevékenység, létszám, adószám; főterületenként kiegészítő kérdések (ingatlan típusa kötelező; cégalapításnál forma és tagok száma kötelező; a többi opcionális). A szöveges perérték kikerült (a sáv maradt).
