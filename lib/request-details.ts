@@ -2,7 +2,7 @@
 // Egy helyen: válaszlehetőségek, feliratok, melyik szolgáltatócsoport látja, és a szerveroldali szűrés.
 // A válaszok a ServiceRequest.details JSON mezőbe kerülnek, csoportonként csak a csoportnak szóló kulcsok.
 
-export type Opt = { value: string; label: string };
+export type Opt = { value: string; label: string; em?: string };
 const o = (pairs: [string, string][]): Opt[] => pairs.map(([value, label]) => ({ value, label }));
 
 export const UNKNOWN = 'UNKNOWN';
@@ -65,10 +65,12 @@ export const NAV_STAGE_EXTRA = o([['DECISION', 'Lezárult ellenőrzés, határoz
 
 // ---- Könyvvizsgálat ----
 export const AUDIT_ENGAGEMENT = o([
-  ['STATUTORY', 'Kötelező éves beszámoló'], ['VOLUNTARY', 'Önkéntes éves beszámoló'], ['CONSOLIDATED', 'Konszolidált beszámoló'],
+  ['STATUTORY', 'Éves beszámoló kötelező könyvvizsgálata'], ['VOLUNTARY', 'Éves beszámoló önkéntes könyvvizsgálata'], ['CONSOLIDATED', 'Konszolidált beszámoló'],
   ['RESTRUCTURING', 'Átalakulás, egyesülés, szétválás (vagyonmérleg)'], ['CONTRIBUTION', 'Apport értékelése'],
   ['GRANT', 'Támogatási elszámolás ellenőrzése'], ['IFRS', 'IFRS-átállás'], ['OTHER_ASSURANCE', 'Egyéb igazoló jelentés'], [UNKNOWN, 'Nem tudom'],
 ]);
+// A felületen aláhúzással kiemelt szó (a szolgáltatói nézetben sima szöveg).
+AUDIT_ENGAGEMENT.forEach((x) => { if (x.value === 'STATUTORY') x.em = 'kötelező'; if (x.value === 'VOLUNTARY') x.em = 'önkéntes'; });
 export const FISCAL_YEAR_END = o([['DEC31', 'December 31.'], ['OTHER', 'Más dátum']]);
 export const AUDIT_HISTORY = o([
   ['FIRST', 'Első év, eddig nem volt könyvvizsgáló'], ['SWITCH', 'Könyvvizsgálót váltunk'], ['CONTINUING', 'Folytatódó, évente új ajánlatot kérünk'], [UNKNOWN, 'Nem tudom'],

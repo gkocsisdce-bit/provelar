@@ -501,7 +501,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'entity': return form.entityType !== '';
       case 'category': return form.categories.length > 0;
       case 'clientType': return form.clientType !== '';
-      case 'cooperation': return feeBranches.every((b) => (form.coopByBranch?.[b] ?? '') !== '' && (form.feeByBranch?.[b] ?? '') !== '');
+      case 'cooperation': return feeBranches.every((b) => (form.coopByBranch?.[b] ?? '') !== '' && (b === 'AUDITOR' || (form.feeByBranch?.[b] ?? '') !== ''));
       case 'geo': {
         if (form.remoteAccepted === '') return false;
         if (form.remoteAccepted !== 'in_person') return true;
@@ -518,7 +518,10 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           && (!form.wantsLawyerFormation || (form.lawyerFormationDescription?.trim().length ?? 0) >= MIN_DESC);
         return baseOk && navOk && distRefOk;
       }
-      case 'financial': return onlyAuditor ? form.accountingStandard !== '' : true;
+      case 'financial': return onlyAuditor
+        ? form.accountingStandard !== '' && form.revenue !== '' && form.balanceSheetTotal !== '' && String(form.employeeCount ?? '').trim() !== ''
+          && (!coopIsOneTime('AUDITOR') || form.auditServices.length > 0)
+        : true;
       case 'international': return true;
       case 'indivBusiness': return form.mainActivity !== '' && navOk && distRefOk && isValidCity(form.officeLocation) && (!(hasAccountant || hasTax) || form.taxNumberStatus !== '');
       case 'indivValue': return true;
@@ -529,7 +532,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'acctWork': return has('outInvoices') && has('inInvoices') && has('bankItems') && has('payroll')
         && (det('payroll') !== 'YES' || (Number(det('payrollCount')) > 0));
       case 'taxTask': return has('taxTasks') && (!form.details?.taxTasks?.includes('TRANSFER_PRICING') || (has('tpParties') && has('tpValue') && has('tpDocStatus')));
-      case 'auditInfo': return has('auditEngagement') && has('fiscalYearEnd') && (det('fiscalYearEnd') !== 'OTHER' || has('fiscalYearEndDate')) && has('auditHistory') && has('auditReportDue');
+      case 'auditInfo': return has('auditEngagement') && has('fiscalYearEnd') && (det('fiscalYearEnd') !== 'OTHER' || has('fiscalYearEndDate')) && has('auditHistory') && has('auditReportDue') && has('groupStatus') && (acctContinuous || has('reportType'));
       case 'lawyerCase': return has('counterparty') && has('legalDeadlineType')
         && (['NONE', 'UNKNOWN'].includes(det('legalDeadlineType')) || has('legalDeadlineDate'))
         && (!lawyerCompanyOnly || form.shareTaxChoice === 'NO' || (form.shareTaxChoice === 'YES' && form.taxNumber.trim().length >= 8))
@@ -813,7 +816,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </RadioGroup>
         </div>
         <div>
-          <Label className="text-base font-semibold">{branch === 'LAWYER' ? 'Milyen díjazásra nyitott? (kötelező)' : 'Kért díjtípus (kötelező)'}</Label>
+          <Label className="text-base font-semibold">{branch === 'LAWYER' ? 'Milyen díjazásra nyitott? (kötelező)' : branch === 'AUDITOR' ? 'Kért díjtípus (nem kötelező)' : 'Kért díjtípus (kötelező)'}</Label>
           {branch === 'LAWYER' && <p className="text-xs text-muted-foreground mt-0.5">Ez az Ön preferenciája; az ügyvéd az ajánlatában a saját díjformáját adja meg.</p>}
           <RadioGroup value={form.feeByBranch?.[branch] ?? ''} onValueChange={(v: string) => setBranchFee(branch, v)} className="mt-2 space-y-2">
             {feeOpts.map((ft: any) => {
@@ -1232,7 +1235,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         <div className="space-y-4">
           <Label className="text-base font-semibold">Pénzügyi adatok</Label>
           <div>
-            <Label>Éves árbevétel sávja</Label>
+            <Label>Éves árbevétel sávja *</Label>
             <Select value={form.revenue} onValueChange={(v: string) => update('revenue', v)}>
               <SelectTrigger><SelectValue placeholder="Válasszon..." /></SelectTrigger>
               <SelectContent>
@@ -1241,7 +1244,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             </Select>
           </div>
           <div>
-            <Label>Mérlegfőösszeg sávja</Label>
+            <Label>Mérlegfőösszeg sávja *</Label>
             <Select value={form.balanceSheetTotal} onValueChange={(v: string) => update('balanceSheetTotal', v)}>
               <SelectTrigger><SelectValue placeholder="Válasszon..." /></SelectTrigger>
               <SelectContent>
@@ -1250,7 +1253,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             </Select>
           </div>
           <div>
-            <Label>Alkalmazottak száma</Label>
+            <Label>Alkalmazottak száma *</Label>
             <Input type="number" value={form.employeeCount} onChange={(e: any) => update('employeeCount', e.target.value)} placeholder="0" />
           </div>
           <div>
@@ -1277,25 +1280,17 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
               <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="avat-no" /><Label htmlFor="avat-no">ÁFA-mentes</Label></div>
             </RadioGroup>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <Label>Cégautó</Label>
-              <RadioGroup value={form.hasCar} onValueChange={(v: string) => update('hasCar', v)} className="mt-2 flex gap-4">
-                <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="acar-yes" /><Label htmlFor="acar-yes">Igen</Label></div>
-                <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="acar-no" /><Label htmlFor="acar-no">Nem</Label></div>
-              </RadioGroup>
-            </div>
-            <div>
-              <Label>Könyvvizsgálatra kötelezett?</Label>
-              <RadioGroup value={form.auditRequired} onValueChange={(v: string) => update('auditRequired', v)} className="mt-2 flex gap-4">
-                <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="aaud-yes" /><Label htmlFor="aaud-yes">Igen</Label></div>
-                <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="aaud-no" /><Label htmlFor="aaud-no">Nem</Label></div>
-              </RadioGroup>
-            </div>
+          <div>
+            <Label>A cég jogszabály alapján könyvvizsgálatra kötelezett?</Label>
+            <RadioGroup value={form.auditRequired} onValueChange={(v: string) => update('auditRequired', v)} className="mt-2 flex flex-wrap gap-4">
+              <div className="flex items-center space-x-2"><RadioGroupItem value="yes" id="aaud-yes" /><Label htmlFor="aaud-yes">Igen</Label></div>
+              <div className="flex items-center space-x-2"><RadioGroupItem value="no" id="aaud-no" /><Label htmlFor="aaud-no">Nem</Label></div>
+              <div className="flex items-center space-x-2"><RadioGroupItem value="unknown" id="aaud-unk" /><Label htmlFor="aaud-unk">Nem tudom</Label></div>
+            </RadioGroup>
           </div>
           {coopIsOneTime('AUDITOR') && (
             <div>
-              <Label className="text-base font-semibold">Eseti szolgáltatások (több is választható)</Label>
+              <Label className="text-base font-semibold">Eseti szolgáltatások * (több is választható)</Label>
               <div className="grid grid-cols-1 gap-2 mt-2">
                 {AUDIT_SERVICES.map((s) => (
                   <div key={s} className="flex items-center space-x-2">
@@ -1400,8 +1395,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </div>
         </div>
         <div>
-          <Label>Könyvvizsgálatra kötelezett?</Label>
-          <RadioGroup value={form.auditRequired} onValueChange={(v: string) => update('auditRequired', v)} className="mt-2 flex gap-4">
+          <Label>A cég jogszabály alapján könyvvizsgálatra kötelezett?</Label>
+          <RadioGroup value={form.auditRequired} onValueChange={(v: string) => update('auditRequired', v)} className="mt-2 flex flex-wrap gap-4">
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="yes" id="audit-yes" />
               <Label htmlFor="audit-yes">Igen</Label>
@@ -1409,6 +1404,10 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
             <div className="flex items-center space-x-2">
               <RadioGroupItem value="no" id="audit-no" />
               <Label htmlFor="audit-no">Nem</Label>
+            </div>
+            <div className="flex items-center space-x-2">
+              <RadioGroupItem value="unknown" id="audit-unk" />
+              <Label htmlFor="audit-unk">Nem tudom</Label>
             </div>
           </RadioGroup>
         </div>
@@ -2068,15 +2067,18 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
         </div>
         {cr('auditHistory', 'Előzmény', AUDIT_HISTORY, true)}
         {cr('auditReportDue', 'Mikorra kell a könyvvizsgálói jelentés?', AUDIT_REPORT_DUE, true)}
+        {cr('groupStatus', 'Csoporthoz tartozik?', GROUP_STATUS, true)}
+        {!acctContinuous && cr('reportType', 'Beszámoló típusa', REPORT_TYPES, true)}
+        {det('auditEngagement') === 'STATUTORY' && form.auditRequired === 'no' && (
+          <p className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+            Kötelező könyvvizsgálatot jelölt, korábban viszont azt, hogy a cég jogszabály alapján nem kötelezett rá. Kérjük, ellenőrizze.
+          </p>
+        )}
         <OptionalBlock>
           {['SWITCH', 'CONTINUING'].includes(det('auditHistory')) && cr('priorOpinion', 'Az előző évi könyvvizsgálói vélemény', PRIOR_OPINION)}
-          {cr('groupStatus', 'Csoporthoz tartozik?', GROUP_STATUS)}
           {cr('bookkeepingBy', 'Ki könyvel?', BOOKKEEPING_BY)}
           {cr('auditInventory', 'Van jelentős készlet?', AUDIT_INVENTORY)}
           {cr('auditSites', 'Hány helyszínen folyik a tevékenység, vagy van készlet?', AUDIT_SITES)}
-          {!acctContinuous && form.isVatPayer !== 'no' && cr('vatFrequency', 'ÁFA-bevallás gyakorisága', VAT_FREQUENCY)}
-          {!acctContinuous && cr('reportType', 'Beszámoló típusa', REPORT_TYPES)}
-          {!acctContinuous && cr('inventory', 'Készletnyilvántartás', INVENTORY_OPTS)}
           {!hasAccountant && !hasTax && cr('bookkeepingState', 'Az eddigi könyvelés állapota', BOOKKEEPING_STATE)}
           {cr('reportLanguage', 'Milyen nyelven kéri az elkészült anyagot (jelentés, vélemény, szerződés)?', DOC_LANGUAGES)}
           {mr('docLanguage', 'Milyen nyelvűek az ügyhöz kapcsolódó, Önnél lévő dokumentumok? (több is választható)', DOC_LANGUAGES)}
@@ -2143,6 +2145,12 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
 }
 
 // ---- A bővített kérdések megjelenítői (a SmartForm-on kívül, hogy ne épüljenek újra minden gépeléskor) ----
+function emphasize(o: Opt) {
+  if (!o.em || !o.label.includes(o.em)) return o.label;
+  const [pre, post] = o.label.split(o.em);
+  return <>{pre}<span className="underline decoration-1 underline-offset-[3px]">{o.em}</span>{post}</>;
+}
+
 function ChoiceRow({ idp, label, opts, required, hint, value, onChange }: {
   idp: string; label: string; opts: Opt[]; required?: boolean; hint?: string; value: string; onChange: (v: string) => void;
 }) {
@@ -2154,7 +2162,7 @@ function ChoiceRow({ idp, label, opts, required, hint, value, onChange }: {
         {opts.map((o) => (
           <div key={o.value} className="flex items-center space-x-2">
             <RadioGroupItem value={o.value} id={`d-${idp}-${o.value}`} />
-            <Label htmlFor={`d-${idp}-${o.value}`} className="font-normal cursor-pointer">{o.label}</Label>
+            <Label htmlFor={`d-${idp}-${o.value}`} className="font-normal cursor-pointer">{emphasize(o)}</Label>
           </div>
         ))}
       </RadioGroup>
