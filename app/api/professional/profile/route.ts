@@ -12,6 +12,7 @@ import { BRAND_NAME } from '@/lib/brand';
 import { getMarketConfig, LANGUAGE_OPTIONS } from '@/lib/markets';
 import { isOwnKey } from '@/lib/storage';
 import { extrasToDb, profileExtrasError } from '@/lib/profile-options';
+import { cleanRadius, monthKey } from '@/lib/pricing';
 
 export async function PUT(request: Request) {
   try {
@@ -49,6 +50,15 @@ export async function PUT(request: Request) {
     const extras = extrasToDb(body, cats);
     const expiryChanged = (extras.insuranceExpiry?.getTime() ?? 0) !== (professional.insuranceExpiry?.getTime() ?? 0);
 
+    // Elérés: online (országos) és/vagy személyes körzet a székhelytől. Legalább az egyik kell.
+    const acceptsOnline = typeof body.acceptsOnline === 'boolean' ? body.acceptsOnline : professional.acceptsOnline;
+    const radius = body.inPersonRadiusKm !== undefined ? cleanRadius(body.inPersonRadiusKm) : professional.inPersonRadiusKm;
+    if (radius === null) return NextResponse.json({ error: 'Kérjük, válassza ki, mekkora körzetben vállal személyes munkát.' }, { status: 400 });
+    if (!acceptsOnline && radius === 0) {
+      return NextResponse.json({ error: 'Kérjük, jelölje meg, hogy online vagy személyesen (vagy mindkét módon) vállal munkát.' }, { status: 400 });
+    }
+    const reachTouched = typeof body.acceptsOnline === 'boolean' || body.inPersonRadiusKm !== undefined;
+
     // Update professional
     // Adatvesztés elleni védelem: ha a szerkesztő üres cím/cégnév mezőt küld (pl. régebbi rekord,
     // ahol a bontás nem sikerült teljesen), NE írjuk felül a meglévő értéket üresre.
@@ -65,9 +75,9 @@ export async function PUT(request: Request) {
         building: body.building || null,
         staircase: body.staircase || null,
         floor: body.floor || null,
-        operatingArea: body.operatingArea || 'NATIONAL',
-        operatingCounties: body.operatingCounties ?? [],
-        operatingCities: body.operatingCities ?? [],
+        acceptsOnline,
+        inPersonRadiusKm: radius,
+        ...(reachTouched ? { reachConfirmedAt: new Date() } : {}),
         servicesDescription: body.servicesDescription || null,
         responsiblePerson: body.responsiblePerson || null,
         isVatPayer: body.isVatPayer ?? false,
@@ -102,12 +112,20 @@ export async function PUT(request: Request) {
     }
 
     // Update categories
+    // „Ezekre várok ajánlatkérést”: a jogosultságok közül melyikre kér kérést. Ha nem küldik, a korábbi állapot marad.
+    const prevAccepting = new Map((professional.categories ?? []).map((c: any) => [c.category, c.acceptingRequests !== false]));
+    const accepting: string[] | null = Array.isArray(body.acceptingCategories) ? body.acceptingCategories.map(String) : null;
+    const isAccepting = (cat: string) => (accepting ? accepting.includes(cat) : prevAccepting.get(cat) ?? true);
     if (body.categories) {
       await prisma.professionalCategory.deleteMany({ where: { professionalId: professional.id } });
       for (const cat of body.categories) {
         await prisma.professionalCategory.create({
-          data: { professionalId: professional.id, category: cat },
+          data: { professionalId: professional.id, category: cat, acceptingRequests: isAccepting(cat) },
         });
+      }
+    } else if (accepting) {
+      for (const c of professional.categories ?? []) {
+        await prisma.professionalCategory.update({ where: { id: c.id }, data: { acceptingRequests: isAccepting(c.category) } });
       }
     }
 
@@ -184,6 +202,8 @@ export async function GET() {
         categories: true,
         licenses: true,
         subscription: true,
+        // E havi díjtételek szakterületenként (átláthatóság: miért és mennyit fizet ebben a hónapban).
+        monthlyCharges: { where: { month: monthKey() }, select: { category: true, priceNet: true, status: true } },
       },
     });
     if (professional?.subscription) {

@@ -89,14 +89,15 @@ function buildSections(req: any): Section[] {
   }
   if (req?.entityType) push(base, 'Ügyféltípus', req.entityType === 'INDIVIDUAL' ? 'Magánszemély' : 'Vállalkozás / szervezet');
   push(base, 'Adószámos magánszemély', yesNo(req?.hasTaxNumber));
-  // Terület
-  const geoParts: string[] = [];
-  if (req?.geoScope) geoParts.push(GEO_SCOPE_LABELS[req.geoScope] ?? req.geoScope);
-  if ((req?.geoCounties ?? []).length > 0) geoParts.push(req.geoCounties.join(', '));
-  if ((req?.geoCities ?? []).length > 0) geoParts.push(req.geoCities.join(', '));
-  if (req?.maxDistanceKm) geoParts.push(`max. ${req.maxDistanceKm} km`);
-  push(base, 'Területi igény', geoParts.length ? geoParts.join(' – ') : null);
-  if (req?.remoteAccepted) push(base, 'Munkavégzés módja', req.remoteAccepted === 'ONLINE' || req.remoteAccepted === 'online' ? 'Online is megfelel' : 'Csak személyes');
+  // Együttműködés formája és távolság
+  const online = req?.remoteAccepted === 'online' || req?.remoteAccepted === 'ONLINE';
+  if (online) {
+    push(base, 'Együttműködés formája', 'Online');
+  } else if (req?.remoteAccepted === 'in_person') {
+    const legacy = req?.geoScope === 'COUNTY' ? (req.geoCounties ?? []).join(', ') : req?.geoScope === 'CITY' ? (req.geoCities ?? []).join(', ') : null;
+    push(base, 'Együttműködés formája', 'Személyes');
+    push(base, 'Legnagyobb távolság', legacy ? legacy : req?.maxDistanceKm ? `${req.maxDistanceKm} km (légvonal)` : 'Nem számít');
+  }
   if (req?.urgent) push(base, 'Sürgősség', <span className="font-semibold text-destructive">Sürgős</span>);
   if (req?.detailed) push(base, 'Kérés típusa', <span className="font-semibold">Részletes kérés</span>);
   push(base, 'Ajánlattételi határidő', req?.deadline ? <><SafeDate date={req.extendedDeadline || req.deadline} options={{ dateStyle: 'medium' }} /> 16:00</> : null);

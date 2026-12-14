@@ -17,9 +17,10 @@ import { ChevronLeft, ChevronRight, UserPlus } from 'lucide-react';
 import { toast } from 'sonner';
 import { NewPasswordFields } from '@/components/password-fields';
 import { passwordOk } from '@/lib/password-policy';
-import { CATEGORIES, CATEGORY_MAP, HUNGARIAN_COUNTIES, LICENSE_TYPES, getUncoveredCategories } from '@/lib/constants';
+import { CATEGORIES, CATEGORY_MAP, LICENSE_TYPES, getUncoveredCategories } from '@/lib/constants';
 import POSTAL_CODES from '@/lib/hu-postal-codes.json';
-import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
+import { CityAutocomplete, isValidCity } from '@/components/city-autocomplete';
+import { ProviderReachFields } from '@/components/provider-reach-fields';
 import { LanguagePreferences } from '@/components/language-preferences';
 import { ProfessionalProfileFields } from '@/components/professional-profile-fields';
 import { countyLabel } from '@/lib/county-label';
@@ -129,9 +130,10 @@ export function ProfessionalRegistrationForm() {
     phone: '',
     password: '',
     categories: [] as string[],
-    operatingArea: 'NATIONAL',
-    operatingCounties: [] as string[],
-    operatingCities: '',
+    // „Ezekre várok ajánlatkérést” (null = minden kiválasztott szakterület) és elérés.
+    acceptingCategories: null as string[] | null,
+    acceptsOnline: true,
+    inPersonRadiusKm: 30,
     servicesDescription: '',
     groupLicenses: {} as Record<string, { licenseType: string; licenseNumber: string; responsiblePerson: string }>,
     declaration: false,
@@ -144,18 +146,6 @@ export function ProfessionalRegistrationForm() {
   });
 
   const update = (field: string, value: any) => setForm((p) => ({ ...p, [field]: value }));
-
-  // Működési terület – városok (validált) chip-lista a vesszővel tárolt operatingCities stringből.
-  const [opCityDraft, setOpCityDraft] = useState('');
-  const opCityList = form.operatingCities ? form.operatingCities.split(',').map((s) => s.trim()).filter(Boolean) : [];
-  const addOpCity = (c: string) => {
-    const city = c.trim();
-    if (!isValidCity(city)) return;
-    if (opCityList.some((x) => normalizeCity(x) === normalizeCity(city))) { setOpCityDraft(''); return; }
-    update('operatingCities', [...opCityList, city].join(', '));
-    setOpCityDraft('');
-  };
-  const removeOpCity = (c: string) => update('operatingCities', opCityList.filter((x) => x !== c).join(', '));
 
   // Irányítószám -> város automatikus kitöltés
   const onZipChange = (value: string) => {
@@ -176,17 +166,12 @@ export function ProfessionalRegistrationForm() {
       categories: p.categories.includes(cat)
         ? p.categories.filter((c) => c !== cat)
         : [...p.categories, cat],
+      // Új szakterületre alapból kér ajánlatkérést.
+      acceptingCategories: p.acceptingCategories && !p.categories.includes(cat) ? [...p.acceptingCategories, cat] : p.acceptingCategories,
     }));
   };
 
-  const toggleCounty = (county: string) => {
-    setForm((p) => ({
-      ...p,
-      operatingCounties: p.operatingCounties.includes(county)
-        ? p.operatingCounties.filter((c) => c !== county)
-        : [...p.operatingCounties, county],
-    }));
-  };
+  const acceptingCats = form.acceptingCategories ?? form.categories;
 
   // Szakterületi blokkok a 3. lépéshez. A könyvvizsgálói (MKVK) jogosultság
   // egyszerre lefedi a könyvelést, adótanácsadást és könyvvizsgálatot, ezért ezek
@@ -325,6 +310,10 @@ export function ProfessionalRegistrationForm() {
         toast.error('Kérjük, válasszon legalább egy szakterületet.');
         return false;
       }
+      if (!form.acceptsOnline && form.inPersonRadiusKm === 0) {
+        toast.error('Kérjük, jelölje meg, hogy online vagy személyesen (vagy mindkét módon) vállal munkát.');
+        return false;
+      }
       return true;
     }
     if (step === 3) {
@@ -428,9 +417,9 @@ export function ProfessionalRegistrationForm() {
           staircase: form.staircase,
           floor: form.floor,
           categories: form.categories,
-          operatingArea: form.operatingArea,
-          operatingCounties: form.operatingCounties,
-          operatingCities: form.operatingCities ? form.operatingCities.split(',').map((c: string) => c.trim()) : [],
+          acceptingCategories: acceptingCats.filter((c) => form.categories.includes(c)),
+          acceptsOnline: form.acceptsOnline,
+          inPersonRadiusKm: form.inPersonRadiusKm,
           servicesDescription: form.servicesDescription,
           responsiblePerson: licensesForCoverage().find((l) => l.responsiblePerson)?.responsiblePerson || '',
           licenses: licensesForCoverage().filter((l) => l.licenseType && l.licenseNumber),
@@ -549,7 +538,7 @@ export function ProfessionalRegistrationForm() {
 
           {step === 2 && (
             <div className="space-y-4">
-              <Label className="text-base font-semibold">Szakterületek és működési terület</Label>
+              <Label className="text-base font-semibold">Szakterületek és elérés</Label>
               <FounderSlotsInfo city={form.city} categories={form.categories} data={founderSlots} onData={setFounderSlots} />
               <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
                 {CATEGORIES.map((cat) => (
@@ -568,68 +557,17 @@ export function ProfessionalRegistrationForm() {
                 ))}
               </div>
 
-              {form.categories.includes('AUDITOR') && (
-                <div className="rounded-lg border border-dashed border-primary/40 bg-primary/5 p-4 space-y-2">
-                  <p className="text-sm font-semibold">Mely területeken kér ajánlatkérést? <span className="text-xs font-normal text-muted-foreground">(hamarosan)</span></p>
-                  <p className="text-xs text-muted-foreground">
-                    A könyvvizsgálói képesítése több területet is lefed. Később itt tudja majd beállítani,
-                    hogy mely területek megkereséseibe kerüljön be (könyvelés, adótanácsadás,
-                    könyvvizsgálat). Ezek a beállítások a profilban bármikor módosíthatók lesznek.
-                  </p>
-                  <div className="space-y-1 opacity-60 pointer-events-none select-none">
-                    <div className="flex items-center gap-2"><Checkbox checked disabled /><span className="text-sm">Könyvelési megkereséseket kérek</span></div>
-                    <div className="flex items-center gap-2"><Checkbox checked disabled /><span className="text-sm">Adótanácsadási megkereséseket kérek</span></div>
-                    <div className="flex items-center gap-2"><Checkbox checked disabled /><span className="text-sm">Könyvvizsgálati megkereséseket kérek</span></div>
-                  </div>
-                </div>
-              )}
-
-              <div>
-                <Label>Működési terület</Label>
-                <RadioGroup value={form.operatingArea} onValueChange={(v: string) => update('operatingArea', v)} className="mt-2 space-y-2">
-                  <div className="flex items-center space-x-2"><RadioGroupItem value="NATIONAL" id="op-national" /><Label htmlFor="op-national">Országos</Label></div>
-                  <div className="flex items-center space-x-2"><RadioGroupItem value="COUNTY" id="op-county" /><Label htmlFor="op-county">Megyék</Label></div>
-                  <div className="flex items-center space-x-2"><RadioGroupItem value="CITY" id="op-city" /><Label htmlFor="op-city">Városok</Label></div>
-                </RadioGroup>
-              </div>
-              {form.operatingArea === 'COUNTY' && (
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  {HUNGARIAN_COUNTIES.map((c) => (
-                    <div key={c} className={`p-2 rounded border text-sm cursor-pointer ${form.operatingCounties.includes(c) ? 'border-primary bg-primary/5 font-medium' : 'border-border'}`} onClick={() => toggleCounty(c)}>{c}</div>
-                  ))}
-                </div>
-              )}
-              {form.operatingArea === 'CITY' && (
-                <div className="space-y-2">
-                  <Label>Városok</Label>
-                  <div className="flex items-start gap-2">
-                    <div className="flex-1">
-                      <CityAutocomplete
-                        value={opCityDraft}
-                        onChange={setOpCityDraft}
-                        onSelect={addOpCity}
-                        placeholder="pl. Budapest – kezdje gépelni, majd válasszon"
-                      />
-                    </div>
-                    <Button type="button" variant="outline" onClick={() => addOpCity(opCityDraft)} disabled={!isValidCity(opCityDraft)}>
-                      Hozzáad
-                    </Button>
-                  </div>
-                  <p className="text-xs text-muted-foreground">
-                    Csak valós magyar településnevek adhatók meg – több várost is felvehet.
-                  </p>
-                  {opCityList.length > 0 && (
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      {opCityList.map((c) => (
-                        <span key={c} className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-3 py-1 text-sm">
-                          {c}
-                          <button type="button" onClick={() => removeOpCity(c)} className="ml-0.5 hover:text-destructive" aria-label={`${c} eltávolítása`}>×</button>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
+              <ProviderReachFields
+                categories={form.categories}
+                acceptingCategories={acceptingCats.filter((c) => form.categories.includes(c))}
+                onAcceptingChange={(cats) => update('acceptingCategories', cats)}
+                acceptsOnline={form.acceptsOnline}
+                onAcceptsOnlineChange={(v) => update('acceptsOnline', v)}
+                inPersonRadiusKm={form.inPersonRadiusKm}
+                onRadiusChange={(v) => update('inPersonRadiusKm', v)}
+                city={form.city}
+                showPrices
+              />
               <div><Label>Nyújtott szolgáltatások leírása</Label><Textarea value={form.servicesDescription} onChange={(e: any) => update('servicesDescription', e.target.value)} rows={3} /></div>
             </div>
           )}

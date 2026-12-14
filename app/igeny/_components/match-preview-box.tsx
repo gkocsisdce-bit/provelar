@@ -20,11 +20,10 @@ type Props = {
 };
 
 function whereText(p: Props): string {
-  if (p.remoteAccepted === 'online' || p.geoScope === 'NATIONAL') return 'A megadott feltételekkel';
-  if (p.geoScope === 'DISTANCE' && p.maxDistanceKm) return `A megadott ${p.maxDistanceKm} km-es körzetben`;
-  if (p.geoScope === 'COUNTY') return 'A kiválasztott megyékben';
-  if (p.geoScope === 'CITY') return 'A megadott településeken';
-  return 'A megadott körzetben';
+  if (p.remoteAccepted === 'online') return 'A megadott feltételekkel';
+  const km = parseInt(p.maxDistanceKm, 10);
+  if (Number.isFinite(km) && km > 0) return `A megadott ${km} km-es körzetben`;
+  return 'A személyes munkát vállaló szakértők közül';
 }
 
 const groupLabel = (g: Group) => g.categories.map((c) => CATEGORY_MAP[c] ?? c).join(' + ');
@@ -42,9 +41,7 @@ export function MatchPreviewBox(props: Props) {
   const computable =
     categories.length > 0 &&
     remoteAccepted !== '' &&
-    !(remoteAccepted === 'in_person' && geoScope === 'DISTANCE' && (!maxDistanceKm || !officeLocation)) &&
-    !(remoteAccepted === 'in_person' && geoScope === 'COUNTY' && geoCounties.length === 0) &&
-    !(remoteAccepted === 'in_person' && geoScope === 'CITY' && !geoCities.trim());
+    !(remoteAccepted === 'in_person' && (!maxDistanceKm || !officeLocation));
 
   const key = JSON.stringify({ categories, remoteAccepted, geoScope, geoCounties, geoCities, maxDistanceKm, officeLocation });
 
@@ -76,9 +73,9 @@ export function MatchPreviewBox(props: Props) {
   const multi = groups.length > 1;
   const weak = groups.filter((g) => g.band !== 'ok');
   const remedy =
-    remoteAccepted === 'online' || geoScope === 'NATIONAL'
+    remoteAccepted === 'online' || maxDistanceKm === 'ANY'
       ? 'Kérését így is beküldheti; a szakértői hálózat folyamatosan bővül.'
-      : 'Ha bővíti a körzetet, vagy az online együttműködést is elfogadja, több ajánlatot kaphat.';
+      : 'Ha nagyobb távolságot ad meg, vagy online együttműködést választ, több ajánlatot kaphat.';
 
   if (!weak.length) {
     if (!props.showOk) return null;

@@ -32,14 +32,15 @@ async function snapshot() {
     prisma.waitlist.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.professional.findMany({
       where: { status: 'VALIDATED', country: 'HU' },
-      select: { operatingArea: true, operatingCounties: true, operatingCities: true, city: true, categories: { select: { category: true } } },
+      // Csak a kérést váró szakterületek számítanak a létszámba (Gábor, 2026-12-14).
+      select: { acceptsOnline: true, inPersonRadiusKm: true, city: true, categories: { where: { acceptingRequests: true }, select: { category: true } } },
     }),
     getInviteCode(),
     getTargets(),
   ]);
   const openedAt = new Map(openRows.map((r) => [r.county, r.openedAt]));
   const counties = ALL_COUNTIES.map((county) => {
-    // Megyei: székhely vagy megyei/települési működési terület a megyében. Csak országos: máshol a székhelye.
+    // Helyben: a székhely megyéje. Máshol: online, országos szolgáltatóként.
     const byCat: Record<string, number> = { ACCOUNTANT: 0, TAX_ADVISOR: 0, AUDITOR: 0, LAWYER: 0 };
     let local = 0;
     let nationalOnly = 0;
@@ -48,7 +49,7 @@ async function snapshot() {
       if (localCountiesOf(p).includes(county)) {
         local++;
         p.categories.forEach((c) => { if (c.category in byCat) byCat[c.category]++; });
-      } else if (countiesCoveredBy(p).includes(county)) {
+      } else if (p.categories.length > 0 && countiesCoveredBy(p).includes(county)) {
         nationalOnly++;
         if (p.categories.some((c) => c.category === 'ACCOUNTANT')) nationalAccountants++;
       }

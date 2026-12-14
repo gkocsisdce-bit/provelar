@@ -8,7 +8,6 @@ import { countyLabel } from './county-label';
 import crypto from 'crypto';
 import { prisma } from '@/lib/prisma';
 import { HUNGARIAN_COUNTIES } from '@/lib/constants';
-import { countyOf, normalizeCity } from '@/lib/geo';
 import { BRAND_NAME } from '@/lib/brand';
 import { marketUrl } from '@/lib/markets';
 
@@ -73,35 +72,8 @@ export async function requestGateError(body: { launchCounty?: unknown; invite?: 
 
 // ---- Szolgáltatók lefedettsége ----------------------------------------------------------------------
 
-type ProfGeo = { operatingArea?: string | null; operatingCounties?: string[] | null; operatingCities?: string[] | null; city?: string | null };
-
-/** Azok a megyék, ahol a szolgáltató vállal munkát. Országos működésnél mind. */
-export function countiesCoveredBy(prof: ProfGeo): string[] {
-  const area = prof.operatingArea || 'NATIONAL';
-  if (area === 'NATIONAL') return [...ALL_COUNTIES];
-  const set = new Set<string>();
-  const add = (c: string | null | undefined) => {
-    if (!c) return;
-    const hit = ALL_COUNTIES.find((k) => normalizeCity(k) === normalizeCity(c));
-    if (hit) set.add(hit);
-  };
-  if (area === 'COUNTY') (prof.operatingCounties ?? []).forEach(add);
-  if (area === 'CITY') (prof.operatingCities ?? []).forEach((city) => add(countyOf(city)));
-  add(countyOf(prof.city)); // a székhely megyéje mindig
-  return Array.from(set);
-}
-
-/**
- * A megyében „helyben” elérhető szolgáltató megyéi: székhely, illetve megyei/települési működési terület.
- * Az országos működésű szolgáltató itt csak a székhelye megyéjében számít (a távolság alapú, személyes
- * kéréseket ugyanis a székhelytől mért távolság alapján kapja meg).
- */
-export function localCountiesOf(prof: ProfGeo): string[] {
-  if ((prof.operatingArea || 'NATIONAL') !== 'NATIONAL') return countiesCoveredBy(prof);
-  const c = countyOf(prof.city);
-  const hit = c ? ALL_COUNTIES.find((k) => normalizeCity(k) === normalizeCity(c)) : undefined;
-  return hit ? [hit] : [];
-}
+export { countiesCoveredBy, localCountiesOf } from '@/lib/launch-geo';
+import { countiesCoveredBy } from '@/lib/launch-geo';
 
 // ---- Levelek ----------------------------------------------------------------------------------------
 
@@ -193,7 +165,7 @@ export async function openCounties(counties: string[], adminId: string | null): 
   const pros = await prisma.professional.findMany({
     where: { status: 'VALIDATED', country: 'HU', user: { emailVerified: { not: null } } },
     select: {
-      operatingArea: true, operatingCounties: true, operatingCities: true, city: true,
+      acceptsOnline: true, inPersonRadiusKm: true, city: true,
       user: { select: { email: true, name: true } },
     },
   });

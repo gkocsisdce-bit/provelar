@@ -2,6 +2,8 @@ import { prisma } from '@/lib/prisma';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { isEligible, matchingCategories, type EligibilityRequest } from '@/lib/eligibility';
+import { reachOf } from '@/lib/geo';
+import { monthKey, priceNetFor } from '@/lib/pricing';
 import { isSubscriptionActive } from '@/lib/subscription';
 import { BRAND_NAME } from '@/lib/brand';
 import { marketUrl } from '@/lib/markets';
@@ -11,7 +13,33 @@ import { marketUrl } from '@/lib/markets';
  * lib/eligibility.ts-ben van (célország, szakterület, nyelv, határon átnyúló kérés, terület).
  * Deduplikálva: egy szolgáltató egy e-mailt kap, akár több részkérésre is illik.
  */
-export type MatchableRequest = EligibilityRequest;
+export type MatchableRequest = EligibilityRequest & { id?: string; title?: string | null };
+
+/**
+ * Rögzíti, hogy a kérés eljutott a szolgáltatóhoz, és miért (ez a „Miért kapta” és a havi díj alapja), majd
+ * felveszi a havi díjtételt szakterületenként (havonta legfeljebb egyszer; díjmentes időszakban FREE).
+ */
+export async function recordDelivery(req: MatchableRequest, prof: any, categories: string[], inFreePeriod: boolean, now = new Date()) {
+  if (!req.id || !categories.length) return;
+  const r = reachOf(req, prof);
+  await prisma.requestDelivery.createMany({
+    data: [{
+      requestId: req.id, professionalId: prof.id, categories, mode: r.mode,
+      distanceKm: r.distanceKm === null ? null : Math.round(r.distanceKm * 10) / 10,
+      clientMaxKm: r.clientMaxKm, providerRadiusKm: r.mode === 'in_person' ? r.providerRadiusKm : null,
+      clientCity: r.clientCity, providerCity: r.providerCity, createdAt: now,
+    }],
+    skipDuplicates: true,
+  });
+  const month = monthKey(now);
+  for (const category of categories) {
+    await prisma.monthlyCharge.upsert({
+      where: { professionalId_month_category: { professionalId: prof.id, month, category } },
+      update: {},
+      create: { professionalId: prof.id, month, category, priceNet: priceNetFor(category), status: inFreePeriod ? 'FREE' : 'DUE', firstDeliveryAt: now },
+    });
+  }
+}
 
 async function alertAdminsUnreached(reqs: MatchableRequest[]) {
   const admins = await prisma.user.findMany({ where: { role: 'ADMIN' }, select: { email: true } });
@@ -72,10 +100,12 @@ export async function notifyMatchingProfessionals(
     for (const prof of professionals) {
       // Aki nem tud ajánlatot adni (lejárt próbaidő, nincs előfizetés), annak nem küldünk értesítést.
       if (!isSubscriptionActive(prof.subscription)) continue;
+      const hits = createdReqs
+        .filter((req) => isEligible(req, prof))
+        .map((req) => ({ req, cats: matchingCategories(req, prof) }))
+        .filter((h) => h.cats.length > 0);
       const matchedCats = new Set<string>();
-      for (const req of createdReqs) {
-        if (isEligible(req, prof)) matchingCategories(req, prof).forEach((c) => matchedCats.add(c));
-      }
+      hits.forEach((h) => h.cats.forEach((c) => matchedCats.add(c)));
       const email = prof.user?.email;
       if (!email || matchedCats.size === 0) continue;
       const link = marketUrl(prof.user?.market ?? prof.country, '/szolgaltato');
@@ -96,6 +126,11 @@ export async function notifyMatchingProfessionals(
           const endText = end.toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric' }).replace(/\.$/, '');
           trialLine = `<p>Ez az első megkeresése a portálon: ezzel elindult ${months} hónapos ingyenes időszaka, amely ${endText}-ig tart.</p>`;
         }
+      }
+      // Díjmentes időszakban (TRIAL) a havi díjtétel FREE; egyébként fizetendő.
+      const inFree = sub?.status === 'TRIAL';
+      for (const h of hits) {
+        await recordDelivery(h.req, prof, h.cats, inFree).catch((e) => console.error('recordDelivery failed:', e));
       }
       await sendNotificationEmail({
         recipientEmail: email,
@@ -120,13 +155,7 @@ export async function notifyMatchingProfessionals(
  * és kiküldi a szóló szolgáltatói értesítéseket.
  */
 export async function activatePendingRequests(userId: string) {
-  const drafts = await prisma.serviceRequest.findMany({
-    where: { userId, status: 'DRAFT' },
-    select: {
-      id: true, targetCountry: true, originMarket: true, language: true, categories: true, remoteAccepted: true, geoScope: true, geoCounties: true,
-      geoCities: true, maxDistanceKm: true, officeLocation: true,
-    },
-  });
+  const drafts = await prisma.serviceRequest.findMany({ where: { userId, status: 'DRAFT' } });
   if (!drafts.length) return;
   await prisma.serviceRequest.updateMany({
     where: { userId, status: 'DRAFT' },

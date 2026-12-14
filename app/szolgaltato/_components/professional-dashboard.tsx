@@ -28,6 +28,7 @@ import { toast } from 'sonner';
 import { CATEGORY_MAP, feeUnit, FEE_LABELS, LICENSE_TYPES } from '@/lib/constants';
 import { SafeDate } from '@/components/safe-format';
 import { ProfileEditor } from './profile-editor';
+import { WhyReceived, FeeBeforeOffer } from '@/components/why-received';
 import { RequestDetails } from '@/components/request-details';
 import { RequesterPanel } from '@/components/requester-panel';
 import { MessageThread } from '@/components/message-thread';
@@ -341,6 +342,26 @@ export function ProfessionalDashboard() {
           </CardContent>
         </Card>
 
+        {/* E havi díjtételek: csak az a szakterület, amelyre ebben a hónapban kérés érkezett (lib/pricing). */}
+        {profile?.status === 'VALIDATED' && (
+          <div className="rounded border bg-card p-4 text-sm">
+            <p className="font-semibold">Ebben a hónapban</p>
+            {(profile?.monthlyCharges ?? []).length === 0 ? (
+              <p className="mt-1 text-muted-foreground">Még nem kapott ajánlatkérést, ezért ebben a hónapban nem fizet díjat.</p>
+            ) : (
+              <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                {(profile.monthlyCharges as any[]).map((c) => (
+                  <li key={c.category}>
+                    {CATEGORY_MAP[c.category] ?? c.category}: kapott ajánlatkérést –{' '}
+                    {c.status === 'FREE' ? 'díjmentes időszak, nem fizet' : c.status === 'PAID' ? `${c.priceNet.toLocaleString('hu-HU')} Ft + ÁFA, kifizetve` : `${c.priceNet.toLocaleString('hu-HU')} Ft + ÁFA`}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="mt-1 text-xs text-muted-foreground">Díjat szakterületenként csak abban a hónapban fizet, amelyben arra a szakterületre ajánlatkérést kapott.</p>
+          </div>
+        )}
+
         {/* Engedélyek és felelős személyek – alapból összecsukva, hogy telefonon ne tolja le az ügyféligényeket */}
         {(profile?.licenses ?? []).length > 0 && (
           <Card>
@@ -417,6 +438,21 @@ export function ProfessionalDashboard() {
             </div>
           );
         })()}
+
+        {/* Elérés: a régi működési terület helyett online / személyes (km) beállítás; amíg nem erősítette meg, jelezzük. */}
+        {profile && profile.status === 'VALIDATED' && !profile.reachConfirmedAt && (
+          <div className="flex flex-col gap-3 rounded border border-amber-300 bg-amber-50 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="font-semibold">Ellenőrizze, hogyan vállal munkát</p>
+              <p className="mt-1 text-muted-foreground">
+                Online kérést országosan {profile.acceptsOnline !== false ? 'megkap' : 'nem kap'}; személyes kérést{' '}
+                {profile.inPersonRadiusKm > 0 ? (profile.inPersonRadiusKm >= 999 ? 'az ország bármely részéből' : `a székhelyétől ${profile.inPersonRadiusKm} km-ig (légvonal)`) : 'nem kap'}.
+                Állítsa be azt is, mely szakterületeire vár ajánlatkérést.
+              </p>
+            </div>
+            <Button size="sm" variant="outline" onClick={() => setEditorOpen(true)}>Beállítom</Button>
+          </div>
+        )}
 
         {/* Ügyvéd: még nem állította be, milyen ügytípusokat vállal (ekkor minden ügyvédi kérést megkap). */}
         {(() => {
@@ -616,6 +652,14 @@ export function ProfessionalDashboard() {
                               <RequestDetails req={req} />
                             </div>
                           </details>
+                          {req?.delivery && (
+                            <details className="mt-2 group">
+                              <summary className="cursor-pointer text-sm font-medium text-primary hover:underline list-none flex items-center gap-1">
+                                <span className="transition-transform group-open:rotate-90">▸</span> Miért kaptam?
+                              </summary>
+                              <div className="mt-2"><WhyReceived delivery={req.delivery} onEditSettings={() => setEditorOpen(true)} /></div>
+                            </details>
+                          )}
                           {(req?.supplements ?? []).length > 0 && (
                             <div className="mt-3 space-y-1">
                               <p className="text-sm font-medium">Az ügyfél kiegészítései</p>
@@ -831,6 +875,7 @@ export function ProfessionalDashboard() {
                   )}
                   <RequestDetails req={selectedRequest} />
                 </div>
+                {!editingOfferId && <WhyReceived delivery={selectedRequest?.delivery} onEditSettings={() => { setSelectedRequest(null); setEditorOpen(true); }} />}
                 <div className="space-y-3">
                   <div>
                     <Label>Mit tartalmaz a díj? *</Label>
@@ -918,6 +963,7 @@ export function ProfessionalDashboard() {
                     A megadott díjak tájékoztató jellegűek. A végleges díjat a megbízási szerződés tartalmazza.
                   </p>
                 </div>
+                {!editingOfferId && <FeeBeforeOffer fee={selectedRequest?.fee} />}
                 <Button
                   className="w-full"
                   onClick={sendOffer}

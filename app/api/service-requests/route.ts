@@ -14,6 +14,8 @@ import { notifyMatchingProfessionals, type MatchableRequest } from '@/lib/matchi
 import { requesterView, attachProviderExtras } from '@/lib/request-views';
 import { getCurrentMarket, getMarketConfig, isMarketCode, requestLanguagesFor } from '@/lib/markets';
 import { isEligible, requestSegment } from '@/lib/eligibility';
+import { isKnownCity } from '@/lib/geo';
+import { geoFromBody } from '@/lib/match-preview';
 import { formKeyFor } from '@/lib/forms/registry';
 import { isKnownCounty, isValidInvite, requestGateError } from '@/lib/launch';
 
@@ -81,6 +83,16 @@ export async function POST(request: Request) {
       if (lawyerAnswersMissing(rawDetails, lawyerSubs)) return NextResponse.json({ error: 'Kérjük, válaszoljon az ügyre vonatkozó kötelező kérdésekre.' }, { status: 400 });
     }
 
+    // Elérés: online (országos) vagy személyes (az ügyfél települése + legnagyobb távolság, légvonal).
+    // Személyes kérésnél a település kötelező és ismertnek kell lennie, különben a távolság nem számolható.
+    if (body.remoteAccepted !== 'online' && body.remoteAccepted !== 'in_person') {
+      return NextResponse.json({ error: 'Kérjük, válassza ki az együttműködés formáját (online vagy személyes).' }, { status: 400 });
+    }
+    if (body.remoteAccepted === 'in_person' && !isKnownCity(body.officeLocation)) {
+      return NextResponse.json({ error: 'Személyes együttműködésnél kérjük, válassza ki a települését a listából.' }, { status: 400 });
+    }
+    const geo = geoFromBody(body);
+
     // Egy beküldésből származó kérések összekötése.
     const batchId = (globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`);
 
@@ -97,10 +109,10 @@ export async function POST(request: Request) {
       clientCounty: isKnownCounty(body.launchCounty) ? body.launchCounty : null,
       viaInvite,
       subCategories: body.subCategories ?? [],
-      geoScope: body.remoteAccepted === 'online' ? 'NATIONAL' : (body.geoScope || 'NATIONAL'),
-      geoCounties: body.remoteAccepted === 'online' ? [] : (body.geoCounties ?? []),
-      geoCities: body.remoteAccepted === 'online' ? [] : (body.geoCities ? body.geoCities.split(',').map((c: string) => c.trim()) : []),
-      maxDistanceKm: (body.remoteAccepted !== 'online' && body.geoScope === 'DISTANCE' && body.maxDistanceKm) ? parseInt(body.maxDistanceKm) : null,
+      geoScope: geo.geoScope,
+      geoCounties: geo.geoCounties,
+      geoCities: geo.geoCities,
+      maxDistanceKm: geo.maxDistanceKm,
       deadline: body.deadline ? new Date(body.deadline) : null,
       reportDeadline: body.reportDeadline ? new Date(body.reportDeadline) : null,
       entityType: body.entityType || null,
@@ -258,19 +270,8 @@ export async function POST(request: Request) {
       }
       const sr = await prisma.serviceRequest.create({ data });
       createdIds.push(sr.id);
-      createdReqs.push({
-        targetCountry,
-        originMarket: market.code,
-        language,
-        categories: g.categories,
-        remoteAccepted: sr.remoteAccepted ?? body.remoteAccepted ?? null,
-        geoScope: sr.geoScope,
-        geoCounties: sr.geoCounties,
-        geoCities: sr.geoCities,
-        maxDistanceKm: sr.maxDistanceKm,
-        officeLocation: sr.officeLocation ?? body.officeLocation ?? null,
-        clientSegment,
-      });
+      // A teljes, mentett kérés megy a párosításba (ügyfélkör, ügyvédi ügytípus, elérés – mind ugyanabból).
+      createdReqs.push({ ...(sr as any), categories: g.categories, clientSegment });
       await logAudit({
         action: 'SERVICE_REQUEST_CREATED',
         entityType: 'ServiceRequest',
@@ -343,6 +344,8 @@ export async function GET(request: Request) {
       },
       include: {
         offers: { where: { professionalId: professional.id } },
+        deliveries: { where: { professionalId: professional.id } },
+        _count: { select: { deliveries: true } },
       },
       orderBy: { createdAt: 'desc' },
     });
@@ -351,8 +354,11 @@ export async function GET(request: Request) {
       if ((r.offers ?? []).length > 0) return true;
       // Lejárt megkeresés (határidő napján 16:00 után) nem jelenik meg aktív, még ajánlható elemként.
       if (r.status === 'EXPIRED' || r.status === 'CLOSED' || isRequestExpired(r.deadline, r.extendedDeadline)) return false;
-      // Közös szabály (lib/eligibility): célország, szakterület, nyelv, határon átnyúló kérés, terület.
-      return isEligible(r, professional);
+      // Az értesítéskor rögzített kiküldés dönt: csak az látja, akihez a kérés eljutott (a későbbi beállításváltás nem írja át).
+      if ((r.deliveries ?? []).length > 0) return true;
+      // A kiküldési napló előtti, régi kérések: a közös szabály (lib/eligibility) szerint.
+      if ((r._count?.deliveries ?? 0) === 0) return isEligible(r, professional);
+      return false;
     });
     // Névtelenítés, kiegészítések, saját beszélgetés (lib/request-views.ts).
     return NextResponse.json(await attachProviderExtras(filtered, professional.id));

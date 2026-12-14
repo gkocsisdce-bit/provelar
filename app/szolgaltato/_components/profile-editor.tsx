@@ -11,8 +11,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Save } from 'lucide-react';
 import { toast } from 'sonner';
-import { CATEGORIES, CATEGORY_MAP, HUNGARIAN_COUNTIES, LICENSE_TYPES, getUncoveredCategories } from '@/lib/constants';
-import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
+import { CATEGORIES, CATEGORY_MAP, LICENSE_TYPES, getUncoveredCategories } from '@/lib/constants';
+import { ProviderReachFields } from '@/components/provider-reach-fields';
+import { CityAutocomplete, isValidCity } from '@/components/city-autocomplete';
 import POSTAL_CODES from '@/lib/hu-postal-codes.json';
 import { LanguagePreferences } from '@/components/language-preferences';
 import { ProfessionalProfileFields } from '@/components/professional-profile-fields';
@@ -42,9 +43,9 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
     staircase: '',
     floor: '',
     categories: [] as string[],
-    operatingArea: 'NATIONAL',
-    operatingCounties: [] as string[],
-    operatingCities: '',
+    acceptingCategories: [] as string[],
+    acceptsOnline: true,
+    inPersonRadiusKm: 30,
     servicesDescription: '',
     introText: '',
     website: '',
@@ -68,18 +69,6 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
       return next;
     });
   };
-
-  // Működési terület – városok (validált) chip-lista.
-  const [opCityDraft, setOpCityDraft] = useState('');
-  const opCityList = form.operatingCities ? form.operatingCities.split(',').map((s: string) => s.trim()).filter(Boolean) : [];
-  const addOpCity = (c: string) => {
-    const city = c.trim();
-    if (!isValidCity(city)) return;
-    if (opCityList.some((x: string) => normalizeCity(x) === normalizeCity(city))) { setOpCityDraft(''); return; }
-    update('operatingCities', [...opCityList, city].join(', '));
-    setOpCityDraft('');
-  };
-  const removeOpCity = (c: string) => update('operatingCities', opCityList.filter((x: string) => x !== c).join(', '));
 
   // Szakterületi blokkok (azonos logika a regisztrációval).
   const LICENSE_GROUPS = (categories: string[]) => {
@@ -146,9 +135,9 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
       staircase: profile.staircase || '',
       floor: profile.floor || '',
       categories: cats,
-      operatingArea: profile.operatingArea || 'NATIONAL',
-      operatingCounties: profile.operatingCounties ?? [],
-      operatingCities: (profile.operatingCities ?? []).join(', '),
+      acceptingCategories: (profile.categories ?? []).filter((c: any) => c.acceptingRequests !== false).map((c: any) => c.category),
+      acceptsOnline: profile.acceptsOnline !== false,
+      inPersonRadiusKm: typeof profile.inPersonRadiusKm === 'number' ? profile.inPersonRadiusKm : 30,
       servicesDescription: profile.servicesDescription || '',
       introText: profile.introText || '',
       website: profile.website || '',
@@ -164,13 +153,7 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
     setForm((p) => ({
       ...p,
       categories: p.categories.includes(cat) ? p.categories.filter((c) => c !== cat) : [...p.categories, cat],
-    }));
-  };
-
-  const toggleCounty = (county: string) => {
-    setForm((p) => ({
-      ...p,
-      operatingCounties: p.operatingCounties.includes(county) ? p.operatingCounties.filter((c) => c !== county) : [...p.operatingCounties, county],
+      acceptingCategories: p.categories.includes(cat) ? p.acceptingCategories.filter((c) => c !== cat) : [...p.acceptingCategories, cat],
     }));
   };
 
@@ -247,6 +230,7 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
 
   const handleSave = async () => {
     if (form.categories.length === 0) { toast.error('Válasszon legalább egy szakterületet.'); return; }
+    if (!form.acceptsOnline && form.inPersonRadiusKm === 0) { toast.error('Jelölje meg, hogy online vagy személyesen (vagy mindkét módon) vállal munkát.'); return; }
     const uncovered = getUncoveredCategories(form.categories, licensesForCoverage());
     if (uncovered.length > 0) {
       const names = uncovered.map((c) => CATEGORY_MAP[c] || c).join(', ');
@@ -283,9 +267,9 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
           staircase: form.staircase,
           floor: form.floor,
           categories: form.categories,
-          operatingArea: form.operatingArea,
-          operatingCounties: form.operatingCounties,
-          operatingCities: form.operatingCities ? form.operatingCities.split(',').map((c) => c.trim()).filter(Boolean) : [],
+          acceptingCategories: form.acceptingCategories.filter((c) => form.categories.includes(c)),
+          acceptsOnline: form.acceptsOnline,
+          inPersonRadiusKm: form.inPersonRadiusKm,
           servicesDescription: form.servicesDescription,
           website: form.website,
           languages: form.languages,
@@ -423,43 +407,19 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
             </div>
           )}
 
-          {/* Működési terület */}
-          <div className="space-y-3">
-            <Label className="text-sm font-semibold">Működési terület</Label>
-            <RadioGroup value={form.operatingArea} onValueChange={(v: string) => update('operatingArea', v)} className="space-y-2">
-              <div className="flex items-center space-x-2"><RadioGroupItem value="NATIONAL" id="pe-op-national" /><Label htmlFor="pe-op-national">Országos</Label></div>
-              <div className="flex items-center space-x-2"><RadioGroupItem value="COUNTY" id="pe-op-county" /><Label htmlFor="pe-op-county">Megyék</Label></div>
-              <div className="flex items-center space-x-2"><RadioGroupItem value="CITY" id="pe-op-city" /><Label htmlFor="pe-op-city">Városok</Label></div>
-            </RadioGroup>
-            {form.operatingArea === 'COUNTY' && (
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                {HUNGARIAN_COUNTIES.map((c) => (
-                  <div key={c} className={`p-2 rounded border text-sm cursor-pointer ${form.operatingCounties.includes(c) ? 'border-primary bg-primary/5 font-medium' : 'border-border'}`} onClick={() => toggleCounty(c)}>{c}</div>
-                ))}
-              </div>
-            )}
-            {form.operatingArea === 'CITY' && (
-              <div className="space-y-2">
-                <Label>Városok</Label>
-                <div className="flex items-start gap-2">
-                  <div className="flex-1">
-                    <CityAutocomplete value={opCityDraft} onChange={setOpCityDraft} onSelect={addOpCity} placeholder="pl. Budapest – kezdje gépelni, majd válasszon" />
-                  </div>
-                  <Button type="button" variant="outline" onClick={() => addOpCity(opCityDraft)} disabled={!isValidCity(opCityDraft)}>Hozzáad</Button>
-                </div>
-                <p className="text-xs text-muted-foreground">Csak valós magyar településnevek adhatók meg – több várost is felvehet.</p>
-                {opCityList.length > 0 && (
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {opCityList.map((c: string) => (
-                      <span key={c} className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-3 py-1 text-sm">
-                        {c}
-                        <button type="button" onClick={() => removeOpCity(c)} className="ml-0.5 hover:text-destructive" aria-label={`${c} eltávolítása`}>×</button>
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
+          {/* Ajánlatkérések és elérés */}
+          <div id="eleres" className="space-y-3 scroll-mt-24">
+            <ProviderReachFields
+              categories={form.categories}
+              acceptingCategories={form.acceptingCategories.filter((c) => form.categories.includes(c))}
+              onAcceptingChange={(cats) => update('acceptingCategories', cats)}
+              acceptsOnline={form.acceptsOnline}
+              onAcceptsOnlineChange={(v) => update('acceptsOnline', v)}
+              inPersonRadiusKm={form.inPersonRadiusKm}
+              onRadiusChange={(v) => update('inPersonRadiusKm', v)}
+              city={form.city}
+              showPrices
+            />
           </div>
 
           {/* Névtelen szakmai profil és felelősségbiztosítás */}

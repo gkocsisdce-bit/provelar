@@ -220,3 +220,15 @@
 - Az ügyfél a szakterület kiválasztása után választ: gyors (csak az árazáshoz szükséges kérdések) vagy részletes. Gyorsnál a „Pontosabb ajánlatért” blokkok és az ügyvédi nem kötelező kérdések nem jelennek meg.
 - A szolgáltató a részletes kérésen „Részletes kérés” jelölést lát (ServiceRequest.detailed). A gyors kérés nem kap jelölést.
 - Névtelen lépésmérés (FormStepEvent): admin → Statisztika → „meddig jutnak el a kitöltők”, gyors/részletes bontásban.
+
+## 2026-12-14 – Párosítás és díjalap újratervezése (Gábor döntései)
+- **Elérés:** a régi működési terület (országos / megyék / városok) helyett két beállítás: „Online, országosan” (igen/nem) és „Személyesen, a székhelytől légvonalban X km” (0 = nem vállal). Meglévő szolgáltatóknál alapból online igen, személyes 30 km; a vezérlőpulton figyelmeztetés, amíg nem erősítik meg (Professional.reachConfirmedAt).
+- **Ügyfélűrlap:** online vagy személyes; személyesnél kötelező a település (listából) és a legnagyobb távolság (10 / 20 / 30 / 50 km / nem számít). Megyék és városok választása megszűnt.
+- **Szigorú szabály (lib/geo reachOf):** online kérés → aki vállal online munkát; személyes kérés → csak a légvonalbeli távolság (települések középpontja), az ügyfél és a szolgáltató korlátja is; megyék nem számítanak; ismeretlen településnél nem küldünk. A régi megyés kérésnél a székhely megyéje dönt (az „országos” szolgáltató nem csúszik át).
+- **„Ezekre várok ajánlatkérést”:** szakterületenkénti kapcsoló (ProfessionalCategory.acceptingRequests). Csak a bekapcsolt szakterületre jön kérés, csak ez számít a megyei létszámba és az alapítói helybe (jóváhagyáskor).
+- **Kiküldési napló (RequestDelivery):** az értesítéskor rögzítjük, kihez és miért jutott el a kérés (szakterület, online/személyes, távolság, korlátok). A szolgáltató ez alapján látja és ajánlhatja a kérést; a későbbi beállításváltás nem írja át. Régi kéréseknél (napló előtt) a korábbi szabály.
+- **„Miért kaptam?”:** a kérés kártyáján és az ajánlatküldő ablakban, „Beállítások módosítása” gombbal.
+- **Havi díjtételek (MonthlyCharge):** szakterületenként, abban a hónapban, amelyben arra kérés jutott el; havonta egyszer; díjmentes időszakban FREE. Díjak: könyvelő 2 900, adótanácsadó 7 900, könyvvizsgáló 11 900, ügyvéd 14 900 Ft + ÁFA (lib/pricing.ts). A vezérlőpulton „Ebben a hónapban” összesítő; az ajánlat küldése gomb előtt konkrét összeg, ha díj jár.
+- **Még nincs bekötve:** a tényleges terhelés (Stripe/SimplePay) és a számlázás; a gomb fizetés nélkül is működik. Ezek a fizetési szolgáltató kiválasztása után jönnek.
+- **Javított hiba:** az új kérés értesítésénél az ügyvédi ügytípus-szűrés nem érvényesült (a párosítás nem kapta meg a kérés ügytípusait); megerősítés utáni aktiválásnál az ügyfélkör sem. Most a teljes mentett kérés megy a párosításba.
+- **Tesztek:** `npm test` (scripts/test-matching.ts) – köztük az Ajka 20 km / Csomád eset.

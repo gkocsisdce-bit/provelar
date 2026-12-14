@@ -27,7 +27,7 @@ export default async function ProfessionalPage() {
     getLaunchState(),
     prisma.professional.findUnique({
       where: { userId: (session.user as any).id },
-      select: { operatingArea: true, operatingCounties: true, operatingCities: true, city: true },
+      select: { acceptsOnline: true, inPersonRadiusKm: true, city: true },
     }),
   ]);
   return (

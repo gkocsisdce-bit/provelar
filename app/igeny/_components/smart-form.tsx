@@ -3,7 +3,7 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { CityAutocomplete, isValidCity, normalizeCity } from '@/components/city-autocomplete';
+import { CityAutocomplete, isValidCity } from '@/components/city-autocomplete';
 import { useSession, getSession } from 'next-auth/react';
 import { credentialsSignIn } from '@/lib/client-signin';
 import { LAWYER_AREA_OPTIONS, lawyerArea, lawyerQuestionsFor, lawyerAnswersMissing, FORMATION_SUB } from '@/lib/lawyer-tree';
@@ -46,7 +46,6 @@ import {
   FEE_TYPES,
   FEE_BY_BRANCH,
   TAX_NAV_COOPERATION,
-  HUNGARIAN_COUNTIES,
   COMPANY_FORMS,
   TAX_FORMS,
   ACCOUNTING_STANDARDS,
@@ -234,7 +233,6 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   const [loginEmail, setLoginEmail] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
-  const [cityDraft, setCityDraft] = useState('');
 
   const isLawyerOnly = form.categories.length === 1 && form.categories[0] === 'LAWYER';
   const hasLawyer = form.categories.includes('LAWYER');
@@ -268,19 +266,8 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
   // B5: ha "NAV ellenőrzés és képviselet" az adóügyi együttműködés, a NAV eljárás kötelezően "Igen".
   const navForced = form.coopByBranch?.['TAX_ADVISOR'] === TAX_NAV_COOPERATION;
 
-  // Igény: megadott (validált) városok listája – a geoCities vesszővel tárolt string.
-  const geoCityList = form.geoCities ? form.geoCities.split(',').map((s) => s.trim()).filter(Boolean) : [];
-  const addGeoCity = (c: string) => {
-    const city = c.trim();
-    if (!isValidCity(city)) return; // csak valós magyar település adható hozzá
-    if (geoCityList.some((x) => normalizeCity(x) === normalizeCity(city))) { setCityDraft(''); return; }
-    update('geoCities', [...geoCityList, city].join(', '));
-    setCityDraft('');
-  };
-  const removeGeoCity = (c: string) => update('geoCities', geoCityList.filter((x) => x !== c).join(', '));
-
   // Item 5: távolságalap – a kereső akkor ad meg távolságot, ha személyes + DISTANCE opciót választott.
-  const wantsDistance = form.remoteAccepted === 'in_person' && form.geoScope === 'DISTANCE';
+  const wantsDistance = form.remoteAccepted === 'in_person';
 
   const MIN_DESC = 50;
   // Gábor, 2026-12-14: folyamatos könyvelésnél (adó nélkül) a leírás nem kötelező, a munkamennyiségből árazható.
@@ -461,14 +448,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
     });
   };
 
-  const toggleCounty = (county: string) => {
-    setForm((prev: FormData) => {
-      const counties = prev.geoCounties.includes(county)
-        ? prev.geoCounties.filter((c: string) => c !== county)
-        : [...prev.geoCounties, county];
-      return { ...prev, geoCounties: counties };
-    });
-  };
+
 
   const setBranchCoop = (branch: string, optValue: string) => {
     setForm((prev: FormData) => {
@@ -525,11 +505,7 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
       case 'geo': {
         if (form.remoteAccepted === '') return false;
         if (form.remoteAccepted !== 'in_person') return true;
-        if (form.geoScope === '') return false;
-        if (form.geoScope === 'COUNTY') return form.geoCounties.length > 0;
-        if (form.geoScope === 'CITY') return geoCityList.length > 0 && geoCityList.every((c) => isValidCity(c));
-        if (form.geoScope === 'DISTANCE') return (form.maxDistanceKm?.toString().trim() ?? '') !== '' && (!isLawyerOnly || isValidCity(form.officeLocation));
-        return true;
+        return (form.maxDistanceKm?.toString().trim() ?? '') !== '' && isValidCity(form.officeLocation);
       }
       case 'business': {
         const shareOk = form.isExisting !== 'existing' || form.shareTaxChoice === 'NO' || (form.shareTaxChoice === 'YES' && form.taxNumber.trim().length >= 8);
@@ -927,120 +903,30 @@ export function SmartForm({ launchCounty, invite }: { launchCounty?: string; inv
           </p>
         ) : form.remoteAccepted === 'in_person' ? (
         <>
-        <Label className="text-base font-semibold">Területi szűrés</Label>
-        <RadioGroup value={form.geoScope} onValueChange={(v: string) => update('geoScope', v)} className="space-y-2">
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="NATIONAL" id="geo-national" />
-            <Label htmlFor="geo-national">Országos</Label>
+          <div className="space-y-1">
+            <Label>Az Ön települése (innen számoljuk a távolságot) *</Label>
+            <CityAutocomplete
+              value={form.officeLocation}
+              onChange={(v) => update('officeLocation', v)}
+              placeholder="pl. Ajka – kezdje gépelni, majd válasszon"
+              showInvalid
+            />
           </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="COUNTY" id="geo-county" />
-            <Label htmlFor="geo-county">Megye(k) kiválasztása</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="CITY" id="geo-city" />
-            <Label htmlFor="geo-city">Város(ok) megadása</Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <RadioGroupItem value="DISTANCE" id="geo-distance" />
-            <Label htmlFor="geo-distance">Vállalkozásomtól mért távolság</Label>
-          </div>
-        </RadioGroup>
-
-        {form.geoScope === 'COUNTY' && (
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 mt-3">
-            {HUNGARIAN_COUNTIES.map((county) => (
-              <div
-                key={county}
-                className={`p-2 rounded border text-sm cursor-pointer transition-all ${
-                  form.geoCounties.includes(county)
-                    ? 'border-primary bg-primary/5 font-medium'
-                    : 'border-border hover:border-primary/50'
-                }`}
-                onClick={() => toggleCounty(county)}
-              >
-                {county}
-              </div>
-            ))}
-          </div>
-        )}
-
-        {form.geoScope === 'CITY' && (
-          <div className="mt-3 space-y-2">
-            <Label>Város(ok) *</Label>
-            <div className="flex items-start gap-2">
-              <div className="flex-1">
-                <CityAutocomplete
-                  value={cityDraft}
-                  onChange={setCityDraft}
-                  onSelect={addGeoCity}
-                  placeholder="pl. Budapest – kezdje gépelni, majd válasszon"
-                />
-              </div>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => addGeoCity(cityDraft)}
-                disabled={!isValidCity(cityDraft)}
-              >
-                Hozzáad
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              Gépeljen, és válasszon a felugró listából – több települést is megadhat. Csak valós magyar településnevek adhatók meg.
+          <div>
+            <Label className="text-base font-semibold">Legfeljebb milyen messze lehet a szakértő? *</Label>
+            <RadioGroup value={String(form.maxDistanceKm ?? '')} onValueChange={(v: string) => update('maxDistanceKm', v)} className="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {[['10', '10 km'], ['20', '20 km'], ['30', '30 km'], ['50', '50 km'], ['ANY', 'Nem számít']].map(([v, l]) => (
+                <div key={v} className="flex items-center space-x-2">
+                  <RadioGroupItem value={v} id={`maxkm-${v}`} />
+                  <Label htmlFor={`maxkm-${v}`}>{l}</Label>
+                </div>
+              ))}
+            </RadioGroup>
+            <p className="text-xs text-muted-foreground mt-2">
+              Légvonalban, a települések középpontja között számolva. Csak azok a szakértők kapják meg a kérését, akiknek a székhelye ezen
+              belül van, és akik ilyen távolságra vállalnak személyes munkát.
             </p>
-            {geoCityList.length > 0 && (
-              <div className="flex flex-wrap gap-2 pt-1">
-                {geoCityList.map((c) => (
-                  <span key={c} className="inline-flex items-center gap-1 rounded-full bg-primary/10 text-primary px-3 py-1 text-sm">
-                    {c}
-                    <button
-                      type="button"
-                      onClick={() => removeGeoCity(c)}
-                      className="ml-0.5 hover:text-destructive"
-                      aria-label={`${c} eltávolítása`}
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
-              </div>
-            )}
           </div>
-        )}
-
-        {form.geoScope === 'DISTANCE' && (
-          <div className="mt-3 space-y-2">
-            <Label>Maximális távolság a helyszínétől (km) *</Label>
-            <div className="flex items-center gap-2">
-              <Input
-                type="number"
-                min="1"
-                value={form.maxDistanceKm}
-                onChange={(e: any) => update('maxDistanceKm', e.target.value)}
-                placeholder="pl. 30"
-                className="max-w-[160px]"
-              />
-              <span className="text-sm text-muted-foreground">km-en belül</span>
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {isLawyerOnly
-                ? 'A viszonyítási pont az alább megadott település. A rendszer ennek és a szolgáltatók településeinek a légvonalbeli távolságát számolja, és csak a megadott km-en belüli szakértőket értesíti.'
-                : 'A viszonyítási pont az Ön saját települése, amelyet a következő lépésben, a „Székhely / lakóhely (település)” mezőben ad meg – ezért azt távolság megadása esetén kötelező kitölteni. A rendszer ennek a településnek és a szolgáltatók településeinek a légvonalbeli távolságát számolja, és csak a megadott km-en belüli szakértőket értesíti.'}
-            </p>
-            {isLawyerOnly && (
-              <div>
-                <Label>Az Ön települése (a távolság kiindulópontja) *</Label>
-                <CityAutocomplete
-                  value={form.officeLocation}
-                  onChange={(v) => update('officeLocation', v)}
-                  placeholder="pl. Budapest – kezdje gépelni, majd válasszon"
-                  showInvalid
-                />
-              </div>
-            )}
-          </div>
-        )}
         </>
         ) : null}
         <MatchPreviewBox

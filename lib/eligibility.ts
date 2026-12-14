@@ -3,10 +3,12 @@
 //
 // Szabályok:
 //  1. Célország: a szolgáltató profiljának országa = a kérés célországa (kérésenként pontosan egy ország).
-//  2. Szakterület: a kért szakterületek egyike a szolgáltatóé; közös könyvelés+adó kérésnél mindkettő kell.
+//  2. Szakterület: a kért szakterületek egyike a szolgáltatóé ÉS arra kérést vár („Ezekre várok ajánlatkérést”);
+//     közös könyvelés+adó kérésnél mindkettő kell.
 //  3. Nyelv: a kérés nyelvét a szolgáltató bejelölte a fogadott nyelvek között.
 //  4. Határon átnyúló kérés (a kérő piaca ≠ célország): csak annak, aki fogad külföldi kérést.
-//  5. Terület: megye / település / légvonalbeli távolság a célországon belül (lib/geo).
+//  5. Elérés (lib/geo): online kérés → aki vállal online munkát; személyes kérés → légvonalbeli távolság a székhelytől,
+//     az ügyfél és a szolgáltató korlátja is számít; ismeretlen településnél nem küldünk.
 //  6. A saját kérését senki nem kapja meg (ezt a hívó a felhasználó azonosítójával szűri).
 //  7. Ügyfélkör: ha a kérés ügyfélköre ismert, csak az kapja meg, aki ezt az ügyfélkört bejelölte (Gábor, 2026-12-14:
 //     a prémium szakemberekhez ne jussanak el kis ügyek, ha nem vállalják). Ismeretlen ügyfélkörnél nincs szűrés.
@@ -29,15 +31,18 @@ export type EligibilityProfessional = ProfessionalGeo & {
   country?: string | null;
   languages?: string[] | null;
   acceptsForeignRequests?: boolean | null;
-  categories?: { category: string }[] | string[] | null;
+  categories?: { category: string; acceptingRequests?: boolean | null }[] | string[] | null;
   clientSegments?: string[] | null;
   lawyerSubAreas?: string[] | null;
 };
 
 const DEFAULT_COUNTRY = 'HU';
 
+/** A szakterületek, amelyekre a szolgáltató most kérést vár (a kikapcsolt jogosultság nem számít). */
 export function professionalCategories(prof: EligibilityProfessional): string[] {
-  return (prof.categories ?? []).map((c: any) => (typeof c === 'string' ? c : c.category));
+  return (prof.categories ?? [])
+    .filter((c: any) => typeof c === 'string' || c.acceptingRequests !== false)
+    .map((c: any) => (typeof c === 'string' ? c : c.category));
 }
 
 /** Melyik kért szakterületeket fedi le a szolgáltató (az értesítő levélhez is). */

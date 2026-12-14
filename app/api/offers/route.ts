@@ -46,19 +46,31 @@ export async function POST(request: Request) {
     if (sr.userId === userId) {
       return NextResponse.json({ error: 'Saját igényére nem adhat ajánlatot' }, { status: 403 });
     }
-    // Közös szabály (lib/eligibility): célország, szakterület, nyelv, határon átnyúló kérés, terület.
-    const reason = ineligibilityReason(sr as any, professional as any);
-    if (reason === 'country') {
-      return NextResponse.json({ error: 'Igény nem található' }, { status: 404 });
-    }
-    if (reason) {
-      const msg: Record<string, string> = {
-        category: 'Ez az igény nem az Ön szakterületére érkezett',
-        language: 'Ez az igény olyan nyelven érkezett, amelyet a profiljában nem jelölt meg',
-        foreign: 'Ez határon átnyúló igény, a profilja szerint ilyet nem fogad',
-        area: 'Ez az igény nem az Ön működési területére érkezett',
-      };
-      return NextResponse.json({ error: msg[reason] }, { status: 403 });
+    // Ajánlatot az adhat, akihez a kérés az értesítéskor eljutott (RequestDelivery). A kiküldési napló előtti, régi
+    // kéréseknél a közös szabály (lib/eligibility) dönt.
+    const [myDelivery, deliveryCount] = await Promise.all([
+      prisma.requestDelivery.findUnique({ where: { requestId_professionalId: { requestId: sr.id, professionalId: professional.id } } }),
+      prisma.requestDelivery.count({ where: { requestId: sr.id } }),
+    ]);
+    if (!myDelivery) {
+      if (deliveryCount > 0) {
+        return NextResponse.json({ error: 'Ez a kérés nem jutott el Önhöz, ezért nem adhat rá ajánlatot.' }, { status: 403 });
+      }
+      const reason = ineligibilityReason(sr as any, professional as any);
+      if (reason === 'country') {
+        return NextResponse.json({ error: 'Igény nem található' }, { status: 404 });
+      }
+      if (reason) {
+        const msg: Record<string, string> = {
+          category: 'Ez az igény nem az Ön szakterületére érkezett',
+          language: 'Ez az igény olyan nyelven érkezett, amelyet a profiljában nem jelölt meg',
+          foreign: 'Ez határon átnyúló igény, a profilja szerint ilyet nem fogad',
+          area: 'Ez az igény nem az Ön elérési beállításaiba esik (online / személyes körzet)',
+          segment: 'Ez az igény olyan ügyfélkörből érkezett, amelyet a profiljában nem jelölt meg',
+          legalArea: 'Ez az igény olyan ügytípusba tartozik, amelyet a profiljában nem jelölt meg',
+        };
+        return NextResponse.json({ error: msg[reason] ?? 'Ez az igény nem az Önhöz illő feltételekkel érkezett' }, { status: 403 });
+      }
     }
 
     // Az ügyfél a névtelen szakmai profil alapján választ: hiányos profillal nem adható ajánlat.

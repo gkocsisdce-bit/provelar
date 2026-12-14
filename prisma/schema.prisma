@@ -173,6 +173,12 @@ model Professional {
   building            String?
   staircase           String?
   floor               String?
+  // Elérés (Gábor, 2026-12-14): online kérést országosan vállal-e; személyes kérést a székhelytől hány km-ig (légvonal).
+  // 0 = személyes munkát nem vállal. A régi operatingArea/Counties/Cities mezők már nem számítanak a párosításban.
+  acceptsOnline       Boolean             @default(true)
+  inPersonRadiusKm    Int                 @default(30)
+  // Mikor erősítette meg a szolgáltató az elérési beállításait (addig figyelmeztetést lát a vezérlőpulton).
+  reachConfirmedAt    DateTime?
   operatingArea       String              @default("NATIONAL")
   operatingCounties   String[]            @default([])
   operatingCities     String[]            @default([])
@@ -228,6 +234,8 @@ model Professional {
   licenses            License[]
   offers              Offer[]
   subscription        Subscription?
+  deliveries          RequestDelivery[]
+  monthlyCharges      MonthlyCharge[]
   validationMessages  ValidationMessage[]
   requestMessages     RequestMessage[]
 
@@ -254,6 +262,9 @@ model ProfessionalCategory {
   professionalId  String
   professional    Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
   category        String       // ACCOUNTANT, TAX_ADVISOR, AUDITOR, LAWYER
+  // „Ezekre várok ajánlatkérést” (Gábor, 2026-12-14): a jogosultság megmarad, de csak a bekapcsolt szakterületre kap kérést,
+  // csak ez számít a megyei létszámba, és csak ezért fizethet.
+  acceptingRequests Boolean    @default(true)
   createdAt       DateTime     @default(now())
 
   @@unique([professionalId, category])
@@ -411,6 +422,7 @@ model ServiceRequest {
   offers              Offer[]
   messages            RequestMessage[]
   supplements         RequestSupplement[]
+  deliveries          RequestDelivery[]
 
   @@index([status])
   @@index([userId])
@@ -621,4 +633,45 @@ model FormStepEvent {
 
   @@index([createdAt])
   @@index([session])
+}
+
+// Kinek és miért jutott el egy kérés (Gábor, 2026-12-14). Az értesítés pillanatában rögzítjük: ebből látja a szolgáltató,
+// miért kapta, ebből számoljuk a havi díjat, és csak ez alapján láthatja/ajánlhatja a kérést (a későbbi beállításváltás nem írja át).
+model RequestDelivery {
+  id               String         @id @default(cuid())
+  requestId        String
+  request          ServiceRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  professionalId   String
+  professional     Professional   @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  // A kérés szakterületei közül azok, amelyek alapján illeszkedett (a díj ezekre szól).
+  categories       String[]
+  mode             String         // online | in_person
+  distanceKm       Float?
+  clientMaxKm      Int?           // null = az ügyfélnek nem számít a távolság
+  providerRadiusKm Int?
+  clientCity       String?
+  providerCity     String?
+  createdAt        DateTime       @default(now())
+
+  @@unique([requestId, professionalId])
+  @@index([professionalId, createdAt])
+}
+
+// Havi díjtétel szakterületenként: abban a hónapban jár, amelyben arra a szakterületre kérés jutott el a szolgáltatóhoz.
+// Egy szakterület díja havonta legfeljebb egyszer. FREE: díjmentes időszakban; DUE: fizetendő; PAID: kifizetve.
+model MonthlyCharge {
+  id              String       @id @default(cuid())
+  professionalId  String
+  professional    Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
+  month           String       // ÉÉÉÉ-HH, budapesti idő szerint
+  category        String
+  priceNet        Int
+  status          String       @default("DUE")
+  firstDeliveryAt DateTime
+  paidAt          DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@unique([professionalId, month, category])
+  @@index([month, status])
 }

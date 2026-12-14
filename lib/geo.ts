@@ -1,8 +1,14 @@
 // Földrajzi párosítás: az ügyfél igényének területi köre és a szolgáltató működési területe.
 //
 // Adatforrás: lib/hu-geo.json – településnév → { c: megye, lat, lng }. Ebből jön a település–megye
-// megfeleltetés és a légvonalbeli távolság. Ha egy település nem szerepel benne (vagy a fájl üres),
-// a szűrés megengedő: inkább kapjon értesítést egy szolgáltató, mint hogy egy igény ajánlat nélkül maradjon.
+// megfeleltetés és a légvonalbeli távolság (a települések középpontja között).
+//
+// Szabály (Gábor, 2026-12-14 – „kifogástalan algoritmus”):
+//  - Online kérés: országosan megkapja minden szolgáltató, aki vállal online munkát.
+//  - Személyes kérés: csak légvonalbeli távolság számít, megyék nélkül. A szolgáltató akkor kapja meg, ha a székhelye
+//    és az ügyfél települése közötti távolság belefér az ügyfél által megadott legnagyobb távolságba (ha megadta)
+//    ÉS a szolgáltató személyes körzetébe is.
+//  - Bizonytalan adat (ismeretlen település) esetén nem küldünk: ami nem dönthető el biztosan, nem számít illeszkedésnek.
 
 import geoData from './hu-geo.json';
 
@@ -45,82 +51,78 @@ export function distanceKm(a: string | null | undefined, b: string | null | unde
 
 export type RequestGeo = {
   remoteAccepted?: string | null; // 'online' | 'in_person'
-  geoScope?: string | null; // NATIONAL | COUNTY | CITY | DISTANCE
+  geoScope?: string | null; // új kéréseknél: online → NATIONAL, személyes → DISTANCE; COUNTY/CITY csak régi kéréseknél
   geoCounties?: string[] | null;
   geoCities?: string[] | null;
-  maxDistanceKm?: number | null;
-  officeLocation?: string | null; // távolságalapú keresés kiindulópontja
+  maxDistanceKm?: number | null; // null = az ügyfélnek nem számít a távolság
+  officeLocation?: string | null; // az ügyfél települése (a távolság kiindulópontja)
 };
 
 export type ProfessionalGeo = {
-  operatingArea?: string | null; // NATIONAL | COUNTY | CITY
-  operatingCounties?: string[] | null;
-  operatingCities?: string[] | null;
+  acceptsOnline?: boolean | null;
+  inPersonRadiusKm?: number | null; // 0 = személyes munkát nem vállal
   city?: string | null; // székhely
+};
+
+export type Reach = {
+  ok: boolean;
+  mode: 'online' | 'in_person';
+  distanceKm: number | null;
+  clientMaxKm: number | null;
+  providerRadiusKm: number | null;
+  clientCity: string | null;
+  providerCity: string | null;
 };
 
 const sameCounty = (a: string, b: string) => normalizeCity(a) === normalizeCity(b);
 
-// Igaz, ha a szolgáltató működési területe illeszkedik az igény területi köréhez.
-export function geoMatches(req: RequestGeo, prof: ProfessionalGeo): boolean {
-  // Online együttműködés vagy országos keresés: nincs területi szűrés.
-  if (req.remoteAccepted === 'online') return true;
-  const scope = req.geoScope || 'NATIONAL';
-  if (scope === 'NATIONAL') return true;
-
-  const area = prof.operatingArea || 'NATIONAL';
-  const profCities = [prof.city, ...(area === 'CITY' ? prof.operatingCities ?? [] : [])].filter(
-    (c): c is string => !!c && !!String(c).trim(),
-  );
-  const profCounties = area === 'COUNTY' ? prof.operatingCounties ?? [] : [];
-
-  if (scope === 'DISTANCE') {
-    // A szolgáltató székhelye és megadott működési települései közül a legközelebbi számít.
-    const limit = req.maxDistanceKm ?? 0;
-    if (!req.officeLocation || !limit) return true;
-    let known = false;
-    for (const c of profCities) {
-      const d = distanceKm(req.officeLocation, c);
-      if (d === null) continue;
-      known = true;
-      if (d <= limit) return true;
-    }
-    // Megyei működési terület: ha az ügyfél települése az egyik megyében van, illeszkedik.
-    const originCounty = countyOf(req.officeLocation);
-    if (originCounty && profCounties.some((pc) => sameCounty(pc, originCounty))) return true;
-    // Ha egyik távolság sem számolható (ismeretlen település), ne zárjuk ki.
-    return !known && !originCounty;
+/** Elér-e a kérés a szolgáltatóhoz, és milyen adatok alapján (ez kerül a „Miért kapta” indoklásba). */
+export function reachOf(req: RequestGeo, prof: ProfessionalGeo): Reach {
+  const providerCity = prof.city ? String(prof.city).trim() || null : null;
+  // Online kérés (és a régi, formát nem rögzítő kérés): országos.
+  if (req.remoteAccepted !== 'in_person') {
+    return {
+      ok: prof.acceptsOnline !== false,
+      mode: 'online', distanceKm: null, clientMaxKm: null, providerRadiusKm: null, clientCity: null, providerCity,
+    };
+  }
+  const radius = Math.max(0, prof.inPersonRadiusKm ?? 0);
+  const scope = req.geoScope || 'DISTANCE';
+  const base = { mode: 'in_person' as const, providerRadiusKm: radius, providerCity };
+  if (radius <= 0 || !providerCity || !lookup(providerCity)) {
+    return { ...base, ok: false, distanceKm: null, clientMaxKm: req.maxDistanceKm ?? null, clientCity: req.officeLocation ?? null };
   }
 
-  // Megyei és települési keresésnél az országos szolgáltató is illeszkedik.
-  if (area === 'NATIONAL') return true;
-
+  // Régi kérés: megyék megadásával. A székhely megyéje dönt (ez is biztos adat).
   if (scope === 'COUNTY') {
-    const wanted = req.geoCounties ?? [];
-    if (!wanted.length) return true;
-    if (profCounties.some((pc) => wanted.some((w) => sameCounty(w, pc)))) return true;
-    let unknown = false;
-    for (const c of profCities) {
-      const county = countyOf(c);
-      if (county === null) { unknown = true; continue; }
-      if (wanted.some((w) => sameCounty(w, county))) return true;
-    }
-    return unknown;
+    const county = countyOf(providerCity);
+    const ok = !!county && (req.geoCounties ?? []).some((w) => sameCounty(w, county));
+    return { ...base, ok, distanceKm: null, clientMaxKm: null, clientCity: null };
   }
-
+  // Régi kérés: települések megadásával. A legközelebbi megadott település távolsága számít.
   if (scope === 'CITY') {
-    const wanted = (req.geoCities ?? []).filter(Boolean);
-    if (!wanted.length) return true;
-    const wantedNorm = wanted.map((w) => countyOf(w) === 'Budapest' ? 'budapest' : normalizeCity(w));
-    if (profCities.some((pc) => wantedNorm.includes(countyOf(pc) === 'Budapest' ? 'budapest' : normalizeCity(pc)))) return true;
-    let unknown = false;
-    for (const w of wanted) {
-      const county = countyOf(w);
-      if (county === null) { unknown = true; continue; }
-      if (profCounties.some((pc) => sameCounty(pc, county))) return true;
+    let best: { d: number; c: string } | null = null;
+    for (const c of req.geoCities ?? []) {
+      const d = distanceKm(c, providerCity);
+      if (d !== null && (!best || d < best.d)) best = { d, c };
     }
-    return unknown && profCounties.length > 0;
+    return { ...base, ok: !!best && best.d <= radius, distanceKm: best?.d ?? null, clientMaxKm: null, clientCity: best?.c ?? null };
   }
 
-  return true;
+  const clientMaxKm = req.maxDistanceKm && req.maxDistanceKm > 0 ? req.maxDistanceKm : null;
+  const clientCity = req.officeLocation ? String(req.officeLocation).trim() || null : null;
+  const d = clientCity ? distanceKm(clientCity, providerCity) : null;
+  if (d === null) return { ...base, ok: false, distanceKm: null, clientMaxKm, clientCity };
+  const ok = d <= radius && (clientMaxKm === null || d <= clientMaxKm);
+  return { ...base, ok, distanceKm: d, clientMaxKm, clientCity };
+}
+
+// Igaz, ha a kérés a fenti szabály szerint eljut a szolgáltatóhoz.
+export function geoMatches(req: RequestGeo, prof: ProfessionalGeo): boolean {
+  return reachOf(req, prof).ok;
+}
+
+/** Ismert-e a település (a távolság csak ismert településekre számolható). */
+export function isKnownCity(city: string | null | undefined): boolean {
+  return !!lookup(city);
 }

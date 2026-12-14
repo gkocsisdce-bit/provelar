@@ -19,16 +19,17 @@ export function hqCountyOf(city: string | null | undefined): string | null {
  * Alapító-e: a székhelye megyéjében bármelyik szakterületén kevesebb korábban regisztrált (jóváhagyott) szolgáltató van,
  * mint a megyei cél. A sorrendet a regisztráció időpontja dönti el, nem a jóváhagyásé.
  */
-export async function decideFounder(prof: { id: string; city: string | null; createdAt: Date; categories: { category: string }[] }) {
+export async function decideFounder(prof: { id: string; city: string | null; createdAt: Date; categories: { category: string; acceptingRequests?: boolean }[] }) {
   const county = hqCountyOf(prof.city);
   if (!county) return { isFounder: false, county: null as string | null };
   const row = await prisma.appSetting.findUnique({ where: { key: 'launchTargets' } });
   const goal = parseTargets(row?.value)[groupOf(county)].goal;
-  const cats = prof.categories.map((c) => c.category).filter((c) => (TARGET_CATS as readonly string[]).includes(c));
+  // Csak azok a szakterületek számítanak, amelyekre a jóváhagyáskor kérést vár (Gábor, 2026-12-14).
+  const cats = prof.categories.filter((c) => c.acceptingRequests !== false).map((c) => c.category).filter((c) => (TARGET_CATS as readonly string[]).includes(c));
   if (!cats.length) return { isFounder: false, county };
   const earlier = await prisma.professional.findMany({
-    where: { id: { not: prof.id }, status: 'VALIDATED', createdAt: { lt: prof.createdAt }, categories: { some: { category: { in: cats } } } },
-    select: { city: true, categories: { select: { category: true } } },
+    where: { id: { not: prof.id }, status: 'VALIDATED', createdAt: { lt: prof.createdAt }, categories: { some: { category: { in: cats }, acceptingRequests: true } } },
+    select: { city: true, categories: { where: { acceptingRequests: true }, select: { category: true } } },
   });
   const sameCounty = earlier.filter((p) => hqCountyOf(p.city) === county);
   const isFounder = cats.some((cat) => {

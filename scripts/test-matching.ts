@@ -1,0 +1,105 @@
+// Párosítási szabályok automatikus tesztjei (Gábor, 2026-12-14). Futtatás: npx tsx --test scripts/test-matching.ts
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { reachOf, distanceKm } from '@/lib/geo';
+import { ineligibilityReason, isEligible, matchingCategories } from '@/lib/eligibility';
+import { geoFromBody } from '@/lib/request-geo';
+import { monthKey, priceNetFor } from '@/lib/pricing';
+import { localCountiesOf, countiesCoveredBy } from '@/lib/launch-geo';
+
+const prof = (over: any = {}) => ({
+  country: 'HU', languages: ['hu'], acceptsForeignRequests: false, clientSegments: [], lawyerSubAreas: [],
+  acceptsOnline: true, inPersonRadiusKm: 30, city: 'Csomád',
+  categories: [{ category: 'TAX_ADVISOR', acceptingRequests: true }],
+  ...over,
+});
+const req = (over: any = {}) => ({ categories: ['TAX_ADVISOR'], targetCountry: 'HU', originMarket: 'HU', language: 'hu', ...over });
+const inPerson = (city: string, maxKm: string | number) =>
+  req(geoFromBody({ remoteAccepted: 'in_person', officeLocation: city, maxDistanceKm: String(maxKm) }));
+
+test('Ajka, személyes, 20 km → a csomádi szolgáltató NEM kapja meg (Gábor esete)', () => {
+  const d = distanceKm('Ajka', 'Csomád')!;
+  assert.ok(d > 130, `Ajka–Csomád légvonalban ${d} km`);
+  assert.equal(isEligible(inPerson('Ajka', 20), prof()), false);
+  assert.equal(isEligible(inPerson('Ajka', 20), prof({ inPersonRadiusKm: 999 })), false, 'a szolgáltató nagy körzete sem írja felül az ügyfél 20 km-ét');
+});
+
+test('Ajka, személyes, 20 km → a devecseri (kb. 9 km) szolgáltató megkapja', () => {
+  const r = reachOf(inPerson('Ajka', 20), prof({ city: 'Devecser' }));
+  assert.equal(r.ok, true);
+  assert.equal(r.mode, 'in_person');
+  assert.ok(r.distanceKm! < 20);
+});
+
+test('Személyes: a szolgáltató körzete is korlát (ügyfél 50 km, szolgáltató 10 km, távolság ~27 km)', () => {
+  assert.ok(distanceKm('Ajka', 'Veszprém')! > 20);
+  assert.equal(isEligible(inPerson('Ajka', 50), prof({ city: 'Veszprém', inPersonRadiusKm: 10 })), false);
+  assert.equal(isEligible(inPerson('Ajka', 50), prof({ city: 'Veszprém', inPersonRadiusKm: 30 })), true);
+});
+
+test('Személyes, „nem számít” → csak a szolgáltató körzete dönt', () => {
+  assert.equal(isEligible(inPerson('Ajka', 'ANY'), prof({ city: 'Veszprém', inPersonRadiusKm: 30 })), true);
+  assert.equal(isEligible(inPerson('Ajka', 'ANY'), prof({ inPersonRadiusKm: 100 })), false, 'Csomád >130 km');
+  assert.equal(isEligible(inPerson('Ajka', 'ANY'), prof({ inPersonRadiusKm: 999 })), true);
+});
+
+test('Személyes munkát nem vállaló szolgáltató (0 km) személyes kérést nem kap', () => {
+  assert.equal(isEligible(inPerson('Gödöllő', 50), prof({ inPersonRadiusKm: 0 })), false);
+});
+
+test('Ismeretlen település: nem küldünk (sem az ügyfél, sem a szolgáltató oldalán)', () => {
+  assert.equal(isEligible(inPerson('Nincsilyenfalva', 50), prof()), false);
+  assert.equal(isEligible(inPerson('Gödöllő', 50), prof({ city: 'Nincsilyenfalva' })), false);
+  assert.equal(isEligible(inPerson('Gödöllő', 50), prof({ city: null })), false);
+});
+
+test('Megyehatár nem számít: a közeli, de más megyei szolgáltató megkapja', () => {
+  // Csomád (Pest) – Vác (Pest) és Csomád – Hatvan (Heves): csak a km dönt.
+  const d = distanceKm('Csomád', 'Hatvan')!;
+  assert.equal(isEligible(inPerson('Hatvan', 50), prof()), d <= 30);
+  assert.equal(isEligible(inPerson('Hatvan', 50), prof({ inPersonRadiusKm: 50 })), d <= 50);
+});
+
+test('Online kérés: országos, de csak annak, aki vállal online munkát', () => {
+  const r = req(geoFromBody({ remoteAccepted: 'online' }));
+  assert.equal(isEligible(r, prof()), true);
+  assert.equal(isEligible(r, prof({ acceptsOnline: false })), false);
+  assert.equal(ineligibilityReason(r, prof({ acceptsOnline: false })), 'area');
+});
+
+test('„Ezekre várok ajánlatkérést”: kikapcsolt szakterületre nem jön kérés', () => {
+  const r = req(geoFromBody({ remoteAccepted: 'online' }));
+  const p = prof({ categories: [{ category: 'TAX_ADVISOR', acceptingRequests: false }, { category: 'ACCOUNTANT', acceptingRequests: true }] });
+  assert.equal(isEligible(r, p), false);
+  assert.deepEqual(matchingCategories(req({ ...r, categories: ['ACCOUNTANT'] }), p), ['ACCOUNTANT']);
+});
+
+test('Közös könyvelés+adó kérés: mindkét szakterületre kérést kell várnia', () => {
+  const r = req({ ...geoFromBody({ remoteAccepted: 'online' }), categories: ['ACCOUNTANT', 'TAX_ADVISOR'] });
+  const both = prof({ categories: [{ category: 'ACCOUNTANT' }, { category: 'TAX_ADVISOR' }] });
+  const oneOff = prof({ categories: [{ category: 'ACCOUNTANT' }, { category: 'TAX_ADVISOR', acceptingRequests: false }] });
+  assert.deepEqual(matchingCategories(r, both).sort(), ['ACCOUNTANT', 'TAX_ADVISOR']);
+  assert.equal(isEligible(r, oneOff), false);
+});
+
+test('Régi, megyés kérés: a székhely megyéje dönt, országos szolgáltató nem csúszik át', () => {
+  const r = req({ remoteAccepted: 'in_person', geoScope: 'COUNTY', geoCounties: ['Veszprém'] });
+  assert.equal(isEligible(r, prof()), false, 'Csomád Pest megyében van');
+  assert.equal(isEligible(r, prof({ city: 'Ajka' })), true);
+});
+
+test('Díjak és hónap', () => {
+  assert.equal(priceNetFor('ACCOUNTANT'), 2900);
+  assert.equal(priceNetFor('TAX_ADVISOR'), 7900);
+  assert.equal(priceNetFor('AUDITOR'), 11900);
+  assert.equal(priceNetFor('LAWYER'), 14900);
+  // Budapesti idő szerint: dec. 31. 23:30 UTC már január.
+  assert.equal(monthKey(new Date('2026-12-31T23:30:00Z')), '2027-01');
+  assert.equal(monthKey(new Date('2026-12-31T22:30:00Z')), '2026-12');
+});
+
+test('Megyei létszám: a székhely megyéje; online szolgáltató máshol országosként', () => {
+  assert.deepEqual(localCountiesOf({ city: 'Csomád' }), ['Pest']);
+  assert.equal(countiesCoveredBy({ city: 'Csomád', acceptsOnline: true }).length, 20);
+  assert.deepEqual(countiesCoveredBy({ city: 'Csomád', acceptsOnline: false }), ['Pest']);
+});

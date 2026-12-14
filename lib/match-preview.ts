@@ -2,7 +2,7 @@
 // Ugyanazt az alkalmassági szabályt használja, mint a valódi kiküldés (lib/eligibility), és ugyanúgy
 // bontja a kérést szakterület-csoportokra, mint a beküldés (app/api/service-requests).
 import { prisma } from '@/lib/prisma';
-import { isEligible, requestSegment, type EligibilityRequest } from '@/lib/eligibility';
+import { isEligible, type EligibilityRequest } from '@/lib/eligibility';
 import { isSubscriptionActive } from '@/lib/subscription';
 
 export type Band = 'none' | 'few' | 'ok';
@@ -25,23 +25,8 @@ export function requestGroups(cats: string[]): string[][] {
   return groups;
 }
 
-/** Az űrlap mezőiből a területi feltételek, a beküldéssel azonos módon. */
-export function geoFromBody(body: any) {
-  const online = body?.remoteAccepted === 'online';
-  return {
-    remoteAccepted: body?.remoteAccepted || null,
-    geoScope: online ? 'NATIONAL' : body?.geoScope || 'NATIONAL',
-    geoCounties: online ? [] : Array.isArray(body?.geoCounties) ? body.geoCounties : [],
-    geoCities: online
-      ? []
-      : typeof body?.geoCities === 'string'
-        ? body.geoCities.split(',').map((c: string) => c.trim()).filter(Boolean)
-        : Array.isArray(body?.geoCities) ? body.geoCities : [],
-    maxDistanceKm: !online && body?.geoScope === 'DISTANCE' && body?.maxDistanceKm ? parseInt(body.maxDistanceKm) || null : null,
-    officeLocation: body?.officeLocation || null,
-    clientSegment: requestSegment(body),
-  };
-}
+export { CLIENT_MAX_KM_OPTIONS, parseClientMaxKm, geoFromBody } from '@/lib/request-geo';
+import { geoFromBody } from '@/lib/request-geo';
 
 async function eligibleProfessionals(excludeUserId?: string | null) {
   const pros = await prisma.professional.findMany({
