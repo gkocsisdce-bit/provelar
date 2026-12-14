@@ -23,14 +23,16 @@ export async function GET() {
 
   const [requests, deliveries, offers, providers] = await Promise.all([
     prisma.serviceRequest.findMany({ where: { createdAt: { gte: since }, status: { not: 'DRAFT' } }, select: { id: true, createdAt: true, categories: true } }),
-    prisma.requestDelivery.findMany({ where: { createdAt: { gte: since } }, select: { professionalId: true, createdAt: true, categories: true } }),
+    prisma.requestDelivery.findMany({ where: { createdAt: { gte: since } }, select: { professionalId: true, requestId: true, createdAt: true, categories: true } }),
     prisma.offer.findMany({
       where: { createdAt: { gte: since } },
-      select: { createdAt: true, status: true, contactedAt: true, providerOutcome: true, serviceRequest: { select: { categories: true } } },
+      select: { createdAt: true, status: true, contactedAt: true, providerOutcome: true, professionalId: true, serviceRequestId: true, serviceRequest: { select: { categories: true } } },
     }),
     prisma.professional.findMany({ where: { status: 'VALIDATED' }, select: { categories: { where: { acceptingRequests: true }, select: { category: true } } } }),
   ]);
 
+  // A kérés → ajánlat arányhoz csak a kiküldési naplóban szereplő (szolgáltató, kérés) párokra adott ajánlat számít.
+  const delivered = new Set(deliveries.map((d) => `${d.requestId}|${d.professionalId}`));
   const has = (cats: string[] | null | undefined, cat: string) => cat === 'ALL' || (cats ?? []).includes(cat);
   const keys = ['ALL', ...CATS];
   const activeSet = (month: string, cat: string) =>
@@ -57,7 +59,7 @@ export async function GET() {
           activeProviders: active.size,
           activeRate: providersNow > 0 ? active.size / providersNow : null,
           offers: off.length,
-          offerRate: del > 0 ? off.length / del : null,
+          offerRate: del > 0 ? off.filter((o) => delivered.has(`${o.serviceRequestId}|${o.professionalId}`)).length / del : null,
           contacts,
           contactRate: off.length > 0 ? contacts / off.length : null,
           won,
