@@ -66,6 +66,8 @@ export const FEE_BY_BRANCH: Record<string, { value: string; label: string }[]> =
   LAWYER: [
     { value: 'HOURLY', label: 'Óradíj' },
     { value: 'PROJECT', label: 'Fix díj' },
+    // Folyamatos megbízásnál (konzulens, jogtanácsosi feladatok): havi átalánydíj. Eseti megbízásnál az űrlap nem engedi.
+    { value: 'MONTHLY', label: 'Havi átalánydíj (folyamatos megbízásnál)' },
     { value: 'SUCCESS_PARTIAL', label: 'Részben eredményhez (sikerhez) kötött díj' },
     { value: 'ADVISOR_SUGGESTED', label: 'Nincs preferenciám' },
   ],

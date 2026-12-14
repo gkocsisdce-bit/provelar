@@ -52,7 +52,7 @@ Ha az ügyfél a „transzferár-dokumentáció” feladatot választja:
 - NAV-eljárás: új szakaszok (határozat/fellebbezés, közigazgatási per), közelgő határidő (kötelező), vitatott összeg.
 - Adószám csak a „Megosztom” jelölés után megy ki; magánszemélytől nem kérünk adószámot.
 - Adózási forma a vállalkozási formához szűrve; „Az eddigi könyvelés állapota” négy válasszal.
-- Ügyvédi díj: óradíj / fix díj / részben eredményhez kötött / nincs preferenciám (a havi és éves díj kikerült).
+- Ügyvédi díj: óradíj / fix díj / havi átalánydíj (csak folyamatos megbízásnál, pl. konzulens, jogtanácsos – Gábor, 2026-12-14) / részben eredményhez kötött / nincs preferenciám.
 - Határidő: 3 munkanap – 14 nap; sürgősnél 1 munkanap (NAV-ügy, ügyvéd), figyelmeztetéssel; a szerver is ellenőrzi.
 - Ki mit lát: a válaszok csoportonként, csak az érintett szakterületnek (lib/request-details.ts); a könyvvizsgáló nem kapja a NAV-, adózási és könyvelési állapotadatokat.
 
