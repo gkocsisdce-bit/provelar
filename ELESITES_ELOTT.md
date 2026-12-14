@@ -48,6 +48,9 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] **Hány szolgáltató kapja meg ugyanazt a kérést (nyitott, a merev megyei létszámkorlát helyett):** bárki csatlakozhat, aki megfelel a feltételeknek (nincs várólista, nincs érkezési sorrend szerinti kizárás); egy kérés legfeljebb N (pl. 6–8) illeszkedő szolgáltatóhoz jut. Több illeszkedőnél objektív sorrend: 1. jobb illeszkedés (közelebbi székhely, pontos szakterület/ügytípus), 2. forgó elosztás (aki régebben kapott, előre kerül), 3. esetleg kis előny az ajánlatot ténylegesen adóknak (aktivitás, nem minőségi minősítés). „Miért kapta / miért nem kapta” indoklás. A hely nem vész el inaktivitás miatt (Gábor, 2026-12-14). Eldöntendő: N értéke, csak könyvelőkre vagy mind a négy szakmára, ÁSZF-szöveg. Hatás: könyvelőnként kevesebb aktív hónap.
 - [x] Célközönség (Gábor, 2026-12-14): magasan képzett szakemberek (könyvvizsgálat, adó, jog; könyvelők közül az összetett cégeket kiszolgálók). Ügyfélkör szerinti párosítás kész a tesztoldalon.
 
+## Logó (indulás előtt eldönteni)
+- [ ] **Nagyobb rés a P és a V között** (Gábor, 2026-12-14): a korábbi, sötét hátterű logóváltozaton nagyobb a rés; a mostanin a két forma szinte összeér. Javaslat: P balra-le, V jobbra-fel, a résre merőlegesen 15 egységgel (a 704-es nézetben). Előnézet: deploy/design/logo-res-osszehasonlitas.png; eljárás: deploy/design/logo-widen-gap.py. Ha jóváhagyja: logo.svg, logo-light.svg, logo-mark(-light).svg, favicon-v3.svg/.ico/32 png, apple-touch-icon, email-logo-mark.png.
+
 ## Indulási kapu (kész, élesítésre vár)
 - [x] Megyénkénti indulás, feliratkozás, meghívó link, admin Indulás fül, élő illesztési jelzés, admin-riasztás.
 - [ ] Admin-riasztás teljes próbája egy valódi beküldéssel a tesztoldalon.
