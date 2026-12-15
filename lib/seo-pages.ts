@@ -31,7 +31,7 @@ export const SEO_PROFESSIONS: SeoProfession[] = [
     plural: 'könyvelők',
     pluralAcc: 'könyvelőktől',
     services: ['egyszeres és kettős könyvvitel', 'bérszámfejtés', 'adó- és járulékbevallások', 'éves beszámoló'],
-    intro: 'Egyéni vállalkozás, Bt. vagy Kft. könyvelését keresi, esetleg könyvelőt váltana? Írja le, mire van szüksége, és ellenőrzött könyvelők küldenek Önnek ajánlatot.',
+    intro: 'Egyéni vállalkozás, Bt. vagy Kft. könyvelését keresi, esetleg könyvelőt váltana? Írja le, mire van szüksége, és engedéllyel rendelkező, ellenőrzött könyvelők küldenek Önnek ajánlatot.',
     faqs: [
       { q: 'Mennyibe kerül egy könyvelő?', a: 'A díj a cégformától, a havi bizonylatok számától, a bérszámfejtéstől, az áfás státusztól, a külföldi kapcsolatoktól és még sok egyéb tényezőtől függ. Röviden: a feladat mennyisége, összetettsége és a kapcsolódó adókockázat befolyásolja. Az ajánlatkérésben ezeket megadja, a könyvelők pedig konkrét díjjal válaszolnak, így egy helyen hasonlíthatja össze őket.' },
       { q: 'Kell-e személyesen találkoznom a könyvelővel?', a: 'Nem feltétlenül. Sok könyvelő online, elektronikus bizonylatkezeléssel dolgozik. Az ajánlatkérésben megadhatja, hogy személyes vagy online együttműködést szeretne, illetve mekkora távolságon belül.' },
@@ -63,7 +63,7 @@ export const SEO_PROFESSIONS: SeoProfession[] = [
     plural: 'könyvvizsgálók',
     pluralAcc: 'könyvvizsgálóktól',
     services: ['kötelező könyvvizsgálat', 'önkéntes könyvvizsgálat', 'pénzügyi átvilágítás', 'apportértékelés'],
-    intro: 'Kötelező vagy önkéntes könyvvizsgálatra, átvilágításra vagy apportértékelésre keres szakembert? Írja le, mire van szüksége, és kamarai tag könyvvizsgálók küldenek Önnek ajánlatot.',
+    intro: 'Kötelező vagy önkéntes könyvvizsgálatra, átvilágításra vagy apportértékelésre keres szakembert? Írja le, mire van szüksége, és kamarai tag, ellenőrzött könyvvizsgálók küldenek Önnek ajánlatot.',
     faqs: [
       { q: 'Kötelező-e a könyvvizsgálat a cégemnél?', a: 'Ez a törvényi értékhatároktól, a cégformától és a tevékenységtől függ. Ha nem biztos benne, az ajánlatkérésben jelezze, és a könyvvizsgálók ezt is megválaszolják.' },
       { q: 'Ki adhat ajánlatot könyvvizsgálatra?', a: 'Csak a Magyar Könyvvizsgálói Kamara nyilvántartásában szereplő, általunk ellenőrzött könyvvizsgáló vagy könyvvizsgáló cég.' },
@@ -79,11 +79,11 @@ export const SEO_PROFESSIONS: SeoProfession[] = [
     plural: 'ügyvédek',
     pluralAcc: 'ügyvédektől',
     services: ['cégalapítás és cégügyek', 'szerződések', 'ingatlan-adásvétel', 'munkajog', 'peres és nemperes képviselet'],
-    intro: 'Cégalapításhoz, szerződéshez, ingatlanügylethez vagy jogvitához keres ügyvédet? Írja le az ügyet, és ellenőrzött ügyvédek küldenek Önnek ajánlatot.',
+    intro: 'Cégalapításhoz, szerződéshez, ingatlanügylethez vagy jogvitához keres ügyvédet? Írja le az ügyet, és kamarai tag, ellenőrzött ügyvédek küldenek Önnek ajánlatot.',
     faqs: [
       { q: 'Milyen ügyekben kérhetek ajánlatot?', a: 'Többek között cégalapításra és cégmódosításra, szerződések elkészítésére vagy átnézésére, ingatlan-adásvételre, munkajogi és családjogi ügyekre, valamint peres és nemperes képviseletre.' },
       { q: 'Kell-e ügyvéd a cégalapításhoz?', a: 'A cégbejegyzési eljárásban a jogi képviselet kötelező, ezért a cégalapításhoz ügyvéd (vagy közjegyző) közreműködése szükséges.' },
-      { q: 'Kell-e ügyvéd az ingatlan-adásvételhez?', a: 'Az ingatlan-nyilvántartási bejegyzéshez ügyvéd által ellenjegyzett vagy közjegyzői okiratba foglalt szerződés szükséges.' },
+      { q: 'Kell-e ügyvéd az ingatlan-adásvételhez?', a: 'Az adásvételhez, a tulajdonjog bejegyzése érdekében, ügyvédi ellenjegyzéssel ellátott magánokirat vagy közokirat (például közjegyzői okirat) kell, a megfelelő elektronikus formában. A szerződés önmagában nem szerzi meg a tulajdonjogot, ahhoz a bejegyzés is kell.' },
       { q: 'Mennyibe kerül egy ügyvéd?', a: 'Az ügyvédi díjban szabadon lehet megállapodni; függ az ügy jellegétől és terjedelmétől. Az ajánlatokban az ügyvédek megadják a díjukat.' },
     ],
   },
