@@ -284,3 +284,6 @@
 - Oldalanként: cím és bevezető, szolgáltatások, a megye további települései, hogyan működik, „Miben más” (ügyfél), szakterületenkénti kérdés-válaszok (FAQPage jelöléssel), belső linkek.
 - A gomb a megye és a szakterület nyitási állapota szerint: „Ajánlatot kérek” / „Online ajánlatot kérek” / „Értesítést kérek”. A link előre kitölti a szakterületet és a megyét (?szakterulet=…&megye=…).
 - Sitemap bővítve. A kérdés-válaszok Gábor szakmai átnézésére várnak (lib/seo-pages.ts).
+
+## 2026-12-15 – Fejléc vibrálás javítása
+- A görgetéskor összemenő fejléc egyetlen küszöbnél (24 px) oda-vissza váltott, mert a 16 px-es méretváltozás visszalökte a görgetést. Most hiszterézissel: 40 px felett megy össze, 8 px alatt nő vissza.

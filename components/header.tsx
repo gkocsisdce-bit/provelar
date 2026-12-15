@@ -20,7 +20,12 @@ export function Header() {
   // Desktopon nagyobb logó; görgetéskor visszaméreteződik.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    // Hiszterézis: a fejléc 40 px felett megy össze, és csak 8 px alatt nő vissza. Egyetlen küszöbnél
+    // a méretváltozás (16 px) visszalöki a görgetést a küszöb alá, és a fejléc vibrál (Gábor, 2026-12-15).
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled((prev) => (prev ? y > 8 : y > 40));
+    };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
