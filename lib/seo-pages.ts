@@ -84,6 +84,7 @@ export const SEO_PROFESSIONS: SeoProfession[] = [
       { q: 'Milyen ügyekben kérhetek ajánlatot?', a: 'Többek között cégalapításra és cégmódosításra, szerződések elkészítésére vagy átnézésére, ingatlan-adásvételre, munkajogi és családjogi ügyekre, valamint peres és nemperes képviseletre.' },
       { q: 'Kell-e ügyvéd a cégalapításhoz?', a: 'A cégbejegyzési eljárásban a jogi képviselet kötelező, ezért a cégalapításhoz ügyvéd (vagy közjegyző) közreműködése szükséges.' },
       { q: 'Kell-e ügyvéd az ingatlan-adásvételhez?', a: 'Az adásvételhez, a tulajdonjog bejegyzése érdekében, ügyvédi ellenjegyzéssel ellátott magánokirat vagy közokirat (például közjegyzői okirat) kell, a megfelelő elektronikus formában. A szerződés önmagában nem szerzi meg a tulajdonjogot, ahhoz a bejegyzés is kell.' },
+      { q: 'Ügyvéd vagy közjegyző kell?', a: 'Ingatlan-adásvételhez, ajándékozáshoz, tartási szerződéshez, cégalapításhoz és házassági vagyonjogi szerződéshez a jogszabály az ügyvéd által ellenjegyzett okiratot és a közjegyzői okiratot egyaránt elfogadja. Ügyvédtől ajánlatot is kérhet, így a díjakat össze tudja hasonlítani.' },
       { q: 'Mennyibe kerül egy ügyvéd?', a: 'Az ügyvédi díjban szabadon lehet megállapodni; függ az ügy jellegétől és terjedelmétől. Az ajánlatokban az ügyvédek megadják a díjukat.' },
     ],
   },
