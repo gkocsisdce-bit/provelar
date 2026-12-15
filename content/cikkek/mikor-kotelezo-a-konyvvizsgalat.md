@@ -32,7 +32,7 @@ Más jogszabály is előírhatja a könyvvizsgálatot, például bizonyos támog
 
 Kötelező könyvvizsgálatnál a könyvvizsgálót a cég legfőbb szerve választja, kft.-nél a taggyűlés vagy az egyedüli tag. Az ügyvezetés által kötött szerződés ezt nem helyettesíti. A könyvvizsgáló személyét be kell jelenteni a cégbíróságnak.
 
-## Érdemes önkéntesen is könyvvizsgálót bízni?
+## Érdemes önkéntesen is könyvvizsgálót megbízni?
 
 Sokszor igen. Bank, befektető vagy vevő gyakran kéri, hogy a beszámolót független könyvvizsgáló ellenőrizze, például hitelfelvételnél, tőkebevonásnál vagy cégeladás előtt. Ilyenkor a könyvvizsgálat bizalmat épít, és gyorsíthatja a tárgyalást.
 

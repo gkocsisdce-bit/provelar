@@ -12,7 +12,7 @@ Nincs általános válasz arra, hogy egyéni vállalkozás vagy kft. éri meg jo
 
 Az egyéni vállalkozó a jövedelme után fizet személyi jövedelemadót, társadalombiztosítási járulékot és szociális hozzájárulási adót. Az adózási mód választásával sokat alakíthat a terhein:
 
-- **Átalányadózásnál** a bevételből költséghányadot von le, 2027-től általánosan 50 százalékot. A bevételi határ az éves minimálbér tízszerese. Kevés költséggel járó szolgáltatásnál ez sokszor a legkedvezőbb.
+- **Átalányadózásnál** a bevételből költséghányadot von le, 2027-től általánosan 50 százalékot. A bevételi határ az éves minimálbér tízszerese. Kevés költséggel járó szolgáltatásnál sokszor ez a legkedvezőbb.
 - **Vállalkozói jövedelem szerinti adózásnál** a tényleges költségeket számolja el. Ez ott éri meg, ahol a költségek magasak.
 - **KATA esetén** havi tételes adót fizet. 2027-től ezt főfoglalkozású és nem főfoglalkozású egyéni vállalkozó is választhatja, szigorú feltételekkel.
 
@@ -43,18 +43,18 @@ A KIVA jellemzően akkor kedvező, ha
 
 Ha viszont a tulajdonos a nyereség nagy részét rendszeresen osztalékként veszi ki, és kevés a bér, a társasági adó lehet kedvezőbb.
 
-### Mindkét esetben
+### Alapítás és felelősség
 
 A kft. alapításához legalább 3 millió forint törzstőke szükséges, és a tagok főszabályként csak a vagyoni hozzájárulásuk erejéig felelnek.
 
-## Mikor jellemzően kedvezőbb az egyéni vállalkozás?
+## Mikor kedvezőbb jellemzően az egyéni vállalkozás?
 
 - kisebb, a minimálbér néhányszorosát nem nagyon meghaladó jövedelemnél,
 - kevés költséggel járó szolgáltatásnál, átalányadózással,
 - ha a bevétel nagy részét magánkiadásokra kell fordítani,
 - ha egyszerű adminisztrációt szeretne.
 
-## Mikor jellemzően kedvezőbb a kft.?
+## Mikor kedvezőbb jellemzően a kft.?
 
 - magasabb nyereségnél, ha a nyereség egy része a cégben marad és beruházásra fordítja (különösen KIVA-val),
 - ha korlátozni szeretné a személyes felelősségét,

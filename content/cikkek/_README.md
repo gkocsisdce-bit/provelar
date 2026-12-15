@@ -11,3 +11,8 @@ Egy cikk = egy .md fájl. A fejléc mezői:
 
 Formázás: ## és ### címek, bekezdések, „- ” és „1. ” listák, **félkövér**, [link](/utvonal).
 Az aláhúzással kezdődő fájlok (mint ez) nem jelennek meg.
+
+Nyelvi szabályok (Gábor javításai alapján):
+- A kérdőszó után közvetlenül az ige jön: „Mikor kedvezőbb jellemzően…?”, nem „Mikor jellemzően kedvezőbb…?”.
+- A hangsúlyos szó közvetlenül az ige előtt áll, az igekötő ilyenkor hátra kerül: „sokszor ez a legkedvezőbb”, „két tárgyalással zárul le”.
+- Szakmai szóhasználat: „tevékenységi engedély”, „jogosultság”; a szakembereket nem nevezzük „szakértőinknek”.

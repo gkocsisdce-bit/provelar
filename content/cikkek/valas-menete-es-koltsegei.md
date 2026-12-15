@@ -25,7 +25,7 @@ A közös vagyon megosztásában nem kötelező a bontással egy időben megáll
 ## Hogyan indul a válás?
 
 1. Az egyik vagy mindkét házastárs keresetlevelet nyújt be a járásbírósághoz.
-2. A bíróság tárgyalást tűz ki. Közös megegyezésnél ez gyakran egy-két tárgyalással lezárul.
+2. A bíróság tárgyalást tűz ki. Közös megegyezésnél gyakran egy-két tárgyalás elég.
 3. A bíróság jóváhagyja a felek egyezségét, és ítéletben felbontja a házasságot.
 
 Jogi képviselő nélkül is lehet válópert indítani, erre a bíróság nyomtatványt is biztosít. Gyermek, ingatlan vagy jelentősebb vagyon esetén azonban sokat számít egy jól megírt egyezség.
