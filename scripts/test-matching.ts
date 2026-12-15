@@ -179,3 +179,31 @@ test('helyi aloldalak: minden megye lefedve, egyedi útvonalak', () => {
   assert.equal(new Set(paths).size, paths.length);
   assert.equal(paths.length, SEO_PROFESSIONS.length * (SEO_LOCATIONS.length + 1));
 });
+
+import { LOCAL_FACTS, localSentences } from '../lib/seo-local';
+
+test('helyi tények: minden helyszínhez van, szakmánként más mondat, nincs „vármegye”', () => {
+  for (const l of SEO_LOCATIONS) {
+    const f = LOCAL_FACTS[l.slug];
+    assert.ok(f, `hiányzik: ${l.slug}`);
+    for (const t of [f.ksh, f.nav, f.law, f.audit]) assert.ok(!/vármegy/i.test(t), `${l.slug}: ${t}`);
+    for (const p of SEO_PROFESSIONS) assert.ok(localSentences(p.slug, l.slug).length > 0);
+  }
+  const texts = SEO_LOCATIONS.map((l) => LOCAL_FACTS[l.slug].ksh);
+  assert.equal(new Set(texts).size, texts.length);
+});
+
+import { visibleArticles, publishedArticles } from '../lib/articles';
+
+test('cikkek: minden fájl beolvasható, érvényes szakterület, egyedi cím', () => {
+  const all = visibleArticles();
+  assert.ok(all.length >= 11);
+  const profs = new Set(SEO_PROFESSIONS.map((p) => p.slug));
+  for (const a of all) {
+    assert.ok(profs.has(a.profession), `${a.slug}: ${a.profession}`);
+    assert.ok(a.description.length > 40, a.slug);
+    assert.match(a.updated, /^\d{4}-\d{2}-\d{2}$/);
+  }
+  assert.equal(new Set(all.map((a) => a.title)).size, all.length);
+  assert.ok(publishedArticles().every((a) => a.status === 'validalt'));
+});

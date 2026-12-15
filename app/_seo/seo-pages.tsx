@@ -7,6 +7,9 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { seoAlternates } from '@/lib/seo';
 import { getLaunchState, onlineCats, openCatsIn } from '@/lib/launch';
+import { localSentences } from '@/lib/seo-local';
+import { LIVE_MIN, providerCounts } from '@/lib/seo-live';
+import { articlesFor } from '@/lib/articles';
 import { SEO_LOCATIONS, SEO_PROFESSIONS, countyInForm, seoLocation, seoProfession, type SeoLocation, type SeoProfession } from '@/lib/seo-pages';
 
 // Helyi aloldalak (Gábor, 2026-12-15). Egy oldal: szakterület × helyszín; plusz szakterületenként egy áttekintő oldal.
@@ -54,6 +57,12 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
   const href = ctaHref(prof, loc);
   const countyText = loc.isCountySeat ? `${loc.name} és ${loc.county} megye` : loc.county === 'Pest' ? 'Pest megye' : 'Budapest és környéke';
   const otherProfs = SEO_PROFESSIONS.filter((p) => p.slug !== prof.slug);
+  const local = localSentences(prof.slug, loc.slug);
+  const reading = articlesFor(prof.slug, 3);
+  const live = await providerCounts(prof.category, loc.county).catch(() => ({ total: 0, local: 0 }));
+  const liveText = live.total >= LIVE_MIN
+    ? `${countyInForm(loc.county)} jelenleg ${live.total} ellenőrzött ${prof.name.toLowerCase()} fogad ajánlatkérést${live.local > 0 ? `, közülük ${live.local} helyben, a ${loc.county === 'Budapest' ? 'fővárosban' : 'megyében'} dolgozik` : ''}.`
+    : null;
 
   const faqLd = {
     '@context': 'https://schema.org',
@@ -115,6 +124,18 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
         </div>
       </section>
 
+      {(local.length > 0 || liveText) && (
+        <section className="pb-14 md:pb-20">
+          <div className="mx-auto max-w-[1000px] px-4">
+            <h2 className="font-display text-2xl font-semibold">Helyi tudnivalók</h2>
+            <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted-foreground">
+              {liveText && <p className="font-medium text-foreground">{liveText}</p>}
+              {local.map((t) => <p key={t}>{t}</p>)}
+            </div>
+          </div>
+        </section>
+      )}
+
       <section className="border-t border-border bg-card py-14 md:py-20">
         <div className="mx-auto max-w-[1000px] px-4">
           <h2 className="font-display text-2xl font-semibold">Miben más a ProVelar?</h2>
@@ -170,6 +191,17 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
               </span>
             ))}
           </p>
+          {reading.length > 0 && (
+            <p>
+              <span className="text-muted-foreground">Olvasnivaló: </span>
+              {reading.map((a, i) => (
+                <span key={a.slug}>
+                  {i > 0 && ' · '}
+                  <Link href={`/cikkek/${a.slug}`} className="underline-offset-4 hover:underline">{a.title}</Link>
+                </span>
+              ))}
+            </p>
+          )}
           <p>
             <span className="text-muted-foreground">{prof.name} más helyszínen: </span>
             <Link href={`/${prof.slug}`} className="underline-offset-4 hover:underline">összes megye</Link>

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getCurrentMarket, hreflangAlternates } from '@/lib/markets';
 import { allSeoPaths } from '@/lib/seo-pages';
+import { publishedArticles } from '@/lib/articles';
 
 // Piaconkénti sitemap a nyilvános oldalakkal, hreflang-hivatkozásokkal a többi élő piacra.
 const PUBLIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]['changeFrequency']; priority: number }[] = [
@@ -17,7 +18,14 @@ const PUBLIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const market = await getCurrentMarket();
-  return PUBLIC_PAGES.map((p) => ({
+  // Cikkek: csak a validáltak (Gábor, 2026-12-15).
+  const articles = publishedArticles();
+  const pages = [
+    ...PUBLIC_PAGES,
+    ...(articles.length ? [{ path: '/cikkek', changeFrequency: 'weekly' as const, priority: 0.5 }] : []),
+    ...articles.map((a) => ({ path: `/cikkek/${a.slug}`, changeFrequency: 'monthly' as const, priority: 0.5 })),
+  ];
+  return pages.map((p) => ({
     url: `${market.url}${p.path}`,
     lastModified: new Date(),
     changeFrequency: p.changeFrequency,

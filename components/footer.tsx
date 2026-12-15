@@ -13,6 +13,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
       ['/igeny', 'Ajánlatot kérek'],
       ['/#hogyan-mukodik', 'Hogyan működik?'],
       ['/szakertok', 'Szakértők megyénként'],
+      ['/cikkek', 'Szakmai cikkek'],
       ['/bejelentkezes', 'Bejelentkezés'],
     ],
   },

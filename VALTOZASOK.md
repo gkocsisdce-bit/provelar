@@ -287,3 +287,14 @@
 
 ## 2026-12-15 – Fejléc vibrálás javítása
 - A görgetéskor összemenő fejléc egyetlen küszöbnél (24 px) oda-vissza váltott, mert a 16 px-es méretváltozás visszalökte a görgetést. Most hiszterézissel: 40 px felett megy össze, 8 px alatt nő vissza.
+
+## 2026-12-15 – Helyi tudnivalók a helyi aloldalakon
+- Minden helyi aloldalon új „Helyi tudnivalók” blokk: a megye vállalkozásszáma (KSH, 2025.12.31.), az illetékes NAV-igazgatóság, illetve az ügyvédi és könyvvizsgálói oldalakon a törvényszék és a cégbíróság. A szövegek a `lib/seo-local.ts`-ben vannak (Gábor jóváhagyta). A 2026.10.01-i névváltozás szerint „megye” szerepel, „vármegye” nem.
+- Élő portáladat: ha legalább 3 ellenőrzött szakember fogad kérést a megyéből, az oldal kiírja a számukat és hogy közülük hányan helyiek (`lib/seo-live.ts`).
+
+## 2026-12-15 – Szakmai cikkek rovat
+- `/cikkek` lista és `/cikkek/<slug>` cikkoldalak. A cikkek a `content/cikkek/*.md` fájlokban vannak (leírás: `content/cikkek/_README.md`).
+- Szerző: „ProVelar szerkesztőség” (tag által írt cikknél a tag neve). Article JSON-LD, ajánlatkérő doboz, kapcsolódó cikkek.
+- A „tervezet” státuszú cikk csak a tesztkörnyezetben látszik (sárga csíkkal, noindex); élesben és a sitemapben csak a „validalt” jelenik meg.
+- Láblécben „Szakmai cikkek”; a helyi aloldalak alján „Olvasnivaló” a szakterület cikkeivel.
+- Első 11 cikk tervezetként, validálásra.
