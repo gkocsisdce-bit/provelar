@@ -167,3 +167,15 @@ test('szakmánkénti nyitás: megnyitáskor a minimum alatti szakterületek zár
     { cat: 'AUDITOR', count: 1, min: 3 }, { cat: 'LAWYER', count: 0, min: 6 },
   ]), ['AUDITOR', 'LAWYER']);
 });
+
+// ---- Helyi aloldalak (2026-12-15) ----
+import { SEO_LOCATIONS, SEO_PROFESSIONS, allSeoPaths } from '../lib/seo-pages';
+import { HUNGARIAN_COUNTIES } from '../lib/constants';
+
+test('helyi aloldalak: minden megye lefedve, egyedi útvonalak', () => {
+  for (const l of SEO_LOCATIONS) assert.ok(HUNGARIAN_COUNTIES.includes(l.county), l.county);
+  assert.deepEqual([...new Set(SEO_LOCATIONS.map((l) => l.county))].sort(), [...HUNGARIAN_COUNTIES].sort());
+  const paths = allSeoPaths();
+  assert.equal(new Set(paths).size, paths.length);
+  assert.equal(paths.length, SEO_PROFESSIONS.length * (SEO_LOCATIONS.length + 1));
+});

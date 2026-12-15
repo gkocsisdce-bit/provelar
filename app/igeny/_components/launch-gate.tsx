@@ -32,6 +32,14 @@ export function LaunchGate({ counties, openCounties, closedCats = {} }: { counti
   // Oldalfrissítés után ne kelljen újra kiválasztani.
   useEffect(() => {
     try {
+      // Helyi aloldalról érkezve (?megye=Csongrád-Csanád) a megye már ki van választva.
+      const fromUrl = new URLSearchParams(window.location.search).get('megye');
+      if (fromUrl && counties.includes(fromUrl)) {
+        setCounty(fromUrl);
+        setConfirmed(true);
+        sessionStorage.setItem(KEY, fromUrl);
+        return;
+      }
       const saved = sessionStorage.getItem(KEY);
       if (saved && counties.includes(saved)) {
         setCounty(saved);

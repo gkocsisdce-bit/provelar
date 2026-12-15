@@ -1,0 +1,216 @@
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import type { Metadata } from 'next';
+import { ChevronRight } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { getLaunchState, onlineCats, openCatsIn } from '@/lib/launch';
+import { SEO_LOCATIONS, SEO_PROFESSIONS, countyInForm, seoLocation, seoProfession, type SeoLocation, type SeoProfession } from '@/lib/seo-pages';
+
+// Helyi aloldalak (Gábor, 2026-12-15). Egy oldal: szakterület × helyszín; plusz szakterületenként egy áttekintő oldal.
+
+type Status = 'open' | 'online' | 'soon';
+
+async function statusFor(prof: SeoProfession, loc: SeoLocation): Promise<Status> {
+  const s = await getLaunchState();
+  if (!s.gatingActive) return 'open';
+  if (openCatsIn(s, loc.county).includes(prof.category)) return 'open';
+  if (onlineCats(s).includes(prof.category)) return 'online';
+  return 'soon';
+}
+
+const ctaHref = (prof: SeoProfession, loc: SeoLocation) =>
+  `/igeny?szakterulet=${prof.slug}&megye=${encodeURIComponent(loc.county)}`;
+
+export function locationMetadata(profSlug: string, locSlug: string): Metadata {
+  const prof = seoProfession(profSlug);
+  const loc = seoLocation(locSlug);
+  if (!prof || !loc) return {};
+  const title = `${prof.name} ${loc.inForm} – ajánlatok ellenőrzött ${prof.pluralAcc}`;
+  return {
+    title,
+    description: `${prof.nameAcc} keres ${loc.inForm}? Írja le, mire van szüksége, és ellenőrzött ${prof.plural} küldenek Önnek ajánlatot. Díjmentes, névtelen, amíg Ön nem dönt.`,
+    alternates: { canonical: `/${prof.slug}/${loc.slug}` },
+  };
+}
+
+export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string; locSlug: string }) {
+  const prof = seoProfession(profSlug);
+  const loc = seoLocation(locSlug);
+  if (!prof || !loc) notFound();
+  const status = await statusFor(prof, loc);
+  const href = ctaHref(prof, loc);
+  const countyText = loc.isCountySeat ? `${loc.name} és ${loc.county} megye` : loc.county === 'Pest' ? 'Pest megye' : 'Budapest és környéke';
+  const otherProfs = SEO_PROFESSIONS.filter((p) => p.slug !== prof.slug);
+
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: prof.faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  };
+
+  return (
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
+      <section className="section-dark">
+        <div className="mx-auto max-w-[900px] px-4 py-14 text-center md:py-20">
+          <p className="eyebrow mb-3">{countyText}</p>
+          <h1 className="font-display text-3xl font-semibold leading-tight [hyphens:manual] sm:text-4xl md:text-5xl">
+            {prof.name} {loc.inForm}
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base text-[#F4F5EF]/80 sm:text-lg">{prof.intro}</p>
+          <div className="mx-auto mt-8 flex max-w-md flex-col items-center gap-3">
+            <Link href={href} className="w-full sm:w-auto">
+              <Button variant="gold" size="lg" className="w-full px-10 sm:w-auto">
+                {status === 'open' ? 'Ajánlatot kérek' : status === 'online' ? 'Online ajánlatot kérek' : 'Értesítést kérek, amikor indul'}
+                <ChevronRight className="ml-1" />
+              </Button>
+            </Link>
+            <p className="text-sm text-[#F4F5EF]/70">
+              {status === 'open'
+                ? 'Díjmentes, semmire nem kötelez · névtelen, amíg Ön nem dönt'
+                : status === 'online'
+                  ? `${countyInForm(loc.county)} a személyes együttműködés hamarosan indul; online együttműködéssel már most kérhet ajánlatot.`
+                  : `${countyInForm(loc.county)} hamarosan indul az ajánlatkérés. Iratkozzon fel, és értesítjük.`}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="py-14 md:py-20">
+        <div className="mx-auto grid max-w-[1000px] grid-cols-1 gap-10 px-4 md:grid-cols-2">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Miben kérhet ajánlatot?</h2>
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              {prof.services.map((s) => (
+                <li key={s} className="flex gap-2"><span className="text-gold-text">—</span><span>{s}</span></li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-muted-foreground">
+              {loc.towns.length > 0
+                ? `Nem csak ${loc.inForm}: a ${loc.county === 'Pest' ? 'megye' : `${loc.county} megye`} más településeiről is kérhet ajánlatot, például ${loc.towns.join(', ')} környékéről. Ha online együttműködést választ, az ország bármely részéről dolgozó szakember ajánlatot adhat.`
+                : 'A főváros minden kerületéből és az agglomerációból is kérhet ajánlatot. Ha online együttműködést választ, az ország bármely részéről dolgozó szakember ajánlatot adhat.'}
+            </p>
+          </div>
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Hogyan működik?</h2>
+            <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
+              <li><strong className="text-foreground">1. Leírja az igényét</strong> egy strukturált űrlapon – a nevét és elérhetőségét a szakemberek nem látják.</li>
+              <li><strong className="text-foreground">2. Ajánlatokat kap</strong> néhány, az igényéhez leginkább illő, ellenőrzött {prof.pluralAcc}.</li>
+              <li><strong className="text-foreground">3. Ön dönt:</strong> legfeljebb három szakemberrel veszi fel a kapcsolatot, és közvetlenül velük állapodik meg.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-card py-14 md:py-20">
+        <div className="mx-auto max-w-[1000px] px-4">
+          <h2 className="font-display text-2xl font-semibold">Miben más a ProVelar?</h2>
+          <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
+            {[
+              ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
+              ['Nem árasztják el megkeresésekkel', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
+              ['Csak ellenőrzött szakemberek', 'Ajánlatot csak tevékenységi engedéllyel vagy kamarai tagsággal rendelkező, egyenként ellenőrzött szakember adhat.'],
+              ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás.'],
+            ].map(([t, d]) => (
+              <li key={t}>
+                <p className="font-semibold text-gold-text">{t}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="py-14 md:py-20">
+        <div className="mx-auto max-w-[800px] px-4">
+          <h2 className="font-display text-2xl font-semibold">Gyakori kérdések</h2>
+          <div className="mt-5 divide-y divide-border border-y border-border">
+            {[...prof.faqs, { q: 'Mibe kerül nekem az ajánlatkérés?', a: 'Semmibe. Az ajánlatkérés és az ajánlatok fogadása az ügyfél számára díjmentes, és semmire nem kötelez.' }].map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="cursor-pointer list-none font-medium marker:hidden">
+                  <span className="mr-2 text-gold-text group-open:hidden">+</span>
+                  <span className="mr-2 hidden text-gold-text group-open:inline">–</span>
+                  {f.q}
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          <div className="mt-10 text-center">
+            <Link href={href}>
+              <Button variant="gold" size="lg">
+                {status === 'soon' ? 'Értesítést kérek' : 'Ajánlatot kérek'} <ChevronRight className="ml-1" />
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-card py-10">
+        <div className="mx-auto max-w-[1000px] space-y-4 px-4 text-sm">
+          <p>
+            <span className="text-muted-foreground">Más szakterület {loc.inForm}: </span>
+            {otherProfs.map((p, i) => (
+              <span key={p.slug}>
+                {i > 0 && ' · '}
+                <Link href={`/${p.slug}/${loc.slug}`} className="underline-offset-4 hover:underline">{p.name}</Link>
+              </span>
+            ))}
+          </p>
+          <p>
+            <span className="text-muted-foreground">{prof.name} más helyszínen: </span>
+            <Link href={`/${prof.slug}`} className="underline-offset-4 hover:underline">összes megye</Link>
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}
+
+export function professionMetadata(profSlug: string): Metadata {
+  const prof = seoProfession(profSlug);
+  if (!prof) return {};
+  return {
+    title: `${prof.name} megyénként – ajánlatok ellenőrzött ${prof.pluralAcc}`,
+    description: `${prof.nameAcc} keres? Válassza ki a megyét, és kérjen díjmentesen ajánlatot ellenőrzött ${prof.pluralAcc}.`,
+    alternates: { canonical: `/${prof.slug}` },
+  };
+}
+
+export function SeoProfessionHub({ profSlug }: { profSlug: string }) {
+  const prof = seoProfession(profSlug);
+  if (!prof) notFound();
+  return (
+    <>
+      <section className="section-dark">
+        <div className="mx-auto max-w-[900px] px-4 py-14 text-center md:py-16">
+          <h1 className="font-display text-3xl font-semibold leading-tight [hyphens:manual] sm:text-4xl">{prof.name} megyénként</h1>
+          <p className="mx-auto mt-4 max-w-2xl text-base text-[#F4F5EF]/80">{prof.intro}</p>
+        </div>
+      </section>
+      <section className="py-12 md:py-16">
+        <div className="mx-auto max-w-[1000px] px-4">
+          <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 md:grid-cols-3">
+            {SEO_LOCATIONS.map((l) => (
+              <li key={l.slug} className="border-b border-border py-3">
+                <Link href={`/${prof.slug}/${l.slug}`} className="font-medium hover:text-gold-text">
+                  {prof.name} {l.inForm}
+                </Link>
+                {l.isCountySeat && <span className="block text-xs text-muted-foreground">{l.county} megye</span>}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-8 text-sm text-muted-foreground">
+            Más szakterület:{' '}
+            {SEO_PROFESSIONS.filter((p) => p.slug !== prof.slug).map((p, i) => (
+              <span key={p.slug}>
+                {i > 0 && ' · '}
+                <Link href={`/${p.slug}`} className="text-foreground underline-offset-4 hover:underline">{p.name}</Link>
+              </span>
+            ))}
+          </p>
+        </div>
+      </section>
+    </>
+  );
+}

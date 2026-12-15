@@ -278,3 +278,9 @@
 - Nyitókép: kattintható szakterület-sor (KÖNYVELŐ | ADÓTANÁCSADÓ | KÖNYVVIZSGÁLÓ | ÜGYVÉD); az űrlap ?szakterulet= paraméterrel előre bejelölve nyílik. A cím mobilon nem választódik el.
 - Szakértői „Miben más” blokk: a „Nem tömeges kiküldés” pont helyett „Valódi esély minden ajánlattal” (Gábor szövege).
 - Admin: a meghívó link szakterületenként külön (négy link, mindegyik saját másolás gombbal); az „Új linkek” mind a négyet cseréli.
+
+## 2026-12-15 – Helyi aloldalak (SEO)
+- 80 aloldal: 4 szakterület × (Budapest, Pest megye, 18 megyeszékhely), pl. /konyvelo/szeged; szakterületenként áttekintő (/konyvelo) és egy közös /szakertok oldal (láblécben: „Szakértők megyénként”).
+- Oldalanként: cím és bevezető, szolgáltatások, a megye további települései, hogyan működik, „Miben más” (ügyfél), szakterületenkénti kérdés-válaszok (FAQPage jelöléssel), belső linkek.
+- A gomb a megye és a szakterület nyitási állapota szerint: „Ajánlatot kérek” / „Online ajánlatot kérek” / „Értesítést kérek”. A link előre kitölti a szakterületet és a megyét (?szakterulet=…&megye=…).
+- Sitemap bővítve. A kérdés-válaszok Gábor szakmai átnézésére várnak (lib/seo-pages.ts).
