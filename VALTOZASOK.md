@@ -269,3 +269,7 @@
 - Új blokk a „Miért megbízható?” alatt: díjmentes az ügyfélnek, nem tömeges kiküldés, közvetlen szerződés felár nélkül, nincs megvásárolható első hely.
 - Az „Átlátható döntés” szövegéből kikerült a semleges sorrend (most az új blokkban szerepel).
 - A „Szakértőknek” rész négy pontja fölött vékony arany vonal.
+
+## 2026-12-15 – Nyitási csík
+- A szolgáltatói regisztráció szakasza 12%-ról 30%-ra szélesedett, és mindig tele van (a regisztráció nyitva).
+- A második szakasz azoknak a megyéknek az arányában töltődik, ahol legalább egy szakterület nyitva van; minden ilyen megyével tele.

@@ -5,7 +5,7 @@ import { prisma } from '@/lib/prisma';
 import { seoAlternates } from '@/lib/seo';
 import { getCurrentMarket } from '@/lib/markets';
 import { PortalStatus } from '@/components/portal-status';
-import { ALL_COUNTIES, getLaunchState } from '@/lib/launch';
+import { ALL_COUNTIES, getLaunchState, activeCountyCount } from '@/lib/launch';
 
 export const dynamic = 'force-dynamic';
 
@@ -53,7 +53,7 @@ export default async function HomePage() {
       <main className="flex-1">
         {launch && (
           <div className="mx-auto max-w-[1100px] px-4 pt-6">
-            <PortalStatus openCount={launch.openCounties.length} allCount={ALL_COUNTIES.length} />
+            <PortalStatus openCount={activeCountyCount(launch)} allCount={ALL_COUNTIES.length} />
           </div>
         )}
         <HomeContent counts={counts} />

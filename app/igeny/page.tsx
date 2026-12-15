@@ -6,7 +6,7 @@ import { getCurrentMarket } from '@/lib/markets';
 import { requestFormEngine } from '@/lib/forms/registry';
 import { makeT } from '@/lib/i18n';
 import { auth } from '@/auth';
-import { ALL_COUNTIES, getLaunchState, isValidInvite } from '@/lib/launch';
+import { ALL_COUNTIES, getLaunchState, isValidInvite, activeCountyCount } from '@/lib/launch';
 import { PortalStatus } from '@/components/portal-status';
 import { LaunchGate } from './_components/launch-gate';
 
@@ -37,7 +37,7 @@ export default async function ServiceRequestPage({ searchParams }: { searchParam
           {engine === 'legacy-hu' ? (
             gated ? (
               <>
-                <PortalStatus openCount={launch.openCounties.length} allCount={ALL_COUNTIES.length} className="mb-6" />
+                <PortalStatus openCount={activeCountyCount(launch)} allCount={ALL_COUNTIES.length} className="mb-6" />
                 <LaunchGate counties={ALL_COUNTIES} openCounties={launch.openCounties} closedCats={launch.closedCats} />
               </>
             ) : (

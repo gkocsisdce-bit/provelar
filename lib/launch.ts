@@ -30,6 +30,11 @@ export type LaunchState = {
   gatingActive: boolean;
 };
 
+/** Megyék, ahol legalább egy szakterületen lehet ajánlatot kérni (a nyitási csíkhoz). */
+export function activeCountyCount(s: LaunchState): number {
+  return s.openCounties.filter((c) => (s.closedCats[c] ?? []).length < 4).length;
+}
+
 export async function getLaunchState(): Promise<LaunchState> {
   const rows = await prisma.launchCounty.findMany({ select: { county: true, closedCategories: true } });
   const known = rows.filter((r) => isKnownCounty(r.county));

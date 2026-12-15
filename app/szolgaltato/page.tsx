@@ -7,7 +7,7 @@ import { ProfessionalDashboard } from './_components/professional-dashboard';
 import { PortalStatus } from '@/components/portal-status';
 import { ProviderLaunchNotice } from '@/components/provider-launch-notice';
 import { ReferralCard } from '@/components/referral-card';
-import { ALL_COUNTIES, countiesCoveredBy, getLaunchState } from '@/lib/launch';
+import { ALL_COUNTIES, countiesCoveredBy, getLaunchState, activeCountyCount } from '@/lib/launch';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,7 +35,7 @@ export default async function ProfessionalPage() {
       <Header />
       <main className="flex-1 py-8">
         <div className="mx-auto max-w-[1200px] px-4">
-          <PortalStatus openCount={launch.openCounties.length} allCount={ALL_COUNTIES.length} className="mb-4" />
+          <PortalStatus openCount={activeCountyCount(launch)} allCount={ALL_COUNTIES.length} className="mb-4" />
           <ProviderLaunchNotice openCounties={launch.openCounties} covered={prof ? countiesCoveredBy(prof) : undefined} allCount={ALL_COUNTIES.length} />
           <ProfessionalDashboard />
           <ReferralCard />

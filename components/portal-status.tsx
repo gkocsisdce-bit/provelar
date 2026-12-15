@@ -1,10 +1,10 @@
 /**
  * A portál állapotjelzője (gauge) ügyfeleknek és szolgáltatóknak: hol tart a megyénkénti indulás.
- * Egyetlen csík: az első, rövid szakasz a szolgáltatói regisztráció (a nyitástól tele van),
- * a többi a megnyitott megyék arányában töltődik, a vége az országos lefedettség.
- * Ha minden megye nyitva van, nem jelenik meg.
+ * Egyetlen csík: az első szakasz a szolgáltatói regisztráció (nyitva van, ezért mindig tele),
+ * a többi azoknak a megyéknek az arányában töltődik, ahol legalább egy szakterület nyitva van
+ * (Gábor, 2026-12-15). A vége az országos lefedettség. Ha minden megyében nyitott valami, nem jelenik meg.
  */
-const REG_SHARE = 12; // az első szakasz szélessége (%)
+const REG_SHARE = 30; // az első szakasz szélessége (%)
 
 export function PortalStatus({ openCount, allCount, className = '' }: { openCount: number; allCount: number; className?: string }) {
   if (allCount <= 0 || openCount >= allCount) return null;
