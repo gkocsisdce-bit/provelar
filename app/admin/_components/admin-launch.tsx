@@ -168,10 +168,18 @@ export function AdminLaunch() {
   const pendingRows = pending ? data.counties.filter((c) => pending.counties.includes(c.county)) : [];
   const pendingWaiting = pendingRows.filter((c) => !c.open).reduce((s, c) => s + c.waiting, 0);
 
-  const copyInvite = async () => {
+  // Szakterületenként külön meghívó link (Gábor, 2026-12-15): az űrlap az adott szakterülettel előre bejelölve nyílik.
+  const inviteLinks = [
+    { label: 'Könyvelő', slug: 'konyvelo' },
+    { label: 'Adótanácsadó', slug: 'adotanacsado' },
+    { label: 'Könyvvizsgáló', slug: 'konyvvizsgalo' },
+    { label: 'Ügyvéd', slug: 'ugyved' },
+  ].map((x) => ({ ...x, url: `${data.inviteUrl}${data.inviteUrl.includes('?') ? '&' : '?'}szakterulet=${x.slug}` }));
+
+  const copyInvite = async (url: string, label: string) => {
     try {
-      await navigator.clipboard.writeText(data.inviteUrl);
-      toast.success('A meghívó link a vágólapra került.');
+      await navigator.clipboard.writeText(url);
+      toast.success(`A meghívó link (${label.toLowerCase()}) a vágólapra került.`);
     } catch {
       toast.error('Nem sikerült másolni; jelölje ki és másolja kézzel.');
     }
@@ -297,17 +305,22 @@ export function AdminLaunch() {
       <TargetsEditor targets={data.targets} busy={busy} onSave={(t) => run({ action: 'setTargets', targets: t })} />
 
       <Card>
-        <CardHeader><CardTitle className="text-base">Meghívó link</CardTitle></CardHeader>
+        <CardHeader><CardTitle className="text-base">Meghívó linkek</CardTitle></CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p className="text-muted-foreground">
-            Ezzel a linkkel zárt megyéből is lehet ajánlatot kérni (például saját ügyfelek, ismerősök kontrollált teszteléséhez). Ne tegye ki nyilvánosan;
-            ha kikerült, készítsen újat – a régi ekkor megszűnik.
+            Ezekkel a linkekkel zárt megyéből is lehet ajánlatot kérni (például saját ügyfelek, ismerősök kontrollált teszteléséhez), és az űrlap a
+            választott szakterülettel előre bejelölve nyílik. Ne tegye ki őket nyilvánosan; ha kikerültek, készítsen újat – ekkor mind a négy régi megszűnik.
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Input readOnly value={data.inviteUrl} className="min-w-[240px] flex-1 font-mono text-xs" onFocus={(e: any) => e.target.select()} aria-label="Meghívó link" />
-            <Button size="sm" variant="outline" onClick={copyInvite}><Copy className="mr-1 h-4 w-4" />Másolás</Button>
-            <Button size="sm" variant="ghost" disabled={busy} onClick={() => run({ action: 'regenerateInvite' })}>Új link</Button>
+          <div className="space-y-2">
+            {inviteLinks.map((l) => (
+              <div key={l.slug} className="flex flex-wrap items-center gap-2">
+                <span className="w-28 shrink-0 font-medium">{l.label}</span>
+                <Input readOnly value={l.url} className="min-w-[240px] flex-1 font-mono text-xs" onFocus={(e: any) => e.target.select()} aria-label={`Meghívó link: ${l.label}`} />
+                <Button size="sm" variant="outline" onClick={() => copyInvite(l.url, l.label)}><Copy className="mr-1 h-4 w-4" />Másolás</Button>
+              </div>
+            ))}
           </div>
+          <Button size="sm" variant="ghost" disabled={busy} onClick={() => run({ action: 'regenerateInvite' })}>Új linkek</Button>
         </CardContent>
       </Card>
 

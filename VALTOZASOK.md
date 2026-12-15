@@ -277,3 +277,4 @@
 ## 2026-12-15 – Nyitókép szakterület-sor; „Valódi esély minden ajánlattal”
 - Nyitókép: kattintható szakterület-sor (KÖNYVELŐ | ADÓTANÁCSADÓ | KÖNYVVIZSGÁLÓ | ÜGYVÉD); az űrlap ?szakterulet= paraméterrel előre bejelölve nyílik. A cím mobilon nem választódik el.
 - Szakértői „Miben más” blokk: a „Nem tömeges kiküldés” pont helyett „Valódi esély minden ajánlattal” (Gábor szövege).
+- Admin: a meghívó link szakterületenként külön (négy link, mindegyik saját másolás gombbal); az „Új linkek” mind a négyet cseréli.
