@@ -273,3 +273,7 @@
 ## 2026-12-15 – Nyitási csík
 - A szolgáltatói regisztráció szakasza 12%-ról 30%-ra szélesedett, és mindig tele van (a regisztráció nyitva).
 - A második szakasz azoknak a megyéknek az arányában töltődik, ahol legalább egy szakterület nyitva van; minden ilyen megyével tele.
+
+## 2026-12-15 – Nyitókép szakterület-sor; „Valódi esély minden ajánlattal”
+- Nyitókép: kattintható szakterület-sor (KÖNYVELŐ | ADÓTANÁCSADÓ | KÖNYVVIZSGÁLÓ | ÜGYVÉD); az űrlap ?szakterulet= paraméterrel előre bejelölve nyílik. A cím mobilon nem választódik el.
+- Szakértői „Miben más” blokk: a „Nem tömeges kiküldés” pont helyett „Valódi esély minden ajánlattal” (Gábor szövege).
