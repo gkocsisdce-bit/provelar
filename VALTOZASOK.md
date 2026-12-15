@@ -314,3 +314,5 @@
 ## 2026-12-15 – Egységes márkanév: Provelar
 - A szövegekben mindenhol „Provelar” (eddig „ProVelar”), a logóban marad a PROVELAR. A jelvény felirata: „Megtalál a Provelaron”.
 - A szerverek beállításaiban szereplő régi `NEXT_PUBLIC_BRAND_NAME=ProVelar` értéket a kód automatikusan az új alakra fordítja, ezért ott nem kell módosítani.
+
+- A jelvény kártyája Gábor döntése alapján rejtve a vezérlőpulton (érdekütközés miatt elvetett ötlet); a kód és a képek megmaradtak.
