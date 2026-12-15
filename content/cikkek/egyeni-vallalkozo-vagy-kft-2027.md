@@ -20,12 +20,30 @@ Az egyéni vállalkozó a teljes vagyonával felel a vállalkozás tartozásaié
 
 ## Hogyan adózik a kft.?
 
-A kft. a nyeresége után társasági adót fizet, a kis- és középvállalkozásoknál ennek kulcsa 9 százalék. A tulajdonos többféleképpen juthat pénzhez:
+A kft. két adózási mód közül választhat: a társasági adó (tao) vagy a kisvállalati adó (KIVA) szerint adózik.
+
+### Kft. társasági adóval
+
+A kft. a nyeresége után társasági adót fizet, a kis- és középvállalkozásoknál ennek kulcsa 9 százalék. A béreket a munkáltató szociális hozzájárulási adója (13 százalék) terheli. A tulajdonos többféleképpen juthat pénzhez:
 
 - **bérként vagy tagi jövedelemként**, amely után a munkabérhez hasonló adók és járulékok fizetendők,
 - **osztalékként**, amely után 15 százalék személyi jövedelemadót és meghatározott felső határig szociális hozzájárulási adót kell fizetni.
 
-A kft. a kisvállalati adót (KIVA) is választhatja, amely bizonyos esetekben a társasági adónál és a bérterheknél kedvezőbb.
+### Kft. KIVA-val
+
+A kisvállalati adó (KIVA) kulcsa 10 százalék, és két adót vált ki: a 9 százalékos társasági adót és a bérek utáni 13 százalékos szociális hozzájárulási adót. Az adó alapja nem a számviteli nyereség, hanem lényegében az, amit a cég kifizet: a bérek és más személyi jellegű kifizetések, valamint a cégből kivett pénz, például az osztalék. A cégben maradó és ott újra befektetett nyereség így nem adózik.
+
+A KIVA-t az a cég választhatja, amelynek a létszáma legfeljebb 100 fő, a bevétele és a mérlegfőösszege pedig legfeljebb 6 milliárd forint. A cég a KIVA hatálya alatt maradhat, amíg a létszáma a 200 főt, a bevétele a 12 milliárd forintot nem haladja meg. A választást az adóévet megelőző év december 20-ig kell bejelenteni a NAV-nál.
+
+A KIVA jellemzően akkor kedvező, ha
+
+- a cégnek jelentős a bérköltsége (a 13 százalékos szocho helyett 10 százalék terheli a béreket),
+- a nyereség nagy részét a cégben hagyja és fejlesztésre fordítja,
+- a cég növekszik, és nem cél a nyereség rövid távú kivétele.
+
+Ha viszont a tulajdonos a nyereség nagy részét rendszeresen osztalékként veszi ki, és kevés a bér, a társasági adó lehet kedvezőbb.
+
+### Mindkét esetben
 
 A kft. alapításához legalább 3 millió forint törzstőke szükséges, és a tagok főszabályként csak a vagyoni hozzájárulásuk erejéig felelnek.
 
@@ -38,13 +56,13 @@ A kft. alapításához legalább 3 millió forint törzstőke szükséges, és a
 
 ## Mikor jellemzően kedvezőbb a kft.?
 
-- magasabb nyereségnél, ha a nyereség egy része a cégben marad és beruházásra fordítja,
+- magasabb nyereségnél, ha a nyereség egy része a cégben marad és beruházásra fordítja (különösen KIVA-val),
 - ha korlátozni szeretné a személyes felelősségét,
 - ha társakkal vagy befektetővel dolgozik,
 - ha a nagyobb vevők cégformát várnak el.
 
 ## Miért érdemes számolni?
 
-Az, hogy melyik forma kedvezőbb, csak a saját számaival dönthető el. Egy adótanácsadó a várható bevétel, a költségek és a kivételi igény alapján kiszámolja a változatok teljes adóterhét, és figyelembe veszi a 2027-es változásokat is.
+Az, hogy melyik forma kedvezőbb, csak a saját számaival dönthető el. Egy adótanácsadó a várható bevétel, a költségek, a bérek és a kivételi igény alapján kiszámolja a változatok – egyéni vállalkozás, kft. társasági adóval, kft. KIVA-val – teljes adóterhét, és figyelembe veszi a 2027-es változásokat is.
 
 A ProVelaron leírhatja a helyzetét, és a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.
