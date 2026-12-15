@@ -36,7 +36,7 @@ export const SEO_PROFESSIONS: SeoProfession[] = [
       { q: 'Mennyibe kerül egy könyvelő?', a: 'A díj a cégformától, a havi bizonylatok számától, a bérszámfejtéstől, az áfás státusztól, a külföldi kapcsolatoktól és még sok egyéb tényezőtől függ. Röviden: a feladat mennyisége, összetettsége és a kapcsolódó adókockázat befolyásolja. Az ajánlatkérésben ezeket megadja, a könyvelők pedig konkrét díjjal válaszolnak, így egy helyen hasonlíthatja össze őket.' },
       { q: 'Kell-e személyesen találkoznom a könyvelővel?', a: 'Nem feltétlenül. Sok könyvelő online, elektronikus bizonylatkezeléssel dolgozik. Az ajánlatkérésben megadhatja, hogy személyes vagy online együttműködést szeretne, illetve mekkora távolságon belül.' },
       { q: 'Válthatok könyvelőt év közben?', a: 'Igen, könyvelőt év közben is lehet váltani; ilyenkor a korábbi könyvelő átadja az iratokat az újnak. Ha váltani szeretne, jelezze az ajánlatkérésben, hogy a könyvelők ezzel is számolhassanak.' },
-      { q: 'Mi a különbség a könyvelő és az adótanácsadó között?', a: 'A könyvelő vezeti a könyveket és elkészíti a bevallásokat, az adótanácsadó adótervezéssel, összetett adókérdésekkel és hatósági képviselettel foglalkozik. Egy ajánlatkérésben mindkettőre kérhet ajánlatot.' },
+      { q: 'Mi a különbség a könyvelő és az adótanácsadó között?', a: 'A legfontosabb, hogy a két tevékenységhez két különböző tevékenységi engedély szükséges. Mindkettőt a Pénzügyminisztérium adja ki azoknak, akik megfelelnek a szakmai követelményeknek. A könyvelő vezeti a könyveket és elkészíti a bevallásokat, az adótanácsadó adótervezéssel, összetett adókérdésekkel és hatósági képviselettel is foglalkozik. Egy ajánlatkérésben mindkettőre kérhet ajánlatot.' },
     ],
   },
   {
