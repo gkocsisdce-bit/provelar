@@ -208,3 +208,30 @@ test('cikkek: minden fájl beolvasható, érvényes szakterület, egyedi cím', 
   assert.equal(new Set(all.map((a) => a.title)).size, all.length);
   assert.ok(publishedArticles().every((a) => a.status === 'validalt'));
 });
+
+import { isPublicPath, waitlistTarget } from '../lib/public-pages';
+import { badgeTargets, badgeHtml } from '../lib/badge';
+
+test('nyilvános oldalak: a tartalom szabad, a portál zárt, a belépési pontok a feliratkozó oldalra visznek', () => {
+  for (const p of ['/', '/cikkek', '/cikkek/kata-2027', '/konyvelo', '/konyvelo/szeged', '/ugyved/budapest', '/aszf', '/hamarosan',
+    '/robots.txt', '/sitemap.xml', '/logo.svg', '/_next/static/x.js', '/api/waitlist', '/api/auth/session']) {
+    assert.ok(isPublicPath(p), p);
+  }
+  for (const p of ['/admin', '/ugyfel', '/szolgaltato', '/igeny', '/bejelentkezes', '/api/offers', '/api/admin/launch', '/konyvelok', '/d/abc']) {
+    assert.ok(!isPublicPath(p), p);
+  }
+  assert.equal(waitlistTarget('/igeny', 'Pest'), '/hamarosan?kinek=ugyfel&megye=Pest');
+  assert.equal(waitlistTarget('/szolgaltato-regisztracio', null), '/hamarosan?kinek=szakember');
+  assert.equal(waitlistTarget('/bejelentkezes', null), '/hamarosan');
+  assert.equal(waitlistTarget('/admin', null), null);
+});
+
+test('jelvény: a szakterület helyi oldalára mutat, a kód biztonságos', () => {
+  const t = badgeTargets(['ACCOUNTANT', 'TAX_ADVISOR'], 'Csongrád-Csanád', 'https://provelar.hu/');
+  assert.deepEqual(t.map((x) => x.url), ['https://provelar.hu/adotanacsado/szeged', 'https://provelar.hu/konyvelo/szeged']);
+  assert.equal(badgeTargets(['LAWYER'], null, 'https://provelar.hu')[0].url, 'https://provelar.hu/ugyved');
+  assert.equal(badgeTargets([], null, 'https://provelar.hu')[0].url, 'https://provelar.hu/');
+  const html = badgeHtml('https://provelar.hu/konyvelo/szeged?a="x"', 'sotet', 'https://provelar.hu');
+  assert.ok(html.includes('src="https://provelar.hu/jelveny-sotet.svg"'));
+  assert.ok(!html.includes('"x"'), 'idézőjel kódolva');
+});

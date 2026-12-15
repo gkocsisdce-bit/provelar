@@ -620,6 +620,8 @@ model LaunchCounty {
 model Waitlist {
   id               String    @id @default(cuid())
   email            String    @unique
+  // Ki iratkozott fel: "ugyfel" (ajánlatot kérne) vagy "szakember" (csatlakozna, a nyilvános feliratkozó oldalról).
+  role             String    @default("ugyfel")
   county           String
   categories       String[]  @default([])
   consentAt        DateTime  @default(now())

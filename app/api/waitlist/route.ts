@@ -2,7 +2,7 @@ export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { isKnownCounty, newUnsubscribeToken, waitlistConfirmEmail } from '@/lib/launch';
+import { isKnownCounty, newUnsubscribeToken, waitlistConfirmEmail, providerWaitlistConfirmEmail } from '@/lib/launch';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { marketUrl } from '@/lib/markets';
 import { BRAND_NAME } from '@/lib/brand';
@@ -39,20 +39,27 @@ export async function POST(request: Request) {
     const categories: string[] = Array.isArray(body?.categories)
       ? body.categories.filter((c: unknown) => typeof c === 'string' && CATEGORY_MAP[c as string]).slice(0, 4)
       : [];
+    // Szakember a nyilvános feliratkozó oldalról: értesítés a szolgáltatói regisztráció megnyitásáról.
+    const role = body?.role === 'szakember' ? 'szakember' : 'ugyfel';
+    if (role === 'szakember' && !categories.length) {
+      return NextResponse.json({ error: 'Kérjük, jelölje be a szakterületét.' }, { status: 400 });
+    }
 
     const existing = await prisma.waitlist.findUnique({ where: { email } });
     const token = existing?.unsubscribeToken ?? newUnsubscribeToken();
     await prisma.waitlist.upsert({
       where: { email },
-      update: { county: body.county, categories, consentAt: new Date(), unsubscribedAt: null, notifiedAt: null },
-      create: { email, county: body.county, categories, unsubscribeToken: token },
+      update: { role, county: body.county, categories, consentAt: new Date(), unsubscribedAt: null, notifiedAt: null },
+      create: { email, role, county: body.county, categories, unsubscribeToken: token },
     });
     const base = marketUrl('HU', '').replace(/\/$/, '');
     await sendNotificationEmail({
       recipientEmail: email,
       market: 'HU',
-      subject: `Feliratkozását rögzítettük – ${BRAND_NAME}`,
-      body: waitlistConfirmEmail(body.county, `${base}/leiratkozas?t=${token}`),
+      subject: role === 'szakember' ? `Jelentkezését rögzítettük – ${BRAND_NAME}` : `Feliratkozását rögzítettük – ${BRAND_NAME}`,
+      body: role === 'szakember'
+        ? providerWaitlistConfirmEmail(body.county, `${base}/leiratkozas?t=${token}`)
+        : waitlistConfirmEmail(body.county, `${base}/leiratkozas?t=${token}`),
     });
     return NextResponse.json({ success: true });
   } catch (e) {

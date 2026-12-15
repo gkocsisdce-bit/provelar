@@ -30,3 +30,9 @@
 
     bash /opt/provelar/deploy/preview.sh on     # bekapcsolás
     bash /opt/provelar/deploy/preview.sh off    # kikapcsolás (élesítéskor)
+
+## Nyilvános oldalak a jelszavas védelem mellett (alapból kikapcsolva)
+
+    bash /opt/provelar/deploy/public-pages.sh on    # kezdőlap, helyi oldalak, cikkek, jogi oldalak jelszó nélkül; a többi helyett feliratkozó oldal
+    bash /opt/provelar/deploy/public-pages.sh off   # minden újra jelszó mögött
+    bash /opt/provelar/deploy/public-pages.sh       # jelenlegi állapot

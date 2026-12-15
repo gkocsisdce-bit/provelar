@@ -29,7 +29,7 @@ type Snapshot = {
   counties: CountyRow[];
   inviteUrl: string;
   targets: LaunchTargets;
-  waitlist: { email: string; county: string; categories: string[]; createdAt: string; notifiedAt: string | null }[];
+  waitlist: { email: string; role?: string; county: string; categories: string[]; createdAt: string; notifiedAt: string | null }[];
 };
 
 const fmt = (d: string | null) =>
@@ -188,8 +188,8 @@ export function AdminLaunch() {
   const downloadCsv = () => {
     const esc = (v: string) => `"${String(v).replace(/"/g, '""')}"`;
     const rows = [
-      ['E-mail', 'Megye', 'Szakterületek', 'Feliratkozott', 'Értesítve'],
-      ...data.waitlist.map((w) => [w.email, w.county, w.categories.map((c) => CATEGORY_MAP[c] ?? c).join(', '), fmt(w.createdAt), fmt(w.notifiedAt)]),
+      ['E-mail', 'Ki', 'Megye', 'Szakterületek', 'Feliratkozott', 'Értesítve'],
+      ...data.waitlist.map((w) => [w.email, w.role === 'szakember' ? 'szakember' : 'ügyfél', w.county, w.categories.map((c) => CATEGORY_MAP[c] ?? c).join(', '), fmt(w.createdAt), fmt(w.notifiedAt)]),
     ];
     const csv = '﻿' + rows.map((r) => r.map(esc).join(';')).join('\r\n');
     const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
@@ -338,6 +338,7 @@ export function AdminLaunch() {
                 <TableHeader>
                   <TableRow>
                     <TableHead>E-mail</TableHead>
+                    <TableHead>Ki</TableHead>
                     <TableHead>Megye</TableHead>
                     <TableHead>Szakterületek</TableHead>
                     <TableHead className="whitespace-nowrap">Feliratkozott</TableHead>
@@ -348,6 +349,7 @@ export function AdminLaunch() {
                   {data.waitlist.map((w) => (
                     <TableRow key={w.email}>
                       <TableCell className="whitespace-nowrap">{w.email}</TableCell>
+                      <TableCell className="whitespace-nowrap">{w.role === 'szakember' ? 'szakember' : 'ügyfél'}</TableCell>
                       <TableCell className="whitespace-nowrap">{w.county}</TableCell>
                       <TableCell>{w.categories.map((c) => CATEGORY_MAP[c] ?? c).join(', ') || '–'}</TableCell>
                       <TableCell className="whitespace-nowrap">{fmt(w.createdAt)}</TableCell>

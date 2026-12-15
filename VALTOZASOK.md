@@ -299,3 +299,14 @@
 - Láblécben „Szakmai cikkek”; a helyi aloldalak alján „Olvasnivaló” a szakterület cikkeivel.
 - Első 11 cikk tervezetként, validálásra; utána további 28 jóváhagyott téma tervezetként (2026-12-15).
 - Gábor átírta és validálta: „Mikor kell adótanácsadó, és mikor elég a könyvelő?” (élesben is megjelenik). Cikkoldal: „Olvasási idő: X perc”, új ajánlatkérő-doboz szöveg, pontosított jogi megjegyzés.
+- A cikkterv mind a 75 témája megírva tervezetként (2026-12-15), a 2027-es szabályok szerint.
+
+## 2026-12-15 – Nyilvános oldalak kapcsolója és feliratkozó oldal (alapból KIKAPCSOLVA)
+- Új kapcsoló: `bash /opt/provelar/deploy/public-pages.sh on|off` (környezeti változó: `PUBLIC_PAGES=on`). Bekapcsolva a jelszavas védelem mellett is szabadon elérhető a kezdőlap, a helyi oldalak, a cikkek, a `/szakertok`, az ÁSZF, az adatvédelmi tájékoztató és az impresszum, így a Google már az indulás előtt bejárhatja őket. Minden más (ajánlatkérés, vezérlőpultok, admin) jelszó mögött marad.
+- Bekapcsolt állapotban az ajánlatkérés, a szolgáltatói regisztráció és a belépés helyett a látogató a `/hamarosan` feliratkozó oldalra jut. A csapat a `/__elonezet` oldalon léphet be, utána minden a megszokott módon működik.
+- `/hamarosan`: két fül – „Ajánlatot kérnék” (a meglévő megyei értesítési lista) és „Szakemberként csatlakoznék” (új: értesítés a szolgáltatói regisztráció megnyitásáról). Adatbázis: `Waitlist.role` (`ugyfel` | `szakember`); a megyenyitási levelet csak az ügyfél-feliratkozók kapják. Az admin Indulás fülén és a CSV-ben új „Ki” oszlop.
+- Telepítéskor: `npx prisma db push` (az update.sh elvégzi).
+
+## 2026-12-15 – „Megtalál a ProVelaron” jelvény
+- A szolgáltatói vezérlőpulton új kártya: világos és sötét jelvény, előnézet, másolható HTML-kód. A link a szakember szakterületének helyi oldalára mutat (pl. `/konyvelo/szeged`, a székhely megyéje alapján; több szakterületnél választható).
+- Jelvényfájlok: `public/jelveny-vilagos.svg`, `public/jelveny-sotet.svg` – a jelszavas védelem mellett is elérhetők, mert más honlapok töltik be őket.

@@ -126,6 +126,17 @@ export function waitlistConfirmEmail(county: string, unsubscribeUrl: string): st
   `);
 }
 
+/** Visszaigazolás a nyilvános feliratkozó oldalon jelentkező szakembernek. */
+export function providerWaitlistConfirmEmail(county: string, unsubscribeUrl: string): string {
+  return mailShell(`
+    <h2 style="margin:0 0 12px;font-size:19px;">Jelentkezését rögzítettük</h2>
+    <p>Köszönjük, hogy szakemberként csatlakozna a ${BRAND_NAME}-hoz (${countyLabel(county)}).</p>
+    <p>Amint a szolgáltatói regisztráció nyilvánosan is megnyílik, egyetlen levélben értesítjük, és elküldjük a regisztráció linkjét.
+    Más célra az e-mail-címét nem használjuk.</p>
+    <p style="color:#6b7280;font-size:12px;margin-top:24px;">Ha mégsem kér értesítést: <a href="${unsubscribeUrl}" style="color:#6b7280;">leiratkozás</a>.</p>
+  `);
+}
+
 function waitlistOpenedEmail(county: string, requestUrl: string, unsubscribeUrl: string, cats: string[] = [...LAUNCH_CATS]): string {
   return mailShell(`
     <h2 style="margin:0 0 12px;font-size:19px;">Elindult: ${countyLabel(county)} területén már kérhet ajánlatot</h2>
@@ -161,7 +172,7 @@ async function notifyOpened(openedCats: Record<string, string[]>, allOpen: boole
 
   // Feliratkozók: egyszer kapnak levelet, akkor, amikor a választott szakterületük (vagy ha nem választott, bármelyik) megnyílik.
   const subs = (await prisma.waitlist.findMany({
-    where: { county: { in: counties }, notifiedAt: null, unsubscribedAt: null },
+    where: { role: 'ugyfel', county: { in: counties }, notifiedAt: null, unsubscribedAt: null },
   })).filter((s) => !s.categories.length || s.categories.some((c) => openedCats[s.county]?.includes(c)));
   const now = new Date();
   if (subs.length) {

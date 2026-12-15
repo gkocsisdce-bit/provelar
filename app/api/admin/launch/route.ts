@@ -55,7 +55,7 @@ async function snapshot() {
         if (p.categories.some((c) => c.category === 'ACCOUNTANT')) nationalAccountants++;
       }
     }
-    const waiting = waitlist.filter((w) => w.county === county && !w.notifiedAt).length;
+    const waiting = waitlist.filter((w) => w.role !== 'szakember' && w.county === county && !w.notifiedAt).length;
     const target = countyTargetStatus(county, byCat, nationalAccountants, targets, (c) => CAT_SINGULAR[c] ?? CATEGORY_MAP[c] ?? c);
     const open = state.openCounties.includes(county);
     // Nyitott megyében: a még zárt szakterületek. Zárt megyében: ami megnyitáskor zárva maradna (minimum alatt).
@@ -68,7 +68,7 @@ async function snapshot() {
     targets,
     inviteUrl: `${marketUrl('HU', '/igeny').replace(/\/$/, '')}?meghivo=${invite}`,
     waitlist: waitlist.map((w) => ({
-      email: w.email, county: w.county, categories: w.categories, createdAt: w.createdAt, notifiedAt: w.notifiedAt,
+      email: w.email, role: w.role, county: w.county, categories: w.categories, createdAt: w.createdAt, notifiedAt: w.notifiedAt,
     })),
   };
 }

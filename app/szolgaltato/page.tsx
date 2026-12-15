@@ -7,6 +7,7 @@ import { ProfessionalDashboard } from './_components/professional-dashboard';
 import { PortalStatus } from '@/components/portal-status';
 import { ProviderLaunchNotice } from '@/components/provider-launch-notice';
 import { ReferralCard } from '@/components/referral-card';
+import { BadgeCard } from '@/components/badge-card';
 import { ALL_COUNTIES, countiesCoveredBy, getLaunchState, activeCountyCount } from '@/lib/launch';
 
 export const dynamic = 'force-dynamic';
@@ -39,6 +40,7 @@ export default async function ProfessionalPage() {
           <ProviderLaunchNotice openCounties={launch.openCounties} covered={prof ? countiesCoveredBy(prof) : undefined} allCount={ALL_COUNTIES.length} />
           <ProfessionalDashboard />
           <ReferralCard />
+          <BadgeCard />
         </div>
       </main>
       <Footer />

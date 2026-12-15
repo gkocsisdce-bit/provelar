@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
+import { publicPagesOn, isPublicPath, waitlistTarget } from '@/lib/public-pages';
 
 // Fejlesztés alatti védelem: ha a PREVIEW_PASSWORD be van állítva, az egész oldal csak
 // jelszóval érhető el, és a keresők nem indexelik. Kikapcsolás: a PREVIEW_PASSWORD törlése a
@@ -71,7 +72,8 @@ function safeNext(raw: unknown): string {
   return s.startsWith('/') && !s.startsWith('//') && !s.startsWith('/\\') ? s : '/';
 }
 
-const PUBLIC_ASSETS = new Set(['/email-logo-mark.png', '/favicon.ico', '/favicon-v4.svg', '/favicon-v4-32.png', '/apple-touch-icon-v3.png']);
+// A jelvényt a szakemberek honlapjai töltik be, ezért jelszó nélkül is elérhető.
+const PUBLIC_ASSETS = new Set(['/jelveny-vilagos.svg', '/jelveny-sotet.svg', '/email-logo-mark.png', '/favicon.ico', '/favicon-v4.svg', '/favicon-v4-32.png', '/apple-touch-icon-v3.png']);
 
 export async function proxy(request: NextRequest) {
   const password = process.env.PREVIEW_PASSWORD;
@@ -127,6 +129,20 @@ export async function proxy(request: NextRequest) {
     } catch {
       /* hibás fejléc */
     }
+  }
+
+  // Nyilvános oldalak (PUBLIC_PAGES=on): a kezdőlap, a helyi oldalak, a cikkek és a jogi oldalak
+  // jelszó nélkül is elérhetők, hogy a Google már az indulás előtt bejárhassa őket. A portál többi
+  // része jelszó mögött marad; aki ajánlatot kérne, regisztrálna vagy belépne, a feliratkozó oldalra jut.
+  // A csapat a /__elonezet oldalon léphet be (a süti után minden a megszokott módon működik).
+  if (publicPagesOn()) {
+    if (pathname === LOGIN_PATH) return loginPage('/', false);
+    if (isPublicPath(pathname)) {
+      const res = NextResponse.next();
+      return process.env.APP_ENV === 'staging' ? withNoindex(res) : res;
+    }
+    const target = waitlistTarget(pathname, request.nextUrl.searchParams.get('megye'));
+    if (target) return NextResponse.redirect(new URL(target, request.url), 307);
   }
 
   if (mode === 'form') {
