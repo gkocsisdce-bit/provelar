@@ -15,11 +15,12 @@ const PROVIDER_IN_HERO = false;
 
 // A sorrend szándékos: a könyvelés ugyanazon a szigorú mércén, a többi szakterület mellett áll.
 // A nyitókép szakterület-sora: kattintásra az űrlap az adott szakterülettel előre bejelölve nyílik.
+// Sorrend: ugyanaz, mint a „Szakterületek” blokkban – a könyvelés a többi mellett, nem élen (Gábor, 2026-12-15).
 const HERO_AREAS = [
-  { label: 'Könyvelő', slug: 'konyvelo' },
-  { label: 'Adótanácsadó', slug: 'adotanacsado' },
   { label: 'Könyvvizsgáló', slug: 'konyvvizsgalo' },
+  { label: 'Adótanácsadó', slug: 'adotanacsado' },
   { label: 'Ügyvéd', slug: 'ugyved' },
+  { label: 'Könyvelő', slug: 'konyvelo' },
 ];
 
 const AREAS = [
