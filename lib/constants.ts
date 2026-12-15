@@ -23,8 +23,8 @@ export const COOPERATION_TYPES = [
 ];
 
 // Ág-specifikus együttműködés – CSAK ott, ahol eltér a közös magtól.
-// A `coop` mező a kompatibilis enum-vödör (CooperationType). Könyvelő (ACCOUNTANT) és
-// könyvvizsgáló (AUDITOR) itt NEM szerepel → a közös COOPERATION_TYPES-t kapja.
+// A `coop` mező a kompatibilis enum-vödör (CooperationType). Könyvelő (ACCOUNTANT) itt NEM
+// szerepel → a közös COOPERATION_TYPES-t kapja. Az értékek ágak között egyediek (a címkék feloldása miatt).
 export const COOPERATION_BY_BRANCH: Record<string, { value: string; label: string; coop: string }[]> = {
   // Adótanácsadó: közös mag + NAV képviselet kiegészítés (eseti vödör, NAV-automatizmussal).
   TAX_ADVISOR: [
@@ -32,6 +32,13 @@ export const COOPERATION_BY_BRANCH: Record<string, { value: string; label: strin
     { value: 'ONE_TIME', label: 'Eseti / egyszeri megbízás', coop: 'ONE_TIME' },
     { value: 'TAX_NAV', label: 'NAV ellenőrzés és képviselet', coop: 'ONE_TIME' },
     { value: 'UNKNOWN', label: 'Nem tudom még / kérek javaslatot', coop: 'UNKNOWN' },
+  ],
+  // Könyvvizsgáló (Gábor, 2026-12-15): az ügyfél a szolgáltatás nevén találja meg, amit keres.
+  AUDITOR: [
+    { value: 'AUDIT_ANNUAL', label: 'Éves beszámoló könyvvizsgálata (folyamatos)', coop: 'CONTINUOUS' },
+    { value: 'AUDIT_CONSOLIDATED', label: 'Konszolidált beszámoló könyvvizsgálata (folyamatos)', coop: 'CONTINUOUS' },
+    { value: 'AUDIT_ONE_TIME', label: 'Eseti megbízás', coop: 'ONE_TIME' },
+    { value: 'AUDIT_UNKNOWN', label: 'Nem tudom még / kérek javaslatot', coop: 'UNKNOWN' },
   ],
   // Ügyvéd: részletes együttműködés-típusok (szándékosan megtartva, később gyomlálható).
   LAWYER: [
@@ -150,12 +157,15 @@ export const TAX_TYPES_INDIVIDUAL = [
 ];
 
 // Könyvvizsgálói eseti szolgáltatások (csak eseti megbízás esetén, többszörös választás)
+// (A konszolidált beszámoló 2026-12-15 óta a folyamatos megbízások között szerepel.)
 export const AUDIT_SERVICES = [
   'Cégátalakulás',
   'Apportértékelés',
-  'Pályázati elszámolás auditja',
+  'Tőkeemelés, tőkeleszállítás, közbenső mérleg (pl. osztalékelőleghez)',
+  'Pályázati elszámolás, EU-s támogatás auditja',
+  'Devizára vagy IFRS-re történő átállás',
+  'Fenntarthatósági (ESG-) jelentés hitelesítése',
   'Due Diligence (átvilágítás)',
-  'Konszolidált beszámoló auditja',
   'Végelszámolás auditja',
   'Egyéb eseti tanúsítás',
 ];

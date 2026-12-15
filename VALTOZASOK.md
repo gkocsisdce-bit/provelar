@@ -316,3 +316,8 @@
 - A szerverek beállításaiban szereplő régi `NEXT_PUBLIC_BRAND_NAME=ProVelar` értéket a kód automatikusan az új alakra fordítja, ezért ott nem kell módosítani.
 
 - A jelvény kártyája Gábor döntése alapján rejtve a vezérlőpulton (érdekütközés miatt elvetett ötlet); a kód és a képek megmaradtak.
+
+## 2026-12-15 – Könyvvizsgálói ajánlatkérés: szolgáltatásnevek
+- Megbízás típusa könyvvizsgálónál: „Éves beszámoló könyvvizsgálata (folyamatos)”, „Konszolidált beszámoló könyvvizsgálata (folyamatos)”, „Eseti megbízás”, „Nem tudom még”.
+- Új eseti szolgáltatások: tőkeemelés/tőkeleszállítás/közbenső mérleg, devizára vagy IFRS-re történő átállás, fenntarthatósági (ESG-) jelentés hitelesítése; a pályázati tétel „Pályázati elszámolás, EU-s támogatás auditja” lett. A konszolidált beszámoló a folyamatos megbízások közé került.
+- A szakemberek fókuszterületei közé is bekerült a deviza/IFRS-átállás, a tőkeváltozás és az ESG-hitelesítés.

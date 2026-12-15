@@ -33,7 +33,7 @@ export const INDUSTRIES = [
 ];
 
 export const FOCUS_BY_CATEGORY: Record<string, string[]> = {
-  AUDITOR: ['Éves beszámoló könyvvizsgálata', 'Pénzügyi átvilágítás', 'Átalakulás és apport', 'Pályázati audit', 'IFRS-könyvvizsgálat', 'Konszolidált beszámoló'],
+  AUDITOR: ['Éves beszámoló könyvvizsgálata', 'Pénzügyi átvilágítás', 'Átalakulás és apport', 'Pályázati audit', 'IFRS-könyvvizsgálat', 'Konszolidált beszámoló', 'Devizára vagy IFRS-re átállás', 'Tőkeváltozás, közbenső mérleg', 'ESG-jelentés hitelesítése'],
   TAX_ADVISOR: ['Tranzakciós adózás', 'NAV-ellenőrzés és képviselet', 'Nemzetközi adózás', 'Transzferár', 'ÁFA', 'Magánszemélyek adózása', 'Adótervezés', 'Illetékek'],
   ACCOUNTANT: ['Kettős könyvvitel', 'Bérszámfejtés', 'IFRS-könyvelés', 'Beszámolókészítés', 'Könyvelés rendbetétele', 'Konszolidáció'],
   LAWYER: ['Társasági jog', 'Vállalatfelvásárlás (M&A)', 'Ingatlanjog', 'Munkajog', 'Szerződések', 'Peres képviselet', 'Adójog', 'Adatvédelem'],
