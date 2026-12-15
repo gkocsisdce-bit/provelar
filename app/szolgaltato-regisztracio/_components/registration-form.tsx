@@ -474,7 +474,7 @@ export function ProfessionalRegistrationForm() {
         )}
         {step === 1 && (
           <ul className="mx-auto mt-3 max-w-md space-y-1 text-left text-sm text-muted-foreground">
-            <li>• <strong className="text-foreground">Nem tömeges kiküldés:</strong> a kérés csak az illeszkedő szakemberekhez jut el.</li>
+            <li>• <strong className="text-foreground">Valódi esély minden ajánlattal:</strong> egy ajánlatkérést csak néhány, a kéréshez leginkább illő szakember kap meg, nem több száz.</li>
             <li>• <strong className="text-foreground">Nem vagyunk közvetítő:</strong> az ügyfél Önnel szerződik, nincs jutalék, nincs felár.</li>
             <li>• <strong className="text-foreground">Csak akkor fizet, ha kap kérést</strong> – és csak arra a szakterületére.</li>
           </ul>
