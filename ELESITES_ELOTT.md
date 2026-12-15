@@ -2,6 +2,10 @@
 
 Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 
+## Keresőoptimalizálás – GÁBOR KÉRÉSE: indulás előtt mindenképp szóba hozni!
+- [ ] **Tagok linkjei (nagyon fontos, Gábor 2026-12-15):** a Google-helyezést leginkább az dönti el, hány megbízható oldal hivatkozik ránk. Minden csatlakozó szakember a saját honlapján helyezzen el egy „Megtalál a ProVelaron” jelvényt vagy linket – 50–100 valódi szakmai oldalról érkező hivatkozás, amit egy versenytárs nehezen utánoz. Kell hozzá: jelvény (világos/sötét), másolható HTML-kód a szakember vezérlőpultján, a jelvény a szakember nyilvános profiljára mutasson; kérés a regisztráció utáni levélben és a toborzásnál; kamarák, szakmai egyesületek linkjei.
+- [ ] Nyilvános oldalak megnyitása a jelszavas kapu mögül (kezdőlap, helyi oldalak, cikkek) a hivatalos indulás előtt, hogy a Google gyűjthesse a kort. Előfeltétel: cég, impresszum, adatvédelmi tájékoztató, EU-védjegybejelentés. Utána: Search Console + sitemap beküldése.
+
 ## Űrlap
 - [ ] Könyvelői igénylap: bizonylatok száma havonta (sávos választással).
 - [ ] Könyvelői igénylap: sávos mezők (árbevétel, foglalkoztatottak) – a dizájn-jegyzet alapján.
