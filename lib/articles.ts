@@ -50,7 +50,7 @@ function parse(file: string): Article | null {
     updated,
     author: data.szerzo ? String(data.szerzo) : null,
     body: content.trim(),
-    minutes: Math.max(1, Math.round(words / 200)),
+    minutes: Math.max(2, Math.ceil(words / 180)),
   };
 }
 
