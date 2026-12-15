@@ -41,7 +41,7 @@ Akkor, amikor egy lépés adóhatása jelentős, vagy a szabályok értelmezése
 
 ## Elláthatja ugyanaz a szakember a könyvelést és az adótanácsadást?
 
-Igen, sok könyvelő adótanácsadói jogosultsággal is rendelkezik. Ilyenkor egy helyen kaphatja meg a napi könyvelést és a tanácsadást. Ha erre van szüksége, kérdezze meg, milyen regisztrációval rendelkezik a szakember, és mely feladatokat vállalja a havi díjon felül.
+Igen, vannak szakemberek, akik mindkét tevékenységi engedéllyel rendelkeznek. Ilyenkor egy helyen kaphatja meg a napi könyvelést és a tanácsadást. Ha erre van szüksége, kérdezze meg, milyen engedéllyel rendelkezik a szakember, és mely feladatokat vállalja a havi díjon felül.
 
 ## Mennyibe kerülnek?
 
