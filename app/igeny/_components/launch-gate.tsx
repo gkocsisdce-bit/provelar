@@ -176,9 +176,9 @@ function WaitlistForm({ county, onChange, onOnline, closedHere, onBack }: {
         <CardDescription className="space-y-2">
           <span className="block">
             {partial
-              ? `${countyLabel(county)} területén ezekre a szakterületekre most csatlakoznak az ellenőrzött szakemberek: ${catListText(closedHere!)}. `
+              ? `${countyLabel(county)} területén ${closedHere!.length > 1 ? 'ezekre a szakterületekre' : 'erre a szakterületre'} most csatlakoznak az ellenőrzött szakemberek: ${catListText(closedHere!)}. `
               : `${countyLabel(county)} területén most csatlakoznak az ellenőrzött szakemberek. `}
-            Azt szeretnénk, hogy kérésére valóban több ajánlat közül választhasson, ezért az ajánlatkérést {partial ? 'ezeken a területeken' : 'itt'} akkor
+            Azt szeretnénk, hogy kérésére valóban több ajánlat közül választhasson, ezért az ajánlatkérést {partial ? (closedHere!.length > 1 ? 'ezeken a területeken' : 'ezen a területen') : 'itt'} akkor
             indítjuk el, amikor elegendő szakember csatlakozott.
           </span>
           <span className="block">Ha megadja e-mail-címét, értesítjük, amint ajánlatot kérhet.</span>
