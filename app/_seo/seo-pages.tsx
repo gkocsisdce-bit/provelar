@@ -3,10 +3,23 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Header } from '@/components/header';
+import { Footer } from '@/components/footer';
+import { seoAlternates } from '@/lib/seo';
 import { getLaunchState, onlineCats, openCatsIn } from '@/lib/launch';
 import { SEO_LOCATIONS, SEO_PROFESSIONS, countyInForm, seoLocation, seoProfession, type SeoLocation, type SeoProfession } from '@/lib/seo-pages';
 
 // Helyi aloldalak (Gábor, 2026-12-15). Egy oldal: szakterület × helyszín; plusz szakterületenként egy áttekintő oldal.
+
+export function SeoShell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="flex min-h-screen flex-col">
+      <Header />
+      <main className="flex-1">{children}</main>
+      <Footer />
+    </div>
+  );
+}
 
 type Status = 'open' | 'online' | 'soon';
 
@@ -29,7 +42,7 @@ export function locationMetadata(profSlug: string, locSlug: string): Metadata {
   return {
     title,
     description: `${prof.nameAcc} keres ${loc.inForm}? Írja le, mire van szüksége, és ellenőrzött ${prof.plural} küldenek Önnek ajánlatot. Díjmentes, névtelen, amíg Ön nem dönt.`,
-    alternates: { canonical: `/${prof.slug}/${loc.slug}` },
+    alternates: seoAlternates(`/${prof.slug}/${loc.slug}`),
   };
 }
 
@@ -173,7 +186,7 @@ export function professionMetadata(profSlug: string): Metadata {
   return {
     title: `${prof.name} megyénként – ajánlatok ellenőrzött ${prof.pluralAcc}`,
     description: `${prof.nameAcc} keres? Válassza ki a megyét, és kérjen díjmentesen ajánlatot ellenőrzött ${prof.pluralAcc}.`,
-    alternates: { canonical: `/${prof.slug}` },
+    alternates: seoAlternates(`/${prof.slug}`),
   };
 }
 

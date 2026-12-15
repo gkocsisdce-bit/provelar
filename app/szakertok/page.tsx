@@ -1,16 +1,18 @@
 import Link from 'next/link';
 import { SEO_LOCATIONS, SEO_PROFESSIONS } from '@/lib/seo-pages';
+import { SeoShell } from '@/app/_seo/seo-pages';
+import { seoAlternates } from '@/lib/seo';
 
 export const metadata = {
   title: 'Szakértők megyénként – könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd',
   description: 'Könyvelő, adótanácsadó, könyvvizsgáló és ügyvéd Budapesten, Pest megyében és minden megyeszékhelyen. Kérjen díjmentesen ajánlatot ellenőrzött szakemberektől.',
-  alternates: { canonical: '/szakertok' },
+  alternates: seoAlternates('/szakertok'),
 };
 
 // Áttekintő oldal: mind a négy szakterület, minden helyszínnel (belső linkek a helyi aloldalakra).
 export default function Page() {
   return (
-    <>
+    <SeoShell>
       <section className="section-dark">
         <div className="mx-auto max-w-[900px] px-4 py-14 text-center md:py-16">
           <h1 className="font-display text-3xl font-semibold leading-tight [hyphens:manual] sm:text-4xl">Szakértők megyénként</h1>
@@ -37,6 +39,6 @@ export default function Page() {
           ))}
         </div>
       </section>
-    </>
+    </SeoShell>
   );
 }

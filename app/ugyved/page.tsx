@@ -1,7 +1,7 @@
-import { SeoProfessionHub, professionMetadata } from '@/app/_seo/seo-pages';
+import { SeoShell, SeoProfessionHub, professionMetadata } from '@/app/_seo/seo-pages';
 
 export const metadata = professionMetadata('ugyved');
 
 export default function Page() {
-  return <SeoProfessionHub profSlug="ugyved" />;
+  return <SeoShell><SeoProfessionHub profSlug="ugyved" /></SeoShell>;
 }
