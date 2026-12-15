@@ -19,10 +19,11 @@ export type SeoLocation = {
   inForm: string; // Szegeden, Pest megyében
   county: string; // a HUNGARIAN_COUNTIES szerinti név
   isCountySeat: boolean;
+  subtitle?: string; // az áttekintő oldalon a név alatt, ha nem megyeszékhely
   towns: string[]; // a megye további nagyobb települései
 };
 
-export const SEO_PROFESSIONS: SeoProfession[] = [
+const PROFESSIONS_BY_SLUG: SeoProfession[] = [
   {
     slug: 'konyvelo',
     category: 'ACCOUNTANT',
@@ -91,9 +92,15 @@ export const SEO_PROFESSIONS: SeoProfession[] = [
   },
 ];
 
+// Megjelenési sorrend mindenhol, mint a nyitóképen: a könyvelés a többi mellett, nem élen (Gábor, 2026-12-15).
+const PROFESSION_ORDER = ['konyvvizsgalo', 'adotanacsado', 'ugyved', 'konyvelo'];
+export const SEO_PROFESSIONS: SeoProfession[] = [...PROFESSIONS_BY_SLUG].sort(
+  (a, b) => PROFESSION_ORDER.indexOf(a.slug) - PROFESSION_ORDER.indexOf(b.slug),
+);
+
 export const SEO_LOCATIONS: SeoLocation[] = [
-  { slug: 'budapest', name: 'Budapest', inForm: 'Budapesten', county: 'Budapest', isCountySeat: false, towns: [] },
-  { slug: 'pest-megye', name: 'Pest megye', inForm: 'Pest megyében', county: 'Pest', isCountySeat: false, towns: ['Érd', 'Gödöllő', 'Vác', 'Szentendre', 'Budaörs', 'Cegléd'] },
+  { slug: 'budapest', name: 'Budapest', inForm: 'Budapesten', county: 'Budapest', isCountySeat: false, subtitle: 'Főváros', towns: [] },
+  { slug: 'pest-megye', name: 'Pest megye', inForm: 'Pest megyében', county: 'Pest', isCountySeat: false, subtitle: 'Budapest környéke és a megye', towns: ['Érd', 'Gödöllő', 'Vác', 'Szentendre', 'Budaörs', 'Cegléd'] },
   { slug: 'kecskemet', name: 'Kecskemét', inForm: 'Kecskeméten', county: 'Bács-Kiskun', isCountySeat: true, towns: ['Baja', 'Kiskunfélegyháza', 'Kiskunhalas'] },
   { slug: 'pecs', name: 'Pécs', inForm: 'Pécsett', county: 'Baranya', isCountySeat: true, towns: ['Mohács', 'Komló', 'Szigetvár'] },
   { slug: 'bekescsaba', name: 'Békéscsaba', inForm: 'Békéscsabán', county: 'Békés', isCountySeat: true, towns: ['Gyula', 'Orosháza', 'Békés'] },

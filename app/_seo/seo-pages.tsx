@@ -209,7 +209,7 @@ export function SeoProfessionHub({ profSlug }: { profSlug: string }) {
                 <Link href={`/${prof.slug}/${l.slug}`} className="font-medium hover:text-gold-text">
                   {prof.name} {l.inForm}
                 </Link>
-                {l.isCountySeat && <span className="block text-xs text-muted-foreground">{l.county} megye</span>}
+                <span className="block text-xs text-muted-foreground">{l.isCountySeat ? `${l.county} megye` : l.subtitle}</span>
               </li>
             ))}
           </ul>
