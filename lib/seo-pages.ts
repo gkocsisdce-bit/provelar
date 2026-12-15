@@ -47,7 +47,7 @@ export const SEO_PROFESSIONS: SeoProfession[] = [
     plural: 'adótanácsadók',
     pluralAcc: 'adótanácsadóktól',
     services: ['adótervezés', 'NAV-ellenőrzés és képviselet', 'magánszemélyek adóügyei', 'tranzakciók és ingatlanügyletek adózása'],
-    intro: 'Vállalkozása vagy magánszemélyként felmerült adókérdése van, NAV-ellenőrzés előtt áll, vagy egy ügyletet tervez? Írja le a helyzetet, és ellenőrzött adótanácsadók küldenek Önnek ajánlatot.',
+    intro: 'Vállalkozása vagy magánszemélyként felmerült adókérdése van, NAV-ellenőrzés előtt áll, vagy egy ügyletet tervez? Írja le a helyzetet, és engedéllyel rendelkező, ellenőrzött adótanácsadók küldenek Önnek ajánlatot.',
     faqs: [
       { q: 'Mikor érdemes adótanácsadót megbízni?', a: 'Jellemzően vállalkozás indítása vagy átalakítása, ingatlan- vagy cégügylet, külföldi jövedelem, illetve NAV-ellenőrzés előtt vagy alatt. Minél korábban kér tanácsot, annál több lehetőség marad a jó megoldásra.' },
       { q: 'Képviselhet-e az adótanácsadó a NAV előtt?', a: 'Igen, a nyilvántartásba vett adótanácsadó, adószakértő és okleveles adószakértő meghatalmazás alapján képviselheti Önt az adóhatóság előtt.' },
