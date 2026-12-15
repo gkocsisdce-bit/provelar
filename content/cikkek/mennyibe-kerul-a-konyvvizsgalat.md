@@ -2,7 +2,7 @@
 title: Mennyibe kerül a könyvvizsgálat, és mitől függ a díja?
 description: A könyvvizsgálat díját a cég mérete, összetettsége és a könyvelés minősége határozza meg. Mutatjuk, mire számíthat, és hogyan kérjen összevethető ajánlatot.
 szakterulet: konyvvizsgalo
-statusz: tervezet
+statusz: validalt
 frissitve: 2026-12-15
 ---
 
