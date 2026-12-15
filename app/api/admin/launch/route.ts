@@ -6,10 +6,11 @@ import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { marketUrl } from '@/lib/markets';
 import {
-  ALL_COUNTIES, closeCounties, countiesCoveredBy, localCountiesOf, getInviteCode, getLaunchState, isKnownCounty, openCounties, regenerateInviteCode,
+  ALL_COUNTIES, clearClosedCategories, closeCounties, setCategoryOpen, countiesCoveredBy, localCountiesOf, getInviteCode, getLaunchState, isKnownCounty, openCounties, regenerateInviteCode,
 } from '@/lib/launch';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { countyTargetStatus, parseTargets, validateTargets } from '@/lib/launch-targets';
+import { LAUNCH_CATS, catListText, closedByMinimum } from '@/lib/launch-cats';
 
 const TARGETS_KEY = 'launchTargets';
 // Számnév után egyes szám: „2 könyvelő”.
@@ -56,7 +57,10 @@ async function snapshot() {
     }
     const waiting = waitlist.filter((w) => w.county === county && !w.notifiedAt).length;
     const target = countyTargetStatus(county, byCat, nationalAccountants, targets, (c) => CAT_SINGULAR[c] ?? CATEGORY_MAP[c] ?? c);
-    return { county, open: state.openCounties.includes(county), openedAt: openedAt.get(county) ?? null, local, nationalOnly, byCat, waiting, target };
+    const open = state.openCounties.includes(county);
+    // Nyitott megyében: a még zárt szakterületek. Zárt megyében: ami megnyitáskor zárva maradna (minimum alatt).
+    const closedCats = open ? (state.closedCats[county] ?? []) : closedByMinimum(target.cats);
+    return { county, open, openedAt: openedAt.get(county) ?? null, local, nationalOnly, byCat, waiting, target, closedCats };
   });
   return {
     allOpen: state.allOpen,
@@ -84,11 +88,36 @@ export async function POST(request: Request) {
   if (action === 'open' || action === 'openAll') {
     const list: string[] = action === 'openAll' ? ALL_COUNTIES : (Array.isArray(body.counties) ? body.counties.filter(isKnownCounty) : []);
     if (!list.length) return NextResponse.json({ error: 'Nincs megadva megye' }, { status: 400 });
-    const r = await openCounties(list, admin.id ?? null);
-    await logAudit({ action: 'LAUNCH_OPEN', entityType: 'Launch', userId: admin.id, details: JSON.stringify(r) });
+    // Szakmánkénti nyitás: megyei megnyitáskor a minimum alatti szakterületek zárva maradnak (Gábor, 2026-12-15).
+    // Az országos megnyitás mindent megnyit.
+    const closedFor: Record<string, string[]> = {};
+    if (action === 'open') {
+      const snap = await snapshot();
+      for (const c of snap.counties) if (list.includes(c.county)) closedFor[c.county] = c.closedCats;
+    }
+    const r = await openCounties(list, admin.id ?? null, closedFor);
+    if (action === 'openAll') await clearClosedCategories();
+    await logAudit({ action: 'LAUNCH_OPEN', entityType: 'Launch', userId: admin.id, details: JSON.stringify({ ...r, closedFor }) });
+    const stillClosed = Object.entries(closedFor).filter(([c, v]) => v.length && r.opened.includes(c));
     message = r.opened.length
-      ? `Megnyitva: ${r.opened.length === ALL_COUNTIES.length ? 'az egész ország' : r.opened.join(', ')}. Értesítés: ${r.waitlistNotified} feliratkozó, ${r.providersNotified} szolgáltató.`
-      : 'Ezek a megyék már nyitva voltak.';
+      ? `Megnyitva: ${r.opened.length === ALL_COUNTIES.length ? 'az egész ország' : r.opened.join(', ')}.`
+        + (stillClosed.length ? ` Zárva maradt: ${stillClosed.map(([c, v]) => `${c} – ${catListText(v)}`).join('; ')}.` : '')
+        + ` Értesítés: ${r.waitlistNotified} feliratkozó, ${r.providersNotified} szolgáltató.`
+      : action === 'openAll' ? 'Minden megye és szakterület nyitva.' : 'Ezek a megyék már nyitva voltak.';
+  } else if (action === 'setCategory') {
+    const county = body.county;
+    const category = body.category;
+    if (!isKnownCounty(county) || !(LAUNCH_CATS as readonly string[]).includes(category)) {
+      return NextResponse.json({ error: 'Hibás megye vagy szakterület' }, { status: 400 });
+    }
+    const open = body.open === true;
+    const r = await setCategoryOpen(county, category, open);
+    await logAudit({ action: open ? 'LAUNCH_CATEGORY_OPEN' : 'LAUNCH_CATEGORY_CLOSE', entityType: 'Launch', userId: admin.id, details: JSON.stringify({ county, category, ...r }) });
+    message = !r.changed
+      ? 'Nem változott semmi (a megye zárva van, vagy a szakterület már ebben az állapotban volt).'
+      : open
+        ? `Megnyitva: ${county} – ${catListText([category])}. Értesítés: ${r.waitlistNotified} feliratkozó, ${r.providersNotified} szolgáltató.`
+        : `Lezárva: ${county} – ${catListText([category])}. A már feladott kérések futnak tovább.`;
   } else if (action === 'close') {
     const list: string[] = Array.isArray(body.counties) ? body.counties.filter(isKnownCounty) : [];
     const n = await closeCounties(list);

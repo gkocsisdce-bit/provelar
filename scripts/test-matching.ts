@@ -133,3 +133,37 @@ test('Címzettkorlát és sorrend: közelség, pontos illeszkedés, forgó elosz
   assert.equal(capFor(['ACCOUNTANT'], parseCaps(null)), 12);
   assert.equal(capFor(['ACCOUNTANT', 'TAX_ADVISOR'], parseCaps('{"ACCOUNTANT":15,"TAX_ADVISOR":8}')), 8);
 });
+
+// ---- Szakmánkénti nyitás (2026-12-15) ----
+import { checkCatGate, closedByMinimum, onlineCats as onlineCatsOf, openCatsIn } from '../lib/launch-cats';
+
+test('szakmánkénti nyitás: nyitott megyében a zárt szakterület nem kérhető személyesen', () => {
+  const s = { openCounties: ['Budapest'], closedCats: { Budapest: ['AUDITOR', 'LAWYER'] } };
+  assert.deepEqual(openCatsIn(s, 'Budapest'), ['ACCOUNTANT', 'TAX_ADVISOR']);
+  assert.deepEqual(openCatsIn(s, 'Pest'), []);
+  assert.deepEqual(checkCatGate(s, 'Budapest', ['ACCOUNTANT'], false), { ok: true });
+  const r = checkCatGate(s, 'Budapest', ['ACCOUNTANT', 'LAWYER'], false);
+  assert.equal(r.ok, false);
+  assert.ok(!r.ok && r.reason === 'cats' && r.cats.join() === 'LAWYER' && r.onlineWouldHelp === false);
+  // online sem segít, ha sehol nincs nyitva
+  assert.equal(checkCatGate(s, 'Budapest', ['LAWYER'], true).ok, false);
+});
+
+test('szakmánkénti nyitás: online kérés megy, ha a szakterület máshol nyitva van', () => {
+  const s = { openCounties: ['Budapest', 'Baranya'], closedCats: { Budapest: ['LAWYER'] } };
+  assert.deepEqual(onlineCatsOf(s), ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR', 'LAWYER']);
+  const r = checkCatGate(s, 'Budapest', ['LAWYER'], false);
+  assert.ok(!r.ok && r.reason === 'cats' && r.onlineWouldHelp === true);
+  assert.equal(checkCatGate(s, 'Budapest', ['LAWYER'], true).ok, true);
+  // zárt megyéből: személyesen nem, online igen
+  const z = checkCatGate(s, 'Pest', ['ACCOUNTANT'], false);
+  assert.ok(!z.ok && z.reason === 'county');
+  assert.equal(checkCatGate(s, 'Pest', ['ACCOUNTANT'], true).ok, true);
+});
+
+test('szakmánkénti nyitás: megnyitáskor a minimum alatti szakterületek zárva maradnak', () => {
+  assert.deepEqual(closedByMinimum([
+    { cat: 'ACCOUNTANT', count: 9, min: 9 }, { cat: 'TAX_ADVISOR', count: 4, min: 3 },
+    { cat: 'AUDITOR', count: 1, min: 3 }, { cat: 'LAWYER', count: 0, min: 6 },
+  ]), ['AUDITOR', 'LAWYER']);
+});

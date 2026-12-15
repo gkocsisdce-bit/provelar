@@ -221,10 +221,28 @@ function PrivacyNote() {
   );
 }
 
-export function SmartForm({ launchCounty, invite, onlineOnly }: { launchCounty?: string; invite?: string; onlineOnly?: boolean } = {}) {
+export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCats, onWaitlist }: {
+  launchCounty?: string;
+  invite?: string;
+  onlineOnly?: boolean;
+  /** Szakmánkénti nyitás: a megyében (személyesen is) kérhető szakterületek. Hiányzik = mind. */
+  hereCats?: string[];
+  /** Online kérhető szakterületek (máshol nyitva vannak). Hiányzik = mind. */
+  onlineCats?: string[];
+  /** Feliratkozás a még zárt szakterületekre. */
+  onWaitlist?: () => void;
+} = {}) {
   const router = useRouter();
   const [step, setStep] = useState(1);
   const [form, setForm] = useState<FormData>(defaultForm);
+  const catHere = (c: string) => !hereCats || hereCats.includes(c);
+  const catOnline = (c: string) => !onlineCats || onlineCats.includes(c);
+  const catAllowed = (c: string) => (onlineOnly ? catOnline(c) : catHere(c) || catOnline(c));
+  // Ha valamelyik választott szakterület a megyében még csak online kérhető, az egész kérés online megy.
+  const forceOnline = !!onlineOnly || form.categories.some((c: string) => !catHere(c));
+  useEffect(() => {
+    if (forceOnline && form.remoteAccepted === 'in_person') setForm((p: FormData) => ({ ...p, remoteAccepted: 'online' }));
+  }, [forceOnline, form.remoteAccepted]);
   const [loading, setLoading] = useState(false);
   const [mounted, setMounted] = useState(false);
   const { data: session } = useSession() || {};
@@ -502,7 +520,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly }: { launchCounty?:
       && (form.retroactive !== 'yes' || form.retroactiveFrom.trim() !== ''));
     switch (currentKey) {
       case 'entity': return form.entityType !== '';
-      case 'category': return form.categories.length > 0 && form.formMode !== '';
+      case 'category': return form.categories.length > 0 && form.categories.every(catAllowed) && form.formMode !== '';
       case 'clientType': return form.clientType !== '';
       case 'cooperation': return feeBranches.every((b) => (form.coopByBranch?.[b] ?? '') !== '' && (b === 'AUDITOR' || (form.feeByBranch?.[b] ?? '') !== ''));
       case 'geo': {
@@ -556,7 +574,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly }: { launchCounty?:
     const reqRes = await fetch('/api/service-requests', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, ...(onlineOnly ? { remoteAccepted: 'online' } : {}), launchCounty, invite }),
+      body: JSON.stringify({ ...form, ...(forceOnline ? { remoteAccepted: 'online' } : {}), launchCounty, invite }),
     });
     const reqData = await reqRes.json();
     if (!reqRes.ok) {
@@ -777,24 +795,42 @@ export function SmartForm({ launchCounty, invite, onlineOnly }: { launchCounty?:
       <div className="space-y-4">
         <Label className="text-base font-semibold">Milyen szakértőt keres? (több is választható)</Label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          {(form.entityType === 'INDIVIDUAL' ? CATEGORIES.filter((c) => c.id !== 'AUDITOR') : CATEGORIES).map((cat) => (
-            <div
-              key={cat.id}
-              className={`p-4 rounded-lg border-2 cursor-pointer transition-all ${
-                form.categories.includes(cat.id)
-                  ? 'border-primary bg-primary/5'
-                  : 'border-border hover:border-primary/50'
-              }`}
-              onClick={() => toggleCategory(cat.id)}
-            >
-              <div className="flex items-center gap-2">
-                <Checkbox checked={form.categories.includes(cat.id)} />
-                <span className="font-medium">{cat.label}</span>
+          {(form.entityType === 'INDIVIDUAL' ? CATEGORIES.filter((c) => c.id !== 'AUDITOR') : CATEGORIES).map((cat) => {
+            const allowed = catAllowed(cat.id);
+            const selected = form.categories.includes(cat.id);
+            return (
+              <div
+                key={cat.id}
+                className={`p-4 rounded-lg border-2 transition-all ${
+                  !allowed && !selected
+                    ? 'border-dashed border-border opacity-60'
+                    : selected
+                      ? `cursor-pointer ${allowed ? 'border-primary bg-primary/5' : 'border-destructive bg-destructive/5'}`
+                      : 'cursor-pointer border-border hover:border-primary/50'
+                }`}
+                onClick={() => (allowed || selected) && toggleCategory(cat.id)}
+                aria-disabled={!allowed}
+              >
+                <div className="flex items-center gap-2">
+                  <Checkbox checked={selected} disabled={!allowed && !selected} />
+                  <span className="font-medium">{cat.label}</span>
+                </div>
+                <p className="text-sm text-muted-foreground mt-1">{cat.description}</p>
+                {!allowed ? (
+                  <p className="mt-1 text-xs font-medium text-muted-foreground">Ebben a megyében hamarosan indul.</p>
+                ) : !onlineOnly && !catHere(cat.id) ? (
+                  <p className="mt-1 text-xs font-medium text-muted-foreground">Ebben a megyében egyelőre csak online együttműködéssel kérhető.</p>
+                ) : null}
               </div>
-              <p className="text-sm text-muted-foreground mt-1">{cat.description}</p>
-            </div>
-          ))}
+            );
+          })}
         </div>
+        {(form.entityType === 'INDIVIDUAL' ? CATEGORIES.filter((c) => c.id !== 'AUDITOR') : CATEGORIES).some((c) => !catAllowed(c.id)) && onWaitlist && (
+          <p className="text-sm text-muted-foreground">
+            Olyan szakértőt keres, akire itt még nem kérhet ajánlatot?{' '}
+            <button type="button" onClick={onWaitlist} className="text-foreground underline underline-offset-4">Értesítést kérek, amikor elindul</button>
+          </p>
+        )}
         {hasAccountant && hasTax && (
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 mt-4">
             Könyvelést és adótanácsadást együtt jelölt be. Erre a megkeresésre ajánlatot
@@ -893,16 +929,18 @@ export function SmartForm({ launchCounty, invite, onlineOnly }: { launchCounty?:
               <RadioGroupItem value="online" id="remote-online" />
               <Label htmlFor="remote-online">Online</Label>
             </div>
-            {!onlineOnly && (
+            {!forceOnline && (
               <div className="flex items-center space-x-2">
                 <RadioGroupItem value="in_person" id="remote-inperson" />
                 <Label htmlFor="remote-inperson">Személyes</Label>
               </div>
             )}
           </RadioGroup>
-          {onlineOnly && (
+          {forceOnline && (
             <p className="mt-2 text-xs text-muted-foreground">
-              Az Ön megyéjében a személyes együttműködés még nem indult el, ezért most online együttműködéssel kérhet ajánlatot.
+              {onlineOnly
+                ? 'Az Ön megyéjében a személyes együttműködés még nem indult el, ezért most online együttműködéssel kérhet ajánlatot.'
+                : 'A választott szakterületek egyikén az Ön megyéjében a személyes együttműködés még nem indult el, ezért most online együttműködéssel kérhet ajánlatot.'}
             </p>
           )}
         </div>

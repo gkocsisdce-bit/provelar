@@ -38,7 +38,7 @@ export default async function ServiceRequestPage({ searchParams }: { searchParam
             gated ? (
               <>
                 <PortalStatus openCount={launch.openCounties.length} allCount={ALL_COUNTIES.length} className="mb-6" />
-                <LaunchGate counties={ALL_COUNTIES} openCounties={launch.openCounties} />
+                <LaunchGate counties={ALL_COUNTIES} openCounties={launch.openCounties} closedCats={launch.closedCats} />
               </>
             ) : (
               <SmartForm invite={inviteOk ? meghivo : undefined} />

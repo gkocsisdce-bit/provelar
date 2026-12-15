@@ -21,6 +21,8 @@ type CountyRow = {
   byCat: Record<string, number>;
   waiting: number;
   target: CountyTargetStatus;
+  /** Nyitott megyében a zárt szakterületek; zárt megyében ami megnyitáskor zárva maradna. */
+  closedCats: string[];
 };
 type Snapshot = {
   allOpen: boolean;
@@ -96,7 +98,9 @@ function TargetsEditor({ targets, busy, onSave }: { targets: LaunchTargets; busy
   );
 }
 
-type Pending = { action: 'open' | 'openAll' | 'close'; counties: string[] } | null;
+type Pending = { action: 'open' | 'openAll' | 'close'; counties: string[] } | { action: 'cat'; counties: string[]; category: string; open: boolean } | null;
+
+const CAT_LOWER: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adótanácsadó', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
 
 function LawyerSubAreasNotice() {
   const [info, setInfo] = useState<{ notSet: number; toNotify: number } | null>(null);
@@ -235,12 +239,28 @@ export function AdminLaunch() {
                     <TableCell className="text-right font-medium">{c.local}</TableCell>
                     <TableCell className="whitespace-nowrap text-xs tabular-nums">
                       <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
-                        {c.target.cats.map((x) => (
-                          <span key={x.cat} className={x.count >= x.goal ? 'text-emerald-700' : x.count >= x.min ? 'text-amber-700' : 'text-destructive'}>
-                            {CAT_SHORT[x.cat]}: <strong>{x.count}</strong> / {x.min} / {x.goal}
-                          </span>
-                        ))}
+                        {c.target.cats.map((x) => {
+                          const closed = c.closedCats.includes(x.cat);
+                          return (
+                            <span key={x.cat} className={x.count >= x.goal ? 'text-emerald-700' : x.count >= x.min ? 'text-amber-700' : 'text-destructive'}>
+                              {c.open ? (
+                                <button
+                                  type="button"
+                                  onClick={() => setPending({ action: 'cat', counties: [c.county], category: x.cat, open: closed })}
+                                  className={`mr-1 rounded border px-1 text-[10px] font-semibold ${closed ? 'border-muted-foreground/40 text-muted-foreground' : 'border-emerald-600 text-emerald-700'}`}
+                                  title={closed ? 'Zárva – kattintson a megnyitáshoz' : 'Nyitva – kattintson a lezáráshoz'}
+                                >
+                                  {closed ? 'zárva' : 'nyitva'}
+                                </button>
+                              ) : null}
+                              {CAT_SHORT[x.cat]}: <strong>{x.count}</strong> / {x.min} / {x.goal}
+                            </span>
+                          );
+                        })}
                       </div>
+                      {!c.open && c.closedCats.length > 0 && c.closedCats.length < 4 && (
+                        <div className="mt-1 text-[11px] text-muted-foreground">Megnyitáskor zárva marad: {c.closedCats.map((k) => CAT_LOWER[k]).join(', ')}</div>
+                      )}
                     </TableCell>
                     <TableCell className="min-w-[220px] max-w-[280px]"><LevelBadge t={c.target} /></TableCell>
                     <TableCell className="text-right text-muted-foreground">{c.nationalOnly}</TableCell>
@@ -332,17 +352,34 @@ export function AdminLaunch() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle>
-              {pending?.action === 'close' ? `Visszazárás: ${pending.counties[0]}` : pending?.action === 'openAll' ? 'Országos megnyitás' : `Megnyitás: ${pending?.counties[0]}`}
+              {pending?.action === 'cat'
+                ? `${pending.open ? 'Megnyitás' : 'Lezárás'}: ${pending.counties[0]} – ${CAT_LOWER[pending.category]}`
+                : pending?.action === 'close' ? `Visszazárás: ${pending.counties[0]}` : pending?.action === 'openAll' ? 'Országos megnyitás' : `Megnyitás: ${pending?.counties[0]}`}
             </DialogTitle>
             <DialogDescription asChild>
               <div className="space-y-2 text-sm">
-                {pending?.action === 'close' ? (
+                {pending?.action === 'cat' ? (
+                  pending.open ? (
+                    <>
+                      <p>Ebben a megyében mostantól {CAT_LOWER[pending.category]} szakterületre is lehet személyesen ajánlatot kérni.</p>
+                      <p>Értesítést kapnak az itt feliratkozottak, akik ezt a szakterületet jelölték, és az érintett jóváhagyott szolgáltatók. A levelek nem vonhatók vissza.</p>
+                    </>
+                  ) : (
+                    <p>Ebben a megyében az új ügyfelek erre a szakterületre ismét csak feliratkozhatnak (online kérés akkor mehet, ha máshol nyitva van). A már feladott kérések futnak tovább. Értesítést nem küldünk.</p>
+                  )
+                ) : pending?.action === 'close' ? (
                   <p>Az új ügyfelek itt ismét csak feliratkozhatnak. A már feladott kérések futnak tovább. Értesítést nem küldünk.</p>
                 ) : (
                   <>
                     <p>
-                      Az ügyfelek {pending?.action === 'openAll' ? 'az összes még zárt megyében' : 'ebben a megyében'} azonnal kérhetnek ajánlatot.
+                      Az ügyfelek {pending?.action === 'openAll' ? 'az összes még zárt megyében, minden szakterületen' : 'ebben a megyében'} azonnal kérhetnek ajánlatot.
                     </p>
+                    {pending?.action === 'open' && pendingRows[0]?.closedCats.length > 0 && (
+                      <p>
+                        Zárva marad (minimum alatt): <strong>{pendingRows[0].closedCats.map((k) => CAT_LOWER[k]).join(', ')}</strong>. Ezeket később a táblázatban
+                        egyenként megnyithatja.
+                      </p>
+                    )}
                     <p>
                       Értesítést kap: <strong>{pendingWaiting} feliratkozó</strong>, valamint minden jóváhagyott szolgáltató, akinek a működési
                       területét érinti a megnyitás. A levelek a következő percekben mennek ki.
@@ -355,8 +392,16 @@ export function AdminLaunch() {
           </DialogHeader>
           <DialogFooter className="gap-2">
             <Button variant="outline" onClick={() => setPending(null)}>Mégse</Button>
-            <Button disabled={busy} onClick={() => pending && run({ action: pending.action, counties: pending.counties })}>
-              {pending?.action === 'close' ? 'Visszazárás' : 'Megnyitás és értesítés'}
+            <Button
+              disabled={busy}
+              onClick={() =>
+                pending &&
+                run(pending.action === 'cat'
+                  ? { action: 'setCategory', county: pending.counties[0], category: pending.category, open: pending.open }
+                  : { action: pending.action, counties: pending.counties })
+              }
+            >
+              {pending?.action === 'close' || (pending?.action === 'cat' && !pending.open) ? 'Lezárás' : 'Megnyitás és értesítés'}
             </Button>
           </DialogFooter>
         </DialogContent>

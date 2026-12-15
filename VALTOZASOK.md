@@ -257,3 +257,10 @@
 - Vastagabb gyűrűs változat mindegyikből (*-bold.svg): a gyűrű mért vastagságprofilja 1,8-szorosra növelve, az elvékonyodó végek és a rések megtartásával.
 - Kis méretben a vastag változat: fejléc, alkalmazásikonok (icon-192/512, apple-touch-icon-v3), e-mail-logó. Böngészőfül-ikon: favicon-v4 (új név a gyorsítótár miatt), og-image újragenerálva.
 - Generátor: deploy/design/logo-build.py (forrás: deploy/design/src/).
+
+## 2026-12-15 – Szakmánkénti nyitás (Gábor döntése)
+- Nyitott megyén belül szakterületenként dől el, hogy lehet-e ajánlatot kérni (LaunchCounty.closedCategories, új oszlop).
+- Megyei megnyitáskor a minimum alatti szakterületek automatikusan zárva maradnak; az adminban a táblázatban szakterületenként egy kattintással nyithatók/zárhatók. Az országos megnyitás mindent megnyit.
+- Szakterület megnyitásakor értesítést kapnak az ott feliratkozottak, akik ezt a szakterületet jelölték, és az érintett szolgáltatók. Megyei megnyitáskor csak azok a feliratkozók kapnak levelet, akiknek a választott szakterülete (vagy ha nem választottak, bármelyik) nyitva van.
+- Ügyfél: a zárt szakterület az űrlapon „hamarosan indul” jelzéssel nem választható; ha máshol nyitva van, online együttműködéssel kérhető (ilyenkor az egész kérés online megy). Feliratkozás a zárt szakterületekre az űrlapról.
+- Szerveroldali ellenőrzés ugyanerre (lib/launch-cats.ts, tesztekkel).

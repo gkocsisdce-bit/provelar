@@ -609,9 +609,11 @@ model AppSetting {
 
 // Megyénkénti indulás: azok a megyék, ahol az ügyfelek már ajánlatot kérhetnek.
 model LaunchCounty {
-  county   String   @id
-  openedAt DateTime @default(now())
-  openedBy String?
+  county           String   @id
+  openedAt         DateTime @default(now())
+  openedBy         String?
+  // Szakmánkénti nyitás: a megyén belül még zárt szakterületek (üres = mind nyitva).
+  closedCategories String[] @default([])
 }
 
 // Indulás előtti feliratkozók („értesítsenek, ha ajánlatot kérhetek”).

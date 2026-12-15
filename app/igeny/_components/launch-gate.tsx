@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { CATEGORIES } from '@/lib/constants';
 import { SmartForm } from './smart-form';
+import { catListText, onlineCats as onlineCatsOf, openCatsIn } from '@/lib/launch-cats';
 
 const KEY = 'pv_launch_county';
 
@@ -18,10 +19,15 @@ const KEY = 'pv_launch_county';
  * Indulási kapu: amíg nem minden megye nyitott, az ügyfél előbb megadja a megyéjét.
  * Nyitott megyében jön az ajánlatkérő űrlap, zárt megyében a feliratkozás az értesítésre.
  */
-export function LaunchGate({ counties, openCounties }: { counties: string[]; openCounties: string[] }) {
+export function LaunchGate({ counties, openCounties, closedCats = {} }: { counties: string[]; openCounties: string[]; closedCats?: Record<string, string[]> }) {
   const [county, setCounty] = useState('');
   const [confirmed, setConfirmed] = useState(false);
   const [onlineMode, setOnlineMode] = useState(false);
+  const [waitlistMode, setWaitlistMode] = useState(false);
+  const gate = { openCounties, closedCats };
+  const hereCats = county ? openCatsIn(gate, county) : [];
+  const onlineCats = onlineCatsOf(gate);
+  const closedHere = closedCats[county] ?? [];
 
   // Oldalfrissítés után ne kelljen újra kiválasztani.
   useEffect(() => {
@@ -44,16 +50,26 @@ export function LaunchGate({ counties, openCounties }: { counties: string[]; ope
   const change = () => {
     try { sessionStorage.removeItem(KEY); } catch { /* ignore */ }
     setConfirmed(false);
+    setWaitlistMode(false);
   };
 
-  if (confirmed && openCounties.includes(county)) {
+  if (confirmed && waitlistMode) {
+    return <WaitlistForm county={county} onChange={change} closedHere={closedHere} onBack={() => setWaitlistMode(false)} />;
+  }
+
+  if (confirmed && hereCats.length > 0) {
     return (
       <div className="space-y-3">
         <p className="text-sm text-muted-foreground">
           Megye: <strong className="text-foreground">{county}</strong>{' '}
           <button type="button" onClick={change} className="underline underline-offset-4 hover:text-foreground">módosítás</button>
         </p>
-        <SmartForm launchCounty={county} />
+        <SmartForm
+          launchCounty={county}
+          hereCats={closedHere.length ? hereCats : undefined}
+          onlineCats={closedHere.length ? onlineCats : undefined}
+          onWaitlist={closedHere.length ? () => setWaitlistMode(true) : undefined}
+        />
       </div>
     );
   }
@@ -65,7 +81,7 @@ export function LaunchGate({ counties, openCounties }: { counties: string[]; ope
           Megye: <strong className="text-foreground">{county}</strong> · online együttműködés{' '}
           <button type="button" onClick={() => { setOnlineMode(false); change(); }} className="underline underline-offset-4 hover:text-foreground">módosítás</button>
         </p>
-        <SmartForm launchCounty={county} onlineOnly />
+        <SmartForm launchCounty={county} onlineOnly onlineCats={onlineCats} />
       </div>
     );
   }
@@ -99,9 +115,17 @@ export function LaunchGate({ counties, openCounties }: { counties: string[]; ope
   );
 }
 
-function WaitlistForm({ county, onChange, onOnline }: { county: string; onChange: () => void; onOnline?: () => void }) {
+function WaitlistForm({ county, onChange, onOnline, closedHere, onBack }: {
+  county: string;
+  onChange: () => void;
+  onOnline?: () => void;
+  /** Nyitott megyében: a még zárt szakterületek (ezekre iratkozik fel). */
+  closedHere?: string[];
+  onBack?: () => void;
+}) {
   const [email, setEmail] = useState('');
-  const [cats, setCats] = useState<string[]>([]);
+  const [cats, setCats] = useState<string[]>(closedHere?.length === 1 ? closedHere : []);
+  const partial = !!closedHere?.length;
   const [consent, setConsent] = useState(false);
   const [website, setWebsite] = useState(''); // rejtett mező (robotszűrő)
   const [busy, setBusy] = useState(false);
@@ -114,6 +138,7 @@ function WaitlistForm({ county, onChange, onOnline }: { county: string; onChange
     e.preventDefault();
     setError('');
     if (!consent) { setError('Kérjük, jelölje be, hogy értesítést kér.'); return; }
+    if (partial && !cats.length) { setError('Kérjük, jelölje be, melyik szakterületre kér értesítést.'); return; }
     setBusy(true);
     try {
       const r = await fetch('/api/waitlist', {
@@ -137,7 +162,7 @@ function WaitlistForm({ county, onChange, onOnline }: { county: string; onChange
         <CardHeader>
           <CardTitle className="font-display text-2xl">Köszönjük, feliratkozott</CardTitle>
           <CardDescription>
-            Amint {countyLabel(county)} területén is kérhet ajánlatot, egyetlen levélben értesítjük. A feliratkozásról visszaigazoló levelet küldtünk.
+            Amint {countyLabel(county)} területén {partial ? 'a választott szakterületen ' : ''}is kérhet ajánlatot, egyetlen levélben értesítjük. A feliratkozásról visszaigazoló levelet küldtünk.
           </CardDescription>
         </CardHeader>
       </Card>
@@ -150,12 +175,18 @@ function WaitlistForm({ county, onChange, onOnline }: { county: string; onChange
         <CardTitle className="font-display text-2xl">Hamarosan indul: {countyLabel(county)}</CardTitle>
         <CardDescription className="space-y-2">
           <span className="block">
-            {countyLabel(county)} területén most csatlakoznak az ellenőrzött szakemberek. Azt szeretnénk, hogy kérésére valóban több ajánlat közül
-            választhasson, ezért az ajánlatkérést itt akkor indítjuk el, amikor elegendő szakember csatlakozott.
+            {partial
+              ? `${countyLabel(county)} területén ezekre a szakterületekre most csatlakoznak az ellenőrzött szakemberek: ${catListText(closedHere!)}. `
+              : `${countyLabel(county)} területén most csatlakoznak az ellenőrzött szakemberek. `}
+            Azt szeretnénk, hogy kérésére valóban több ajánlat közül választhasson, ezért az ajánlatkérést {partial ? 'ezeken a területeken' : 'itt'} akkor
+            indítjuk el, amikor elegendő szakember csatlakozott.
           </span>
           <span className="block">Ha megadja e-mail-címét, értesítjük, amint ajánlatot kérhet.</span>
         </CardDescription>
         <p className="text-sm">
+          {onBack && (
+            <button type="button" onClick={onBack} className="mr-4 text-muted-foreground underline underline-offset-4 hover:text-foreground">Vissza az ajánlatkéréshez</button>
+          )}
           <button type="button" onClick={onChange} className="text-muted-foreground underline underline-offset-4 hover:text-foreground">Másik megyét választok</button>
         </p>
       </CardHeader>
@@ -176,9 +207,9 @@ function WaitlistForm({ county, onChange, onOnline }: { county: string; onChange
             <Input id="wl-email" type="email" required value={email} onChange={(e: any) => setEmail(e.target.value)} placeholder="pelda@email.hu" className="mt-1" autoComplete="email" />
           </div>
           <fieldset>
-            <legend className="text-sm font-medium">Milyen szakértőre lesz szüksége? <span className="font-normal text-muted-foreground">(nem kötelező)</span></legend>
+            <legend className="text-sm font-medium">Milyen szakértőre lesz szüksége? {partial ? '*' : <span className="font-normal text-muted-foreground">(nem kötelező)</span>}</legend>
             <div className="mt-2 grid grid-cols-1 gap-2 min-[400px]:grid-cols-2">
-              {CATEGORIES.map((c) => (
+              {CATEGORIES.filter((c) => !partial || closedHere!.includes(c.id)).map((c) => (
                 <label key={c.id} className="flex min-h-[44px] cursor-pointer items-center gap-2 rounded border px-3 text-sm">
                   <Checkbox checked={cats.includes(c.id)} onCheckedChange={() => toggle(c.id)} />
                   {c.label}
