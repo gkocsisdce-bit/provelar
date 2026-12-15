@@ -289,7 +289,7 @@
 - A görgetéskor összemenő fejléc egyetlen küszöbnél (24 px) oda-vissza váltott, mert a 16 px-es méretváltozás visszalökte a görgetést. Most hiszterézissel: 40 px felett megy össze, 8 px alatt nő vissza.
 
 ## 2026-12-15 – Helyi tudnivalók a helyi aloldalakon
-- Minden helyi aloldalon új „Helyi tudnivalók” blokk: a megye vállalkozásszáma (KSH, 2025.12.31.), az illetékes NAV-igazgatóság, illetve az ügyvédi és könyvvizsgálói oldalakon a törvényszék és a cégbíróság. A szövegek a `lib/seo-local.ts`-ben vannak (Gábor jóváhagyta). A 2026.10.01-i névváltozás szerint „megye” szerepel, „vármegye” nem.
+- Minden helyi aloldalon új „Helyi tudnivalók” blokk: a megye nyilvántartott vállalkozásainak és ebből a társas vállalkozásoknak a száma (KSH, 2025.12.31.), az illetékes NAV-igazgatóság, illetve az ügyvédi és könyvvizsgálói oldalakon a törvényszék és a cégbíróság. A szövegek a `lib/seo-local.ts`-ben vannak (Gábor jóváhagyta). A 2026.10.01-i névváltozás szerint „megye” szerepel, „vármegye” nem.
 - Élő portáladat: ha legalább 3 ellenőrzött szakember fogad kérést a megyéből, az oldal kiírja a számukat és hogy közülük hányan helyiek (`lib/seo-live.ts`).
 
 ## 2026-12-15 – Szakmai cikkek rovat
