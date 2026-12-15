@@ -90,7 +90,7 @@ test('Régi, megyés kérés: a székhely megyéje dönt, országos szolgáltat�
 
 test('Díjak és hónap', () => {
   // Listaár, illetve alapítói ár a díjmentes időszak kezdetétől 3 évig.
-  assert.equal(priceNetFor('ACCOUNTANT'), 3900);
+  assert.equal(priceNetFor('ACCOUNTANT'), 4900);
   assert.equal(priceNetFor('LAWYER'), 18900);
   const f = { isFounder: true, subscription: { trialStartedAt: new Date('2027-01-10T10:00:00Z') } };
   assert.equal(priceNetFor('ACCOUNTANT', f, new Date('2029-12-31T10:00:00Z')), 2900);

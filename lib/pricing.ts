@@ -11,7 +11,7 @@
 // Listaár és alapítói ár szakterületenként (Gábor, 2026-12-14). Nincs nyilvános díjtábla: a szolgáltató a regisztrációban
 // a választott szakterületei mellett, és a vezérlőpulton látja a díjait.
 export const LIST_PRICE_NET: Record<string, number> = {
-  ACCOUNTANT: 3900,
+  ACCOUNTANT: 4900, // Gábor, 2026-12-16 (korábban 3 900)
   TAX_ADVISOR: 9900,
   AUDITOR: 14900,
   LAWYER: 18900,

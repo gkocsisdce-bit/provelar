@@ -321,3 +321,6 @@
 - Megbízás típusa könyvvizsgálónál: „Éves beszámoló könyvvizsgálata (folyamatos)”, „Konszolidált beszámoló könyvvizsgálata (folyamatos)”, „Eseti megbízás”, „Nem tudom még”.
 - Új eseti szolgáltatások: tőkeemelés/tőkeleszállítás/közbenső mérleg, devizára vagy IFRS-re történő átállás, fenntarthatósági (ESG-) jelentés hitelesítése; a pályázati tétel „Pályázati elszámolás, EU-s támogatás auditja” lett. A konszolidált beszámoló a folyamatos megbízások közé került.
 - A szakemberek fókuszterületei közé is bekerült a deviza/IFRS-átállás, a tőkeváltozás és az ESG-hitelesítés.
+
+## 2026-12-16 – Könyvelői listaár
+- A könyvelői listaár 4 900 Ft + ÁFA aktív hónaponként (korábban 3 900 Ft). Az alapítói ár marad 2 900 Ft.
