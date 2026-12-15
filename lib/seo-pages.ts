@@ -52,7 +52,7 @@ export const SEO_PROFESSIONS: SeoProfession[] = [
       { q: 'Mikor érdemes adótanácsadót megbízni?', a: 'Jellemzően akkor, ha adótervezésre vagy jogszerű adóoptimalizálásra van szüksége, vállalkozást indít vagy alakít át, ingatlan- vagy cégügyletet tervez, kapcsolt vállalkozások közötti ügyletei vannak (transzferár-kérdések), külföldi jövedelme van, illetve NAV-ellenőrzés előtt vagy alatt. Minél korábban kér tanácsot, annál több lehetőség marad a jó megoldásra.' },
       { q: 'Képviselhet-e az adótanácsadó a NAV előtt?', a: 'Igen, a nyilvántartásba vett adótanácsadó, adószakértő, okleveles adószakértő és adójogi szakjogász meghatalmazás alapján képviselheti Önt az adóhatóság előtt.' },
       { q: 'Magánszemélyként is kérhetek ajánlatot?', a: 'Igen. Az ajánlatkérés elején megadhatja, hogy magánszemélyként vagy vállalkozásként keres szakértőt.' },
-      { q: 'Mennyibe kerül egy adótanácsadó?', a: 'Az ügy összetettségétől függ: van, aki óradíjjal, van, aki fix díjjal dolgozik. Az ajánlatokban a szakemberek megadják a díjukat, így össze tudja hasonlítani őket.' },
+      { q: 'Mennyibe kerül egy adótanácsadó?', a: 'A díjat főként az befolyásolja, hogy magánszemély vagy vállalkozás kéri, mennyire összetett az adókérdés, mekkora az ügylet értéke és az adókockázat, kell-e speciális szakértelem (például külföldi jövedelem, kriptoeszközök, ingatlan), valamint a feladat időigénye és sürgőssége. Számít az is, hogy egyszeri tanácsról vagy tartós megbízásról van szó: van, aki óradíjjal, van, aki fix díjjal dolgozik. Az ajánlatokban a szakemberek megadják a díjukat, így össze tudja hasonlítani őket.' },
     ],
   },
   {
