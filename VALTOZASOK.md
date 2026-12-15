@@ -298,3 +298,4 @@
 - A „tervezet” státuszú cikk csak a tesztkörnyezetben látszik (sárga csíkkal, noindex); élesben és a sitemapben csak a „validalt” jelenik meg.
 - Láblécben „Szakmai cikkek”; a helyi aloldalak alján „Olvasnivaló” a szakterület cikkeivel.
 - Első 11 cikk tervezetként, validálásra.
+- Gábor átírta és validálta: „Mikor kell adótanácsadó, és mikor elég a könyvelő?” (élesben is megjelenik). Cikkoldal: „Olvasási idő: X perc”, új ajánlatkérő-doboz szöveg, pontosított jogi megjegyzés.

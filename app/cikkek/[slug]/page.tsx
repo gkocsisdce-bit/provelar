@@ -59,7 +59,7 @@ export default async function Page({ params }: Props) {
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold leading-tight [hyphens:manual] sm:text-4xl">{a.title}</h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          {author}{a.updated && <> · Frissítve: {huDate(a.updated)}</>} · {a.minutes} perc olvasás
+          {author}{a.updated && <> · Frissítve: {huDate(a.updated)}</>} · Olvasási idő: {a.minutes} perc
         </p>
         <div className="mt-8">
           <MarkdownLite source={a.body} />
@@ -69,7 +69,7 @@ export default async function Page({ params }: Props) {
           <div className="mt-12 rounded-lg border border-gold/40 bg-card p-6 text-center">
             <p className="font-display text-xl font-semibold">{prof.nameAcc} keres?</p>
             <p className="mx-auto mt-2 max-w-md text-sm text-muted-foreground">
-              Írja le, mire van szüksége, és a kéréséhez leginkább illő, ellenőrzött {prof.plural} küldenek Önnek ajánlatot. Díjmentes, és semmire nem kötelez.
+              Adja meg a részleteket, és a kéréséhez leginkább illő, ellenőrzött {prof.plural} elküldik személyre szabott ajánlatukat. Díjmentes, és semmire nem kötelez.
             </p>
             <Link href={`/igeny?szakterulet=${prof.slug}`} className="mt-5 inline-block">
               <Button variant="gold" size="lg">Ajánlatot kérek <ChevronRight className="ml-1" /></Button>
@@ -78,7 +78,7 @@ export default async function Page({ params }: Props) {
         )}
 
         <p className="mt-10 text-xs leading-relaxed text-muted-foreground">
-          A cikk általános tájékoztatás, nem helyettesíti az egyedi helyzetére szabott szakmai tanácsot. A jogszabályok változhatnak; a cikket a frissítés dátumán érvényes szabályok szerint írtuk.
+          A cikk általános tájékoztatás, nem helyettesíti az Ön egyedi helyzetére szabott szakmai tanácsadást. A jogszabályok változhatnak; a cikket a frissítés dátumán érvényes szabályok szerint írtuk.
         </p>
 
         {related.length > 0 && (
