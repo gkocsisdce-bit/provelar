@@ -59,6 +59,7 @@ import {
 } from '@/lib/constants';
 
 const STORAGE_KEY = 'szakerto_igeny_form';
+const CATEGORY_BY_SLUG: Record<string, string> = { konyvelo: 'ACCOUNTANT', adotanacsado: 'TAX_ADVISOR', konyvvizsgalo: 'AUDITOR', ugyved: 'LAWYER' };
 
 interface FormData {
   entityType: string;
@@ -359,6 +360,11 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
       } else if (onlineOnly) {
         setForm({ ...defaultForm, remoteAccepted: 'online' });
       }
+    } catch { /* ignore */ }
+    // A kezdőlap szakterület-soráról érkezve (?szakterulet=konyvelo) az a szakterület előre be van jelölve.
+    try {
+      const pre = CATEGORY_BY_SLUG[new URLSearchParams(window.location.search).get('szakterulet') ?? ''];
+      if (pre) setForm((p: FormData) => (p.categories.includes(pre) ? p : { ...p, categories: [...p.categories, pre] }));
     } catch { /* ignore */ }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

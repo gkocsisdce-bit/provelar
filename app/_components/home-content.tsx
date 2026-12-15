@@ -14,11 +14,19 @@ import { HomeExamples } from './home-examples';
 const PROVIDER_IN_HERO = false;
 
 // A sorrend szándékos: a könyvelés ugyanazon a szigorú mércén, a többi szakterület mellett áll.
+// A nyitókép szakterület-sora: kattintásra az űrlap az adott szakterülettel előre bejelölve nyílik.
+const HERO_AREAS = [
+  { label: 'Könyvelő', slug: 'konyvelo' },
+  { label: 'Adótanácsadó', slug: 'adotanacsado' },
+  { label: 'Könyvvizsgáló', slug: 'konyvvizsgalo' },
+  { label: 'Ügyvéd', slug: 'ugyved' },
+];
+
 const AREAS = [
-  { title: 'Könyvvizsgálók', desc: 'Kötelező és önkéntes könyvvizsgálat, pénzügyi átvilágítás, apportértékelés.' },
-  { title: 'Adózási szakértők', desc: 'Adótervezés, NAV előtti képviselet, szakértői állásfoglalások, tranzakciók adózása.' },
-  { title: 'Ügyvédek', desc: 'Cégalapítás, szerződések, ingatlanjog, munkajog, peres és nemperes képviselet.' },
-  { title: 'Könyvelők', desc: 'Egyszeres és kettős könyvvitel, bérszámfejtés, bevallások, beszámolókészítés.' },
+  { title: 'Könyvvizsgálók', slug: 'konyvvizsgalo', desc: 'Kötelező és önkéntes könyvvizsgálat, pénzügyi átvilágítás, apportértékelés.' },
+  { title: 'Adózási szakértők', slug: 'adotanacsado', desc: 'Adótervezés, NAV előtti képviselet, szakértői állásfoglalások, tranzakciók adózása.' },
+  { title: 'Ügyvédek', slug: 'ugyved', desc: 'Cégalapítás, szerződések, ingatlanjog, munkajog, peres és nemperes képviselet.' },
+  { title: 'Könyvelők', slug: 'konyvelo', desc: 'Egyszeres és kettős könyvvitel, bérszámfejtés, bevallások, beszámolókészítés.' },
 ];
 
 const STEPS = [
@@ -80,11 +88,25 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
           <FadeIn>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="mx-auto mb-7 h-20 w-auto md:h-28" />
-            <h1 className="font-display text-4xl font-semibold leading-tight sm:text-5xl md:text-6xl">
+            <h1 className="font-display text-4xl font-semibold leading-tight [hyphens:manual] sm:text-5xl md:text-6xl">
               Találja meg a legjobb szakértőt
             </h1>
-            <p className="mx-auto mt-5 max-w-xl text-base text-[#F4F5EF]/80 sm:text-lg">
-              Könyvvizsgálók, adózási szakértők, ügyvédek és könyvelők – egy helyen, ellenőrzött minőségben.
+            {/* Szakterület-sor (Gábor, 2026-12-15): kiemelt, kattintható belépők. */}
+            <nav aria-label="Szakterületek" className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-y-2">
+              {HERO_AREAS.map((a, i) => (
+                <span key={a.slug} className="flex items-center">
+                  {i > 0 && <span aria-hidden className="mx-3 h-4 w-px bg-[#C79F57]/70 sm:mx-5" />}
+                  <Link
+                    href={`/igeny?szakterulet=${a.slug}`}
+                    className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-[#C79F57] underline-offset-[6px] hover:underline sm:text-base"
+                  >
+                    {a.label}
+                  </Link>
+                </span>
+              ))}
+            </nav>
+            <p className="mx-auto mt-5 max-w-xl text-base text-[#F4F5EF]/80 sm:text-lg [hyphens:manual]">
+              Egy helyen, ellenőrzött minőségben.
             </p>
           </FadeIn>
 
@@ -133,7 +155,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
             {AREAS.map((a, i) => (
               <Link
                 key={a.title}
-                href="/igeny"
+                href={`/igeny?szakterulet=${a.slug}`}
                 className={[
                   'group block border-border py-6 sm:px-8',
                   i > 0 ? 'border-t' : '',
