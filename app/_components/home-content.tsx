@@ -50,7 +50,7 @@ const TRUST = [
   },
   {
     title: 'Átlátható döntés',
-    desc: 'Az ajánlatokat egy helyen, egyértelmű díjakkal hasonlíthatja össze – semleges sorrendben, nem az érkezés szerint.',
+    desc: 'Az ajánlatokat egy helyen, egyértelmű díjakkal, azonos szerkezetben hasonlíthatja össze.',
   },
 ];
 
@@ -188,6 +188,23 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
               </div>
             ))}
           </div>
+          {/* Miben más – ügyfeleknek: név nélkül, csak igaz állításokkal (Gábor, 2026-12-15). */}
+          <div className="mt-14 rounded-lg border border-border bg-background p-6 md:p-8">
+            <h3 className="font-display text-2xl font-semibold">Miben más a ProVelar?</h3>
+            <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
+              {[
+                ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
+                ['Nem árasztják el megkeresésekkel', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
+                ['Közvetlenül a szakemberrel szerződik', 'Nem vagyunk közvetítő: a díjban és a feltételekben a szakemberrel közvetlenül állapodik meg, mi nem teszünk rá felárat.'],
+                ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás, csak az ajánlat számít.'],
+              ].map(([t, d]) => (
+                <li key={t}>
+                  <p className="font-semibold text-gold-text">{t}</p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{d}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </section>
 
@@ -220,7 +237,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                   desc: 'Fix előfizetés, megbízásonkénti díj és sikerdíj nélkül, tárgyszerű tájékoztatással. Ügyfelet nem kell hidegen megkeresnie: az igények Önhöz jönnek, és Ön dönti el, melyikre ad ajánlatot. A portál eszköz a szakmai megjelenéshez, nem ügyszerzés.',
                 },
               ].map((p) => (
-                <div key={p.title} className="border-t border-white/15 pt-5">
+                <div key={p.title} className="border-t border-gold/60 pt-5">
                   <h3 className="font-display text-xl font-semibold">{p.title}</h3>
                   <p className="mt-3 text-sm leading-relaxed text-[#F4F5EF]/75">{p.desc}</p>
                 </div>

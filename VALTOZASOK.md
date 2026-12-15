@@ -264,3 +264,8 @@
 - Szakterület megnyitásakor értesítést kapnak az ott feliratkozottak, akik ezt a szakterületet jelölték, és az érintett szolgáltatók. Megyei megnyitáskor csak azok a feliratkozók kapnak levelet, akiknek a választott szakterülete (vagy ha nem választottak, bármelyik) nyitva van.
 - Ügyfél: a zárt szakterület az űrlapon „hamarosan indul” jelzéssel nem választható; ha máshol nyitva van, online együttműködéssel kérhető (ilyenkor az egész kérés online megy). Feliratkozás a zárt szakterületekre az űrlapról.
 - Szerveroldali ellenőrzés ugyanerre (lib/launch-cats.ts, tesztekkel).
+
+## 2026-12-15 – Kezdőlap: „Miben más a ProVelar?” az ügyfeleknek
+- Új blokk a „Miért megbízható?” alatt: díjmentes az ügyfélnek, nem tömeges kiküldés, közvetlen szerződés felár nélkül, nincs megvásárolható első hely.
+- Az „Átlátható döntés” szövegéből kikerült a semleges sorrend (most az új blokkban szerepel).
+- A „Szakértőknek” rész négy pontja fölött vékony arany vonal.
