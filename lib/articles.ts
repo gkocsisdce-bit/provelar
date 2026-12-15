@@ -29,7 +29,15 @@ export function showDrafts(): boolean {
 
 function parse(file: string): Article | null {
   const raw = fs.readFileSync(path.join(DIR, file), 'utf8');
-  const { data, content } = matter(raw);
+  let parsed: matter.GrayMatterFile<string>;
+  try {
+    parsed = matter(raw);
+  } catch (e) {
+    // Egy hibás fejlécű cikk ne vigye magával a többit.
+    console.error(`[cikkek] hibás fejléc: ${file}`, e);
+    return null;
+  }
+  const { data, content } = parsed;
   if (!data.title || !data.szakterulet) return null;
   const words = content.split(/\s+/).filter(Boolean).length;
   const updated = data.frissitve instanceof Date ? data.frissitve.toISOString().slice(0, 10) : String(data.frissitve ?? '');

@@ -197,7 +197,8 @@ import { visibleArticles, publishedArticles } from '../lib/articles';
 
 test('cikkek: minden fájl beolvasható, érvényes szakterület, egyedi cím', () => {
   const all = visibleArticles();
-  assert.ok(all.length >= 11);
+  const files = require('fs').readdirSync('content/cikkek').filter((f: string) => f.endsWith('.md') && !f.startsWith('_'));
+  assert.equal(all.length, files.length, 'minden cikkfájl hibátlanul beolvasható');
   const profs = new Set(SEO_PROFESSIONS.map((p) => p.slug));
   for (const a of all) {
     assert.ok(profs.has(a.profession), `${a.slug}: ${a.profession}`);

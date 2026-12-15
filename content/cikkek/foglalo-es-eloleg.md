@@ -1,6 +1,6 @@
 ---
 title: "Foglaló és előleg ingatlanvásárlásnál: mi a különbség?"
-description: A foglaló és az előleg nem ugyanaz: ha a vétel meghiúsul, egészen más a következménye. Mutatjuk a különbséget, és mire figyeljen a szerződésben.
+description: "A foglaló és az előleg nem ugyanaz: ha a vétel meghiúsul, egészen más a következménye. Mutatjuk a különbséget, és mire figyeljen a szerződésben."
 szakterulet: ugyved
 statusz: tervezet
 frissitve: 2026-12-15
