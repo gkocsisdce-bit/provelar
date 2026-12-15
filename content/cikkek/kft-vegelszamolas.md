@@ -36,4 +36,4 @@ Ha a cégnek van vagyona, a vagyonfelosztás adókövetkezményeit is érdemes e
 
 ## Kérjen ajánlatot
 
-A végelszámoláshoz ügyvéd és könyvelő is kell. A ProVelaron egy kérésben mindkettőtől kérhet ajánlatot, és a kéréshez leginkább illő, ellenőrzött szakemberek konkrét díjjal válaszolnak.
+A végelszámoláshoz ügyvéd és könyvelő is kell. A Provelaron egy kérésben mindkettőtől kérhet ajánlatot, és a kéréshez leginkább illő, ellenőrzött szakemberek konkrét díjjal válaszolnak.

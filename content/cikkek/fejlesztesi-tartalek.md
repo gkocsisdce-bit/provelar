@@ -41,4 +41,4 @@ Ha a cég a határidőig nem valósítja meg a beruházást, a fel nem használt
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

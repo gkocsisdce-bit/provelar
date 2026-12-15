@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar TESZTKÖRNYEZET – ütemezett feladatok 5 percenként
+Description=Provelar TESZTKÖRNYEZET – ütemezett feladatok 5 percenként
 
 [Timer]
 OnBootSec=4min

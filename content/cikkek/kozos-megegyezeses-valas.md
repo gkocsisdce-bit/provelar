@@ -33,4 +33,4 @@ Gyakran mindkét fél ugyanazzal az ügyvéddel készítteti el a megállapodás
 
 ## Kérjen ajánlatot
 
-A ProVelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.
+A Provelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.

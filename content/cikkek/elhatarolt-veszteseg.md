@@ -31,4 +31,4 @@ A veszteséget a cég jogutódja csak szigorú feltételekkel használhatja fel.
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

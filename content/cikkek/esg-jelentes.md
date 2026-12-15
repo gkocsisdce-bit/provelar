@@ -24,4 +24,4 @@ A kisebb cégeknek nem kötelező, de sokan mégis szembesülnek vele: a nagyvá
 
 ## Kérjen ajánlatot
 
-A ProVelaron leírhatja, milyen ESG-feladatra keres szakembert, és a kéréshez leginkább illő, kamarai tag könyvvizsgálók konkrét díjjal válaszolnak.
+A Provelaron leírhatja, milyen ESG-feladatra keres szakembert, és a kéréshez leginkább illő, kamarai tag könyvvizsgálók konkrét díjjal válaszolnak.

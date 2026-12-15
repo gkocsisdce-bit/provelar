@@ -29,4 +29,4 @@ Nem minden esetben kell teljes könyvvizsgálat. Egy célzott, megállapodás sz
 
 ## Kérjen ajánlatot
 
-A ProVelaron leírhatja, miért van szüksége könyvvizsgálatra, és a kéréshez leginkább illő, kamarai tag könyvvizsgálók konkrét díjjal válaszolnak.
+A Provelaron leírhatja, miért van szüksége könyvvizsgálatra, és a kéréshez leginkább illő, kamarai tag könyvvizsgálók konkrét díjjal válaszolnak.

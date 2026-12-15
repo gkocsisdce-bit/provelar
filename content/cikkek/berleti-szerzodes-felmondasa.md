@@ -33,4 +33,4 @@ A kaució a bérbeadónál lévő biztosíték. A szerződés megszűnésekor vi
 
 ## Kérjen ajánlatot
 
-Egy jól megírt bérleti szerződés mindkét felet védi. A ProVelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.
+Egy jól megírt bérleti szerződés mindkét felet védi. A Provelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.

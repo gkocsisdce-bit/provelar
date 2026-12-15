@@ -34,4 +34,4 @@ Ha a szerződésből nem derül ki egyértelműen, hogy az összeg foglaló, akk
 
 ## Kérjen ajánlatot
 
-Az adásvételi és az előszerződést ügyvéd készíti el és jegyzi ellen. A ProVelaron a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.
+Az adásvételi és az előszerződést ügyvéd készíti el és jegyzi ellen. A Provelaron a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.

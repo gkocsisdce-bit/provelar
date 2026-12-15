@@ -34,4 +34,4 @@ Uniós és harmadik országbeli ügyleteknél is gyakori, hogy a vevő fizeti me
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

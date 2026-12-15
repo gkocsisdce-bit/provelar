@@ -43,4 +43,4 @@ A megbízási szerződésben rögzítse:
 
 ## Kérjen ajánlatot
 
-A ProVelaron egyszer adja meg a cég adatait, és a kéréshez leginkább illő, kamarai tag könyvvizsgálók konkrét díjjal válaszolnak.
+A Provelaron egyszer adja meg a cég adatait, és a kéréshez leginkább illő, kamarai tag könyvvizsgálók konkrét díjjal válaszolnak.

@@ -31,4 +31,4 @@ A bruttó bér nem a teljes költség. A munkáltató a bruttó bér után 13 sz
 
 ## Kérjen ajánlatot
 
-A bérszámfejtést a legtöbb könyvelő vállalja. A ProVelaron megadhatja, hány alkalmazottja van vagy lesz, és a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+A bérszámfejtést a legtöbb könyvelő vállalja. A Provelaron megadhatja, hány alkalmazottja van vagy lesz, és a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

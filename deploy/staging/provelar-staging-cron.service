@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar TESZTKÖRNYEZET – ütemezett feladatok (összesítők, emlékeztetők, lezárás)
+Description=Provelar TESZTKÖRNYEZET – ütemezett feladatok (összesítők, emlékeztetők, lezárás)
 After=provelar-staging.service
 
 [Service]

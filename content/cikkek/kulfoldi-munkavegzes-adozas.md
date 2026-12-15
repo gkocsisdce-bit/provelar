@@ -38,4 +38,4 @@ A társadalombiztosítás az adótól független szabályok szerint működik. A
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

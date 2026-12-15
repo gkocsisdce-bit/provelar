@@ -29,4 +29,4 @@ Különösen azoknak a cégeknek, amelyeknek a K+F-költségeik nagy része bér
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó felméri, mely munkavállalók után érvényesíthető a kedvezmény, és hogyan hangolható össze a többi K+F-kedvezménnyel. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó felméri, mely munkavállalók után érvényesíthető a kedvezmény, és hogyan hangolható össze a többi K+F-kedvezménnyel. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

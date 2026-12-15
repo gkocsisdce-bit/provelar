@@ -36,4 +36,4 @@ A képviselő segít abban, hogy csak a kért iratokat adja át, a magyarázatok
 
 ## Kérjen ajánlatot
 
-A ProVelaron sürgős ügyben is leírhatja a helyzetét, és a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+A Provelaron sürgős ügyben is leírhatja a helyzetét, és a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

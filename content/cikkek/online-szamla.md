@@ -30,4 +30,4 @@ Magyarországon a belföldi áfaalanyok által kiállított számlák adatait a 
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

@@ -34,4 +34,4 @@ A NAV a kiutalás előtt ellenőrizheti a visszaigénylés jogosságát. Ilyenko
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó előre átnézi a nagyobb visszaigényléseket, és képviseli a céget a NAV-vizsgálaton. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó előre átnézi a nagyobb visszaigényléseket, és képviseli a céget a NAV-vizsgálaton. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

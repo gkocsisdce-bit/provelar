@@ -33,4 +33,4 @@ Ez kockázatosabb terület.
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők és adótanácsadók konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők és adótanácsadók konkrét díjjal válaszolnak.

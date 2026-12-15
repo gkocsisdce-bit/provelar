@@ -26,4 +26,4 @@ Aki eddig a tao egy részét sporttámogatásra fordította, annak 2027-től új
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó segít újratervezni a társasági adót a megváltozott szabályok szerint. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó segít újratervezni a társasági adót a megváltozott szabályok szerint. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

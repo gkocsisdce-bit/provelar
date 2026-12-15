@@ -33,4 +33,4 @@ Ha a nyilvántartás hiányzik vagy hiányos, a NAV nyilvántartásonként mulas
 
 ## Kérjen ajánlatot
 
-A transzferár-nyilvántartás összetett szakmai munka. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+A transzferár-nyilvántartás összetett szakmai munka. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

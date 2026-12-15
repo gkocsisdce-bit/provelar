@@ -36,4 +36,4 @@ Igen. Kisebb vállalkozások egyszerűsített adóalap-megállapítást választ
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó megnézi, a vállalkozására melyik adóalap-számítás a kedvezőbb, és milyen tételekkel csökkentheti jogszerűen. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó megnézi, a vállalkozására melyik adóalap-számítás a kedvezőbb, és milyen tételekkel csökkentheti jogszerűen. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

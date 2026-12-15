@@ -213,7 +213,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
           </div>
           {/* Miben más – ügyfeleknek: név nélkül, csak igaz állításokkal (Gábor, 2026-12-15). */}
           <div className="mt-14 rounded-lg border border-border bg-background p-6 md:p-8">
-            <h3 className="font-display text-2xl font-semibold">Miben más a ProVelar?</h3>
+            <h3 className="font-display text-2xl font-semibold">Miben más a Provelar?</h3>
             <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
               {[
                 ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
@@ -268,7 +268,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
             </div>
             {/* Miben más: név nélkül, csak igaz állításokkal (Gábor, 2026-12-15). */}
             <div className="mt-14 rounded-lg border border-white/15 p-6 md:p-8">
-              <h3 className="font-display text-2xl font-semibold">Miben más a ProVelar?</h3>
+              <h3 className="font-display text-2xl font-semibold">Miben más a Provelar?</h3>
               <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
                 {[
                   ['Valódi esély minden ajánlattal', 'Egy ajánlatkérést csak néhány, a kéréshez leginkább illő szakember kap meg. Nem több száz társával versenyez. Az Ön ajánlata így nem vész el a tömegben: nem számít, ki válaszolt elsőként, nincsenek megvásárolt kiemelt helyek.'],

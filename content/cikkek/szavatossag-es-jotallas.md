@@ -36,4 +36,4 @@ A jótállás alatt a kereskedőnek kell bizonyítania, hogy a hibát a vásárl
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.

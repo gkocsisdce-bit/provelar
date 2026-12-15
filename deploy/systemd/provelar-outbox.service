@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar – függő levelek újrapróbálása
+Description=Provelar – függő levelek újrapróbálása
 After=provelar.service
 
 [Service]

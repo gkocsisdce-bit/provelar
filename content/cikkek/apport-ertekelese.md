@@ -37,4 +37,4 @@ Az értékelést és az adózási hatásokat ezért érdemes együtt megtervezni
 
 ## Kérjen ajánlatot
 
-Egy könyvvizsgáló elvégzi vagy felülvizsgálja az apport értékelését. A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak.
+Egy könyvvizsgáló elvégzi vagy felülvizsgálja az apport értékelését. A Provelaron a kéréshez leginkább illő, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak.

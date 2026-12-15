@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar webalkalmazás
+Description=Provelar webalkalmazás
 After=network-online.target postgresql.service
 Wants=network-online.target
 

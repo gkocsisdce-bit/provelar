@@ -10,7 +10,7 @@ import { BADGE_ALT, badgeHtml, type BadgeTarget, type BadgeVariant } from '@/lib
 
 type Data = { available: boolean; base?: string; targets?: BadgeTarget[] };
 
-// Szolgáltatói vezérlőpult: „Megtalál a ProVelaron” jelvény a saját honlapra, másolható HTML-kóddal.
+// Szolgáltatói vezérlőpult: „Megtalál a Provelaron” jelvény a saját honlapra, másolható HTML-kóddal.
 export function BadgeCard() {
   const [d, setD] = useState<Data | null>(null);
   const [variant, setVariant] = useState<BadgeVariant>('vilagos');
@@ -40,11 +40,11 @@ export function BadgeCard() {
   return (
     <Card className="mb-6">
       <CardHeader className="pb-2">
-        <CardTitle className="text-base">„Megtalál a ProVelaron” jelvény a honlapjára</CardTitle>
+        <CardTitle className="text-base">„Megtalál a Provelaron” jelvény a honlapjára</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <p>
-          Helyezze el a jelvényt a honlapján, például a lábléc vagy a kapcsolat oldal közelében. Az ügyfelei így látják, hogy a ProVelaron
+          Helyezze el a jelvényt a honlapján, például a lábléc vagy a kapcsolat oldal közelében. Az ügyfelei így látják, hogy a Provelaron
           ellenőrzött szakemberként szerepel, a link pedig a szakterülete helyi oldalára mutat.
         </p>
 

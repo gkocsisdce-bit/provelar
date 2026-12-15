@@ -21,7 +21,7 @@ const COLUMNS: { title: string; links: [string, string][] }[] = [
     title: 'Szakértőknek',
     links: [
       ['/szolgaltato-regisztracio', 'Csatlakozás'],
-      ['/#szakertoknek', 'Miért a ProVelar?'],
+      ['/#szakertoknek', 'Miért a Provelar?'],
       ['/bejelentkezes', 'Bejelentkezés'],
     ],
   },

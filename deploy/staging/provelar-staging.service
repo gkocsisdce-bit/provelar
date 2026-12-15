@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar TESZTKÖRNYEZET (staging.provelar.hu)
+Description=Provelar TESZTKÖRNYEZET (staging.provelar.hu)
 After=network-online.target postgresql.service
 Wants=network-online.target
 

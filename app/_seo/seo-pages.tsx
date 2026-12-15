@@ -138,7 +138,7 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
 
       <section className="border-t border-border bg-card py-14 md:py-20">
         <div className="mx-auto max-w-[1000px] px-4">
-          <h2 className="font-display text-2xl font-semibold">Miben más a ProVelar?</h2>
+          <h2 className="font-display text-2xl font-semibold">Miben más a Provelar?</h2>
           <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
             {[
               ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],

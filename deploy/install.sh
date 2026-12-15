@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ProVelar – első telepítés egy friss Ubuntu (24.04 / 26.04) szerverre.
+# Provelar – első telepítés egy friss Ubuntu (24.04 / 26.04) szerverre.
 #
 # Előfeltétel: a kód már a /opt/provelar könyvtárban van (git clone a deploy kulccsal).
 # Futtatás rootként:   bash /opt/provelar/deploy/install.sh
@@ -117,7 +117,7 @@ if [ ! -f "$ENV_FILE" ]; then
 
   umask 027
   cat > "$ENV_FILE" <<EOF
-# ProVelar beállítások – csak root és a provelar felhasználó olvashatja.
+# Provelar beállítások – csak root és a provelar felhasználó olvashatja.
 NODE_ENV=production
 PORT=3000
 HOSTNAME=127.0.0.1
@@ -132,7 +132,7 @@ CRON_SECRET=$(openssl rand -hex 32)
 
 SITE_URL_HU=https://$DOMAIN
 DEFAULT_MARKET=HU
-NEXT_PUBLIC_BRAND_NAME=ProVelar
+NEXT_PUBLIC_BRAND_NAME=Provelar
 UPLOAD_DIR=$DATA_DIR/storage
 
 SMTP_HOST=smtp.rackhost.hu
@@ -140,7 +140,7 @@ SMTP_PORT=587
 SMTP_SECURE=false
 SMTP_USER=ertesites@$DOMAIN
 SMTP_PASS=$SMTP_PASS
-MAIL_FROM_HU=ProVelar <ertesites@$DOMAIN>
+MAIL_FROM_HU=Provelar <ertesites@$DOMAIN>
 MAIL_MAX_PER_HOUR=100
 ADMIN_EMAIL=$ADMIN_NOTIFY
 EOF

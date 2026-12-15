@@ -30,4 +30,4 @@ A vételár a beruházótól vásárolt új lakásnál eleve az 5 százalékos �
 
 ## Kérjen ajánlatot
 
-Ha ingatlant fejleszt, vagy egy vásárlás adózását szeretné átnézetni, egy adótanácsadó segít. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Ha ingatlant fejleszt, vagy egy vásárlás adózását szeretné átnézetni, egy adótanácsadó segít. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

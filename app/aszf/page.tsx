@@ -5,7 +5,7 @@ import { seoAlternates } from '@/lib/seo';
 export const metadata = {
   alternates: seoAlternates('/aszf'),
   title: 'Általános Szerződési Feltételek',
-  description: 'A ProVelar ajánlatkérő platform használatának feltételei ügyfelek és szolgáltatók számára.',
+  description: 'A Provelar ajánlatkérő platform használatának feltételei ügyfelek és szolgáltatók számára.',
 };
 
 export default function TermsPage() {
@@ -15,7 +15,7 @@ export default function TermsPage() {
       <p>
         Jelen Általános Szerződési Feltételek (a továbbiakban: ÁSZF) a(z) <V>{OPERATOR.name}</V> (székhely:{' '}
         <V>{OPERATOR.seat}</V>; cégjegyzékszám: <V>{OPERATOR.registry}</V>; adószám: <V>{OPERATOR.taxNumber}</V>;
-        e-mail: {OPERATOR.email}; a továbbiakban: Üzemeltető) által a provelar.hu címen üzemeltetett ProVelar
+        e-mail: {OPERATOR.email}; a továbbiakban: Üzemeltető) által a provelar.hu címen üzemeltetett Provelar
         platform (a továbbiakban: Platform) használatának feltételeit tartalmazza.
       </p>
       <p>

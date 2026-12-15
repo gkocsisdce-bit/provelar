@@ -44,4 +44,4 @@ A beszámolóval együtt kell dönteni az eredmény felhasználásáról, péld�
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

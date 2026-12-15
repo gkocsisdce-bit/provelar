@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar TESZTKÖRNYEZET – önfrissítés a GitHub „staging” ágáról
+Description=Provelar TESZTKÖRNYEZET – önfrissítés a GitHub „staging” ágáról
 After=network-online.target
 Wants=network-online.target
 

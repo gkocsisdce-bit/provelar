@@ -42,4 +42,4 @@ Ha a cég kötelezett, de nem választ könyvvizsgálót, a beszámolója nem fe
 
 ## Hogyan találjon könyvvizsgálót?
 
-Ha a tavalyi és tavalyelőtti számai alapján kötelezett lehet, időben kérjen ajánlatot. A ProVelaron leírhatja a cég méretét és tevékenységét, és kamarai tag, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak.
+Ha a tavalyi és tavalyelőtti számai alapján kötelezett lehet, időben kérjen ajánlatot. A Provelaron leírhatja a cég méretét és tevékenységét, és kamarai tag, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak.

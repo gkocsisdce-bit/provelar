@@ -30,4 +30,4 @@ A meg nem fizetett tartásdíj végrehajtással behajtható. Bizonyos esetekben 
 
 ## Kérjen ajánlatot
 
-Egy családjogban jártas ügyvéd segít megalapozott és pontos megállapodást kötni, vagy képviseli Önt a perben. A ProVelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.
+Egy családjogban jártas ügyvéd segít megalapozott és pontos megállapodást kötni, vagy képviseli Önt a perben. A Provelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.

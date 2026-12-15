@@ -41,7 +41,7 @@ export default async function Page({ params }: Props) {
     description: a.description,
     dateModified: a.updated,
     author: a.author ? { '@type': 'Person', name: a.author } : { '@type': 'Organization', name: AUTHOR_DEFAULT },
-    publisher: { '@type': 'Organization', name: 'ProVelar' },
+    publisher: { '@type': 'Organization', name: 'Provelar' },
   };
 
   return (

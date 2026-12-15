@@ -31,4 +31,4 @@ A NAV által megbízhatónak minősített adózók egyszerűbb feltételekkel k�
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó segít összeállítani a kérelmet és megválasztani a legjobb megoldást. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó segít összeállítani a kérelmet és megválasztani a legjobb megoldást. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

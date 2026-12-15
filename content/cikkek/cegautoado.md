@@ -36,4 +36,4 @@ A cégautóadót negyedévente kell bevallani és megfizetni, a negyedévet köv
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó összeveti, hogy a cégautó, a lízing vagy a saját autó költségtérítése a kedvezőbb. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó összeveti, hogy a cégautó, a lízing vagy a saját autó költségtérítése a kedvezőbb. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

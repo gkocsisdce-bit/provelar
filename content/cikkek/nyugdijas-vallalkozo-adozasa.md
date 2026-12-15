@@ -35,4 +35,4 @@ A saját jogú nyugdíjas, aki egyéni vagy társas vállalkozóként dolgozik, 
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó kiszámolja, melyik adózási mód a legkedvezőbb nyugdíj mellett. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó kiszámolja, melyik adózási mód a legkedvezőbb nyugdíj mellett. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

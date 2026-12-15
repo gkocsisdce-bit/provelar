@@ -49,4 +49,4 @@ A könyvelő jellemzően havi díjjal dolgozik, amely a bizonylatok számától,
 
 ## Hogyan találja meg a megfelelő szakembert?
 
-A ProVelaron egyetlen űrlapon kérhet ajánlatot könyvelőtől, adótanácsadótól vagy akár mindkettőtől. Írja le röviden, mire van szüksége, és a kéréshez leginkább illő, ellenőrzött szakemberek konkrét díjjal válaszolnak.
+A Provelaron egyetlen űrlapon kérhet ajánlatot könyvelőtől, adótanácsadótól vagy akár mindkettőtől. Írja le röviden, mire van szüksége, és a kéréshez leginkább illő, ellenőrzött szakemberek konkrét díjjal válaszolnak.

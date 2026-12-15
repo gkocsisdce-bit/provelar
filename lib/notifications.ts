@@ -8,7 +8,7 @@ import { emailLayout } from '@/lib/email-layout';
 // csak a környezeti változókat kell beállítani.
 //
 //   SMTP_HOST, SMTP_PORT (587), SMTP_USER, SMTP_PASS, SMTP_SECURE (true csak 465-ös portnál)
-//   MAIL_FROM_HU = "ProVelar <ertesites@provelar.hu>"   – piaconként; hiányában MAIL_FROM
+//   MAIL_FROM_HU = "Provelar <ertesites@provelar.hu>"   – piaconként; hiányában MAIL_FROM
 //   MAIL_MAX_PER_HOUR = 150  – a levelezőszerver óránkénti korlátja alatt maradunk (0 = nincs korlát)
 //   MAIL_MODE = capture      – tesztkörnyezet: semmi nem megy ki, a levelek csak az adatbázisba
 //                              kerülnek, és az adminból (/admin/teszt-levelek) olvashatók

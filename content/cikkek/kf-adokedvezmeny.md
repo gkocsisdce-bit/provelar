@@ -39,4 +39,4 @@ Emellett a kutató-fejlesztők után a szociális hozzájárulási adóból is k
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó felméri, a tevékenységéből mi számít K+F-nek, és melyik kedvezmény a legelőnyösebb. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó felméri, a tevékenységéből mi számít K+F-nek, és melyik kedvezmény a legelőnyösebb. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ProVelar TESZTKÖRNYEZET telepítése ugyanerre a szerverre: https://staging.provelar.hu
+# Provelar TESZTKÖRNYEZET telepítése ugyanerre a szerverre: https://staging.provelar.hu
 #
 # Futtatás rootként:   bash /opt/provelar/deploy/staging/install.sh
 #
@@ -53,7 +53,7 @@ SQL
   PREVIEW_PW=$(node -e "process.stdout.write(require('$APP_DIR/deploy/staging/test-accounts.json').previewPassword)")
   umask 027
   cat > "$ENV_FILE" <<ENV
-# ProVelar TESZTKÖRNYEZET beállítások – kitalált adatok, kimenő levél nincs.
+# Provelar TESZTKÖRNYEZET beállítások – kitalált adatok, kimenő levél nincs.
 NODE_ENV=production
 APP_ENV=staging
 PORT=3001
@@ -68,12 +68,12 @@ CRON_SECRET=$(openssl rand -hex 32)
 
 SITE_URL_HU=https://$DOMAIN
 DEFAULT_MARKET=HU
-NEXT_PUBLIC_BRAND_NAME=ProVelar
+NEXT_PUBLIC_BRAND_NAME=Provelar
 UPLOAD_DIR=$DATA_DIR/storage
 
 # Levelek: semmi nem megy ki, az adminban olvashatók (/admin/teszt-levelek).
 MAIL_MODE=capture
-MAIL_FROM_HU=ProVelar TESZT <ertesites@$DOMAIN>
+MAIL_FROM_HU=Provelar TESZT <ertesites@$DOMAIN>
 ADMIN_EMAIL=admin@$DOMAIN
 
 # Belépés a tesztkörnyezetbe: jelszavas belépő oldal.

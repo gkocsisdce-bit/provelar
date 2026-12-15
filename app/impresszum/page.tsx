@@ -5,7 +5,7 @@ import { seoAlternates } from '@/lib/seo';
 export const metadata = {
   alternates: seoAlternates('/impresszum'),
   title: 'Impresszum',
-  description: 'A ProVelar üzemeltetőjének és tárhelyszolgáltatójának adatai.',
+  description: 'A Provelar üzemeltetőjének és tárhelyszolgáltatójának adatai.',
 };
 
 export default function ImprintPage() {
@@ -44,7 +44,7 @@ export default function ImprintPage() {
 
       <h2>A szolgáltatás jellege</h2>
       <p>
-        A ProVelar független, online ajánlatkérő platform. Az ügyfelek ajánlatot kérhetnek könyvelőktől,
+        A Provelar független, online ajánlatkérő platform. Az ügyfelek ajánlatot kérhetnek könyvelőktől,
         adótanácsadóktól, könyvvizsgálóktól és ügyvédektől. A platform üzemeltetője maga nem nyújt könyvelési,
         adótanácsadási, könyvvizsgálói vagy jogi szolgáltatást, és nem részese az ügyfél és a szolgáltató között
         létrejövő szerződésnek. Részletek az <a href="/aszf">Általános Szerződési Feltételekben</a>.

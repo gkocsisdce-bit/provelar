@@ -48,4 +48,4 @@ A kollektív szerződés vagy a munkaszerződés ennél kedvezőbb végkielégí
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.

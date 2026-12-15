@@ -30,4 +30,4 @@ A könyvvizsgáló jelentése a cégbírósági eljárás része, ezért nélkü
 
 ## Kérjen ajánlatot
 
-A ProVelaron egy kérésben kérhet ajánlatot könyvvizsgálótól, adótanácsadótól és ügyvédtől is, így az átalakulás minden szakembere egy helyen megtalálható.
+A Provelaron egy kérésben kérhet ajánlatot könyvvizsgálótól, adótanácsadótól és ügyvédtől is, így az átalakulás minden szakembere egy helyen megtalálható.

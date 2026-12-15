@@ -35,4 +35,4 @@ Kevésbé kedvező annak, akinek a tényleges költségei magasak, mert ott a t�
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó kiszámolja, melyik adózási forma a legkedvezőbb az Ön számaival. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó kiszámolja, melyik adózási forma a legkedvezőbb az Ön számaival. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

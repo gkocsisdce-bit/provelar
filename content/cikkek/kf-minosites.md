@@ -35,4 +35,4 @@ A minősítést a projekt elején érdemes kérni, de folyamatban lévő projekt
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó segít a projekt leírásában és a kedvezmények tervezésében. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó segít a projekt leírásában és a kedvezmények tervezésében. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

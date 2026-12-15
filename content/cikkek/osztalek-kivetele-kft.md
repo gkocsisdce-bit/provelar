@@ -38,4 +38,4 @@ A legtöbb tulajdonosnak a kettő kombinációja a legkedvezőbb: egy biztosít�
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó kiszámolja, Önnek milyen arányban érdemes bért és osztalékot kivenni. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó kiszámolja, Önnek milyen arányban érdemes bért és osztalékot kivenni. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

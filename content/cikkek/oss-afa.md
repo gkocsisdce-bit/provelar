@@ -33,4 +33,4 @@ Ide tartozik például:
 
 ## Kérjen ajánlatot
 
-Ha webáruházat indít, vagy digitális szolgáltatást nyújt külföldi vevőknek, egy adótanácsadó segít a helyes áfakezelésben. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Ha webáruházat indít, vagy digitális szolgáltatást nyújt külföldi vevőknek, egy adótanácsadó segít a helyes áfakezelésben. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

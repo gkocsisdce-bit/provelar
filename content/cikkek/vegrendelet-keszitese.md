@@ -42,4 +42,4 @@ Az ügyvédi díj megállapodás kérdése. Egyszerű végrendeletnél általáb
 
 ## Kérjen ajánlatot
 
-A ProVelaron névtelenül leírhatja, milyen végrendeletet szeretne, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.
+A Provelaron névtelenül leírhatja, milyen végrendeletet szeretne, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.

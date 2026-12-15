@@ -40,4 +40,4 @@ Ha a K+F jelleg nem egyértelmű, a projekt előzetes K+F-minősítése sok vit�
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó felméri, mely projektjei számíthatnak K+F-nek. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó felméri, mely projektjei számíthatnak K+F-nek. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

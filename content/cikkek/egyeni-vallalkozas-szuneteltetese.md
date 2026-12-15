@@ -35,4 +35,4 @@ A vállalkozás végleges megszüntetését szintén elektronikusan kell bejelen
 
 ## Kérjen ajánlatot
 
-Egy könyvelő segít időzíteni a szüneteltetést vagy a megszüntetést, és elkészíti a szükséges bevallásokat. A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+Egy könyvelő segít időzíteni a szüneteltetést vagy a megszüntetést, és elkészíti a szükséges bevallásokat. A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

@@ -41,4 +41,4 @@ Perben főszabályként a pervesztes fél téríti meg a nyertes fél költsége
 
 Írja le pontosan, mi a feladat, mi a cél, és mi a határidő. Ha minden ügyvéd ugyanazt az információt kapja, az ajánlatok díjformája és összege jól összevethető.
 
-A ProVelaron egyszer írja le az ügyét, névtelenül, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.
+A Provelaron egyszer írja le az ügyét, névtelenül, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.

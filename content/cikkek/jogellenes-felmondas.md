@@ -35,4 +35,4 @@ A munkaviszony megszüntetése miatti keresetet a megszüntetés közlésétől 
 
 ## Kérjen ajánlatot
 
-A ProVelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.
+A Provelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.

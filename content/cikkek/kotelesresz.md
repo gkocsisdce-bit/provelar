@@ -40,4 +40,4 @@ A kötelesrész pénzben jár, és az örökösökkel, bizonyos esetben a megaj�
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.

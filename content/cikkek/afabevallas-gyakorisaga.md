@@ -30,4 +30,4 @@ Bizonyos feltételekkel a gyakoriság év közben is módosítható, például h
 
 ## Kérjen ajánlatot
 
-Egy könyvelő figyeli a bevallási határidőket és a gyakoriság változását. A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+Egy könyvelő figyeli a bevallási határidőket és a gyakoriság változását. A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

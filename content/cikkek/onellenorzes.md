@@ -34,4 +34,4 @@ Ha egy korábbi bevallásban hibát talál, azt önellenőrzéssel javíthatja. 
 
 ## Kérjen ajánlatot
 
-A ProVelaron leírhatja, milyen hibát talált, és a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+A Provelaron leírhatja, milyen hibát talált, és a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

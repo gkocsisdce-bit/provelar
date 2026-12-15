@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar – napi mentés 03:30-kor
+Description=Provelar – napi mentés 03:30-kor
 
 [Timer]
 OnCalendar=*-*-* 03:30:00

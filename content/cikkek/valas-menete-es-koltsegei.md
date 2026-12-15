@@ -50,4 +50,4 @@ A közvetítés (mediáció) is segíthet abban, hogy a felek megállapodjanak, 
 
 ## Kérjen ajánlatot ügyvédtől
 
-A ProVelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak. A nevét és elérhetőségét csak az látja, akit Ön kiválaszt.
+A Provelaron névtelenül leírhatja a helyzetét, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak. A nevét és elérhetőségét csak az látja, akit Ön kiválaszt.

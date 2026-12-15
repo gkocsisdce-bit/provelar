@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ProVelar logó változatai (Gábor, 2026-12-15).
+"""Provelar logó változatai (Gábor, 2026-12-15).
 
 Alap: nagyobb rés a P és a V között (P balra-le, V jobbra-fel, a résre merőlegesen 15 egységgel a 704-es nézetben).
 Vastag változat („-bold”): ugyanez, de az arany gyűrű vastagabb, a stílus (elvékonyodó végek) megtartásával: minden pont

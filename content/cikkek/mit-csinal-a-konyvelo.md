@@ -31,4 +31,4 @@ Az adóhatósággal szemben a vállalkozás felel. Ha a hiba a könyvelő mulasz
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

@@ -39,4 +39,4 @@ A legolcsóbb ajánlat nem mindig a legjobb. Nézze meg, van-e a könyvvizsgál�
 
 ## Kérjen ajánlatot egy helyen
 
-A ProVelaron elég egyszer megadnia a cég adatait, és a kéréshez leginkább illő, kamarai tag, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.
+A Provelaron elég egyszer megadnia a cég adatait, és a kéréshez leginkább illő, kamarai tag, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.

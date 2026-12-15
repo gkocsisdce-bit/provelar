@@ -32,4 +32,4 @@ A legjobb, ha a problémák már a könyvvizsgálat során kiderülnek és rende
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak.

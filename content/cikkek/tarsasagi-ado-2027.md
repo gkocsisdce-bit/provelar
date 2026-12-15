@@ -38,4 +38,4 @@ Ha az adóalap nagyon alacsony a bevételhez képest, a jövedelem-(nyereség-)m
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

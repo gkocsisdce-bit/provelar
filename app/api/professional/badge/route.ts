@@ -7,7 +7,7 @@ import { marketUrl } from '@/lib/markets';
 import { localCountiesOf } from '@/lib/launch-geo';
 import { badgeTargets } from '@/lib/badge';
 
-// A „Megtalál a ProVelaron” jelvény céloldalai a vezérlőpult kártyájához.
+// A „Megtalál a Provelaron” jelvény céloldalai a vezérlőpult kártyájához.
 export async function GET() {
   const session = await auth();
   const userId = (session?.user as any)?.id;

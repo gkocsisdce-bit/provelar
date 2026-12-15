@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar – napi adatbázis- és fájlmentés
+Description=Provelar – napi adatbázis- és fájlmentés
 
 [Service]
 Type=oneshot

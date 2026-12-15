@@ -37,4 +37,4 @@ A rágalmazás és a becsületsértés bűncselekmény, amely magánindítványr
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.

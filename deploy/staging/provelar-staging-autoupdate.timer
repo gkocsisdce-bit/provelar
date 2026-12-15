@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar TESZTKÖRNYEZET – önfrissítés 5 percenként
+Description=Provelar TESZTKÖRNYEZET – önfrissítés 5 percenként
 
 [Timer]
 OnBootSec=6min

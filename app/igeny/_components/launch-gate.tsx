@@ -102,7 +102,7 @@ export function LaunchGate({ counties, openCounties, closedCats = {} }: { counti
       <CardHeader>
         <CardTitle className="font-display text-2xl">Szakértőt keresek</CardTitle>
         <CardDescription>
-          A ProVelar szolgáltatói hálózata folyamatosan épül, az ajánlatkérés fokozatosan, megyénként indul, hogy kérésére valóban
+          A Provelar szolgáltatói hálózata folyamatosan épül, az ajánlatkérés fokozatosan, megyénként indul, hogy kérésére valóban
           több ajánlat közül választhasson. Kérjük, adja meg,
           melyik megyében működik a vállalkozása, vagy ha magánszemélyként keres szakértőt, melyik megyében él.
         </CardDescription>
@@ -231,7 +231,7 @@ function WaitlistForm({ county, onChange, onOnline, closedHere, onBack }: {
           <label className="flex cursor-pointer items-start gap-2 text-sm">
             <Checkbox checked={consent} onCheckedChange={(v) => setConsent(v === true)} className="mt-0.5" />
             <span>
-              Hozzájárulok, hogy a ProVelar e-mailben értesítsen, amikor megyémben elindul az ajánlatkérés. Az értesítés után 30 napon belül a címet
+              Hozzájárulok, hogy a Provelar e-mailben értesítsen, amikor megyémben elindul az ajánlatkérés. Az értesítés után 30 napon belül a címet
               töröljük; bármikor leiratkozhatok. Részletek: <Link href="/adatvedelem" target="_blank" className="underline">adatvédelmi tájékoztató</Link>.
             </span>
           </label>

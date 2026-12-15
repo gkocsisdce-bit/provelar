@@ -35,4 +35,4 @@ A bevételt ezért érdemes folyamatosan figyelni, különösen az év második 
 
 ## Kérjen ajánlatot
 
-Egy könyvelő figyeli az értékhatárt, és időben jelez, ha áfakörbe kell lépni. A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+Egy könyvelő figyeli az értékhatárt, és időben jelez, ha áfakörbe kell lépni. A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

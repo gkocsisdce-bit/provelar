@@ -38,4 +38,4 @@ A vevő általában visszterhes vagyonátruházási illetéket fizet, amely fős
 
 ## Kérjen ajánlatot
 
-A ProVelaron leírhatja az ügyletet: az ingatlan típusát, a vételár nagyságrendjét, és hogy van-e hitel vagy letét. A kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak, így az ajánlatok összevethetők.
+A Provelaron leírhatja az ügyletet: az ingatlan típusát, a vételár nagyságrendjét, és hogy van-e hitel vagy letét. A kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak, így az ajánlatok összevethetők.

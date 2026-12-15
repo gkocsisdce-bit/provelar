@@ -37,4 +37,4 @@ Ha a közös lakás csak az egyik fél nevén van, a másik félnek akkor is leh
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.

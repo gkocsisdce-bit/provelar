@@ -90,7 +90,7 @@
 ## Nyelvi réteg és márka
 
 - `lib/i18n`: szótár alapú fordítás (szerveroldalon `getServerT()`, kliensoldalon `useT()`). Az új szövegek már ebben készülnek, a meglévők akkor kerülnek át, amikor indul a második nyelv.
-- Márkanév: ProVelar, a fejlécben a piac magyarázó alcímével. A láblécben szerepel a GeoNames-forrásmegjelölés.
+- Márkanév: Provelar, a fejlécben a piac magyarázó alcímével. A láblécben szerepel a GeoNames-forrásmegjelölés.
 
 ## Önálló üzemeltetés
 
@@ -246,11 +246,11 @@
 - „+1 díjmentes hónap” az ajánlásért (max. 12): egy olyan hónap, amelyben egyébként fizetne – minden szakterületére díjmentes, sorban használódik fel (Professional.freeMonths, MonthlyCharge.freeReason). Előkészítve a szakmai cikkért járó hónapokhoz is (Professional.articleMonths).
 - ÁSZF 5.4 átírva az aktív hónapos díjmodellre (ügyvédi átnézésre), benne a jogutódra átruházás.
 
-## 2026-12-15 – Címzettkorlát kérésenként, „Miben más a ProVelar?”
+## 2026-12-15 – Címzettkorlát kérésenként, „Miben más a Provelar?”
 - Egy kérés legfeljebb N illeszkedő szolgáltatóhoz jut el (alap 12, szakmánként az admin Statisztika fülön állítható; AppSetting `deliveryCaps`). Sorrend: közelség (személyesnél km-sávok, online-nál azonos megye), pontos illeszkedés (ügyfélkör, ügytípus kifejezetten bejelölve), forgó elosztás (aki régebben kapott), aktivitás (ajánlatadási arány 90 nap) – lib/distribution.ts. Díj, alapítói státusz nem számít.
 - Második kör: ha 48 órán belül 3-nál kevesebb ajánlat jött, a sorban következő N is megkapja, egyszer (ServiceRequest.secondRoundAt, ütemezett feladat).
 - Lefedettségjelző: új ok „forgó elosztás”. ÁSZF 5.2 kiegészítve.
-- Kezdőlap (szakértőknek) és regisztráció 1. lépés: „Miben más a ProVelar?” – nem tömeges kiküldés, nem közvetítő, csak akkor fizet, ha kap kérést, a saját árán ajánl.
+- Kezdőlap (szakértőknek) és regisztráció 1. lépés: „Miben más a Provelar?” – nem tömeges kiküldés, nem közvetítő, csak akkor fizet, ha kap kérést, a saját árán ajánl.
 
 ## 2026-12-15 – Logó
 - Alap: nagyobb rés a P és a V között (logo.svg, logo-light.svg, logo-mark.svg, logo-mark-light.svg).
@@ -265,7 +265,7 @@
 - Ügyfél: a zárt szakterület az űrlapon „hamarosan indul” jelzéssel nem választható; ha máshol nyitva van, online együttműködéssel kérhető (ilyenkor az egész kérés online megy). Feliratkozás a zárt szakterületekre az űrlapról.
 - Szerveroldali ellenőrzés ugyanerre (lib/launch-cats.ts, tesztekkel).
 
-## 2026-12-15 – Kezdőlap: „Miben más a ProVelar?” az ügyfeleknek
+## 2026-12-15 – Kezdőlap: „Miben más a Provelar?” az ügyfeleknek
 - Új blokk a „Miért megbízható?” alatt: díjmentes az ügyfélnek, nem tömeges kiküldés, közvetlen szerződés felár nélkül, nincs megvásárolható első hely.
 - Az „Átlátható döntés” szövegéből kikerült a semleges sorrend (most az új blokkban szerepel).
 - A „Szakértőknek” rész négy pontja fölött vékony arany vonal.
@@ -294,7 +294,7 @@
 
 ## 2026-12-15 – Szakmai cikkek rovat
 - `/cikkek` lista és `/cikkek/<slug>` cikkoldalak. A cikkek a `content/cikkek/*.md` fájlokban vannak (leírás: `content/cikkek/_README.md`).
-- Szerző: „ProVelar szerkesztőség” (tag által írt cikknél a tag neve). Article JSON-LD, ajánlatkérő doboz, kapcsolódó cikkek.
+- Szerző: „Provelar szerkesztőség” (tag által írt cikknél a tag neve). Article JSON-LD, ajánlatkérő doboz, kapcsolódó cikkek.
 - A „tervezet” státuszú cikk csak a tesztkörnyezetben látszik (sárga csíkkal, noindex); élesben és a sitemapben csak a „validalt” jelenik meg.
 - Láblécben „Szakmai cikkek”; a helyi aloldalak alján „Olvasnivaló” a szakterület cikkeivel.
 - Első 11 cikk tervezetként, validálásra; utána további 28 jóváhagyott téma tervezetként (2026-12-15).
@@ -307,6 +307,10 @@
 - `/hamarosan`: két fül – „Ajánlatot kérnék” (a meglévő megyei értesítési lista) és „Szakemberként csatlakoznék” (új: értesítés a szolgáltatói regisztráció megnyitásáról). Adatbázis: `Waitlist.role` (`ugyfel` | `szakember`); a megyenyitási levelet csak az ügyfél-feliratkozók kapják. Az admin Indulás fülén és a CSV-ben új „Ki” oszlop.
 - Telepítéskor: `npx prisma db push` (az update.sh elvégzi).
 
-## 2026-12-15 – „Megtalál a ProVelaron” jelvény
+## 2026-12-15 – „Megtalál a Provelaron” jelvény
 - A szolgáltatói vezérlőpulton új kártya: világos és sötét jelvény, előnézet, másolható HTML-kód. A link a szakember szakterületének helyi oldalára mutat (pl. `/konyvelo/szeged`, a székhely megyéje alapján; több szakterületnél választható).
 - Jelvényfájlok: `public/jelveny-vilagos.svg`, `public/jelveny-sotet.svg` – a jelszavas védelem mellett is elérhetők, mert más honlapok töltik be őket.
+
+## 2026-12-15 – Egységes márkanév: Provelar
+- A szövegekben mindenhol „Provelar” (eddig „ProVelar”), a logóban marad a PROVELAR. A jelvény felirata: „Megtalál a Provelaron”.
+- A szerverek beállításaiban szereplő régi `NEXT_PUBLIC_BRAND_NAME=ProVelar` értéket a kód automatikusan az új alakra fordítja, ezért ott nem kell módosítani.

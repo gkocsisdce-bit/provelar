@@ -5,7 +5,7 @@ import { seoAlternates } from '@/lib/seo';
 export const metadata = {
   alternates: seoAlternates('/adatvedelem'),
   title: 'Adatvédelmi tájékoztató',
-  description: 'Hogyan kezeli a ProVelar az ügyfelek és a szolgáltatók személyes adatait.',
+  description: 'Hogyan kezeli a Provelar az ügyfelek és a szolgáltatók személyes adatait.',
 };
 
 export default function PrivacyPage() {
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <p>
         Ez a tájékoztató az Európai Parlament és a Tanács (EU) 2016/679 rendelete (általános adatvédelmi rendelet,
         GDPR) és az információs önrendelkezési jogról és az információszabadságról szóló 2011. évi CXII. törvény
-        alapján bemutatja, hogyan kezeljük a ProVelar platform (provelar.hu) használata során megadott személyes
+        alapján bemutatja, hogyan kezeljük a Provelar platform (provelar.hu) használata során megadott személyes
         adatokat.
       </p>
 

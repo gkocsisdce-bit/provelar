@@ -1,4 +1,4 @@
-// „Megtalál a ProVelaron” jelvény a szakemberek saját honlapjára (Gábor, 2026-12-15).
+// „Megtalál a Provelaron” jelvény a szakemberek saját honlapjára (Gábor, 2026-12-15).
 // A jelvény a szakember szakterületének helyi oldalára mutat (pl. /konyvelo/szeged), így a link a
 // keresőknek is a releváns oldalt erősíti. Tiszta függvények, adatbázis nélkül (tesztelhető).
 import { SEO_LOCATIONS, SEO_PROFESSIONS } from '@/lib/seo-pages';
@@ -6,7 +6,7 @@ import { SEO_LOCATIONS, SEO_PROFESSIONS } from '@/lib/seo-pages';
 export type BadgeVariant = 'vilagos' | 'sotet';
 export type BadgeTarget = { label: string; url: string };
 
-export const BADGE_ALT = 'Megtalál a ProVelaron';
+export const BADGE_ALT = 'Megtalál a Provelaron';
 
 /** A jelvény lehetséges céloldalai: szakterületenként a székhely megyéjének helyi oldala (ha nincs megye, a szakterület oldala). */
 export function badgeTargets(categories: string[], county: string | null, base: string): BadgeTarget[] {
@@ -19,7 +19,7 @@ export function badgeTargets(categories: string[], county: string | null, base: 
       ? { label: `${p.name} – ${loc.name}`, url: `${root}/${p.slug}/${loc.slug}` }
       : { label: p.name, url: `${root}/${p.slug}` });
   }
-  if (!out.length) out.push({ label: 'ProVelar kezdőlap', url: `${root}/` });
+  if (!out.length) out.push({ label: 'Provelar kezdőlap', url: `${root}/` });
   return out;
 }
 

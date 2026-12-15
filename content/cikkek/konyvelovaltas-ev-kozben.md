@@ -42,4 +42,4 @@ A könyvelőirodát nem kell automatikusan bejelenteni a NAV-hoz. Bejelentés cs
 
 ## Új könyvelőt keres?
 
-A ProVelaron jelezheti, hogy könyvelőt váltana, és mikortól. A kéréshez leginkább illő, ellenőrzött könyvelők ezzel számolva küldenek ajánlatot.
+A Provelaron jelezheti, hogy könyvelőt váltana, és mikortól. A kéréshez leginkább illő, ellenőrzött könyvelők ezzel számolva küldenek ajánlatot.

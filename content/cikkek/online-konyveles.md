@@ -32,4 +32,4 @@ Szinte minden kis- és középvállalkozásnak, különösen ha:
 
 ## Kérjen ajánlatot
 
-A ProVelaron megadhatja, hogy személyes vagy online együttműködést szeretne. A kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak, akár az ország más részéről is.
+A Provelaron megadhatja, hogy személyes vagy online együttműködést szeretne. A kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak, akár az ország más részéről is.

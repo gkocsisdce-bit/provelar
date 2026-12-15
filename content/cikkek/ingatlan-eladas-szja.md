@@ -37,4 +37,4 @@ Az adóköteles rész után 15 százalék személyi jövedelemadót kell fizetni
 
 ## Kérjen ajánlatot
 
-Ha bizonytalan a szerzési időpont, a levonható költségek vagy a bevallás, egy adótanácsadó segít. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Ha bizonytalan a szerzési időpont, a levonható költségek vagy a bevallás, egy adótanácsadó segít. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

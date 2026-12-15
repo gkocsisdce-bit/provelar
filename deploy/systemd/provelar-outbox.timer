@@ -1,5 +1,5 @@
 [Unit]
-Description=ProVelar – levél-újrapróbálás 5 percenként
+Description=Provelar – levél-újrapróbálás 5 percenként
 
 [Timer]
 OnBootSec=3min

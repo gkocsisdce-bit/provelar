@@ -44,4 +44,4 @@ A bejelentés online, a Webes Ügysegéden keresztül történik. Ehhez Ügyfél
 
 ## Könyvelőt keres?
 
-A ProVelaron leírhatja, milyen vállalkozást indít, és a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak. Ha az adózási mód választásában is tanácsot kér, adótanácsadót is jelölhet ugyanabban a kérésben.
+A Provelaron leírhatja, milyen vállalkozást indít, és a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak. Ha az adózási mód választásában is tanácsot kér, adótanácsadót is jelölhet ugyanabban a kérésben.

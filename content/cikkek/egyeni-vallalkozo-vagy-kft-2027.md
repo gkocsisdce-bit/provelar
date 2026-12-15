@@ -65,4 +65,4 @@ A kft. alapításához legalább 3 millió forint törzstőke szükséges, és a
 
 Az, hogy melyik forma kedvezőbb, csak a saját számaival dönthető el. Egy adótanácsadó a várható bevétel, a költségek, a bérek és a kivételi igény alapján kiszámolja a változatok – egyéni vállalkozás, kft. társasági adóval, kft. KIVA-val – teljes adóterhét, és figyelembe veszi a 2027-es változásokat is.
 
-A ProVelaron leírhatja a helyzetét, és a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.
+A Provelaron leírhatja a helyzetét, és a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.

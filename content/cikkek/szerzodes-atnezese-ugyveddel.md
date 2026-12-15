@@ -33,4 +33,4 @@ Az átnézést az ügyvédek általában óradíjjal vagy egy fix díjjal végzi
 
 ## Kérjen ajánlatot
 
-A ProVelaron névtelenül leírhatja, milyen szerződést kell átnézni, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.
+A Provelaron névtelenül leírhatja, milyen szerződést kell átnézni, és a kéréshez leginkább illő, kamarai tag ügyvédek konkrét díjjal válaszolnak.

@@ -36,4 +36,4 @@ Ehhez jön a székhely, ha nincs saját (székhelyszolgáltatás), és a könyve
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött ügyvédek konkrét díjjal válaszolnak.

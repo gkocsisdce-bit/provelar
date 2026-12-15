@@ -39,4 +39,4 @@ A KIVA-t az adóév előtt kell bejelenteni a NAV-nál, a választás határidej
 
 ## Kérjen ajánlatot
 
-Egy adótanácsadó kiszámolja, a cégének a társasági adó vagy a KIVA a kedvezőbb. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Egy adótanácsadó kiszámolja, a cégének a társasági adó vagy a KIVA a kedvezőbb. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.

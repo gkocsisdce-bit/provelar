@@ -28,4 +28,4 @@ Az első években a vállalkozók figyelme a munkán és az ügyfeleken van, a k
 
 ## Kérjen ajánlatot
 
-A ProVelaron leírhatja, milyen vállalkozást indít vagy működtet, és a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+A Provelaron leírhatja, milyen vállalkozást indít vagy működtet, és a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

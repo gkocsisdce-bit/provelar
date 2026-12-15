@@ -36,4 +36,4 @@ A kft. akkor kifizetődő, ha az adóelőnyök és a korlátozott felelősség m
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

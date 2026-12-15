@@ -31,4 +31,4 @@ A bizonylatokat a székhelyen vagy a NAV-nak bejelentett iratőrzési helyen kel
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.
+A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak.

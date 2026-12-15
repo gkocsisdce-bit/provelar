@@ -29,4 +29,4 @@ A könyvelő választása hosszú távú döntés: ő látja a vállalkozás min
 
 ## Hogyan kérjen ajánlatot?
 
-A ProVelaron leírhatja a vállalkozás formáját, a havi bizonylatok számát, a bérszámfejtést és az áfás státuszt. A kéréshez leginkább illő, engedéllyel rendelkező, ellenőrzött könyvelők konkrét díjjal válaszolnak, így egy helyen hasonlíthatja össze őket.
+A Provelaron leírhatja a vállalkozás formáját, a havi bizonylatok számát, a bérszámfejtést és az áfás státuszt. A kéréshez leginkább illő, engedéllyel rendelkező, ellenőrzött könyvelők konkrét díjjal válaszolnak, így egy helyen hasonlíthatja össze őket.

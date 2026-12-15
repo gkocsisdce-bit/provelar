@@ -5,7 +5,7 @@ import { cache } from 'react';
 
 // Szakmai cikkek (Gábor, 2026-12-15). Forrás: content/cikkek/*.md, fejléc: title, description, szakterulet, statusz, frissitve.
 // statusz: „tervezet” (csak a tesztkörnyezetben látszik, validálásra) vagy „validalt” (élesben is megjelenik).
-// Szerző mindig: ProVelar szerkesztőség. Tagok által írt cikknél a fejlécben szerzo: „Név” felülírja.
+// Szerző mindig: Provelar szerkesztőség. Tagok által írt cikknél a fejlécben szerzo: „Név” felülírja.
 
 export type ArticleStatus = 'tervezet' | 'validalt';
 export type Article = {
@@ -83,4 +83,4 @@ export function articlesFor(profession: string, limit = 3, exceptSlug?: string):
   return visibleArticles().filter((a) => a.profession === profession && a.slug !== exceptSlug).slice(0, limit);
 }
 
-export const AUTHOR_DEFAULT = 'ProVelar szerkesztőség';
+export const AUTHOR_DEFAULT = 'Provelar szerkesztőség';

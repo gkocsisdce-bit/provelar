@@ -5,7 +5,7 @@ import { PublicWaitlist } from './_components/public-waitlist';
 
 export const metadata = {
   title: 'Hamarosan indul',
-  description: 'A ProVelar hamarosan indul. Iratkozzon fel, és értesítjük, amint ajánlatot kérhet, vagy szakemberként csatlakozhat.',
+  description: 'A Provelar hamarosan indul. Iratkozzon fel, és értesítjük, amint ajánlatot kérhet, vagy szakemberként csatlakozhat.',
   robots: { index: false, follow: true },
 };
 
@@ -21,7 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ k
       <Header />
       <main className="flex-1 py-8 md:py-12">
         <div className="mx-auto max-w-[640px] px-4">
-          <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">A ProVelar hamarosan indul</h1>
+          <h1 className="font-display text-3xl font-semibold leading-tight sm:text-4xl">A Provelar hamarosan indul</h1>
           <p className="mt-4 text-muted-foreground">
             Jelenleg a szakemberek ellenőrzése és a portál utolsó simításai zajlanak. Adja meg e-mail-címét,
             és egyetlen levélben értesítjük, amint ajánlatot kérhet, vagy szakemberként regisztrálhat.

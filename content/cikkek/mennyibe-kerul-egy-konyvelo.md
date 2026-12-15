@@ -37,4 +37,4 @@ A könyvelési díj vállalkozásonként nagyon eltérő lehet. Egy átalányad�
 
 ## Kérjen ajánlatot
 
-A ProVelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak, így az ajánlatokat egymás mellett hasonlíthatja össze.
+A Provelaron a kéréshez leginkább illő, ellenőrzött könyvelők konkrét díjjal válaszolnak, így az ajánlatokat egymás mellett hasonlíthatja össze.

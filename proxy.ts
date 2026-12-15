@@ -44,7 +44,7 @@ function loginPage(next: string, error: boolean): NextResponse {
   const label = process.env.APP_ENV === 'staging' ? 'Tesztkörnyezet' : 'Fejlesztés alatt';
   const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>ProVelar – ${label}</title><link rel="icon" href="/favicon-v4.svg" type="image/svg+xml"><link rel="icon" href="/favicon-v4-32.png" sizes="32x32">
+<title>Provelar – ${label}</title><link rel="icon" href="/favicon-v4.svg" type="image/svg+xml"><link rel="icon" href="/favicon-v4-32.png" sizes="32x32">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
 background:#F4F5EF;color:#152324;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px}
@@ -56,7 +56,7 @@ button{margin-top:16px;width:100%;font-size:16px;padding:12px;border:0;border-ra
 .err{color:#b42318;font-size:14px;margin-top:10px}
 </style></head><body>
 <form method="post" action="${LOGIN_PATH}">
-<h1>ProVelar – ${label}</h1><p>Az oldal jelenleg csak jelszóval érhető el.</p>
+<h1>Provelar – ${label}</h1><p>Az oldal jelenleg csak jelszóval érhető el.</p>
 <input type="hidden" name="next" value="${escapeHtml(next)}">
 <label for="pw">Jelszó</label><input id="pw" name="password" type="password" autocomplete="current-password" required autofocus>
 ${error ? '<div class="err">Hibás jelszó.</div>' : ''}
@@ -154,10 +154,10 @@ export async function proxy(request: NextRequest) {
   }
 
   return withNoindex(
-    new NextResponse('A ProVelar fejlesztés alatt áll.', {
+    new NextResponse('A Provelar fejlesztés alatt áll.', {
       status: 401,
       headers: {
-        'WWW-Authenticate': 'Basic realm="ProVelar - fejlesztes alatt", charset="UTF-8"',
+        'WWW-Authenticate': 'Basic realm="Provelar - fejlesztes alatt", charset="UTF-8"',
         'Content-Type': 'text/plain; charset=utf-8',
       },
     }),

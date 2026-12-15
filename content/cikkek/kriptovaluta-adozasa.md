@@ -27,4 +27,4 @@ Ha egy évben veszteséget ér el, azt az adóbevallásában fel kell tüntetnie
 
 ## Kérjen ajánlatot
 
-Ha sok ügylete van, vagy korábbi éveket is rendezni szeretne, egy adótanácsadó segít a bevallásban és a nyilvántartás kialakításában. A ProVelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
+Ha sok ügylete van, vagy korábbi éveket is rendezni szeretne, egy adótanácsadó segít a bevallásban és a nyilvántartás kialakításában. A Provelaron a kéréshez leginkább illő, ellenőrzött adótanácsadók konkrét díjjal válaszolnak.
