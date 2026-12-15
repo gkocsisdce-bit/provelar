@@ -138,7 +138,7 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
         <div className="mx-auto max-w-[800px] px-4">
           <h2 className="font-display text-2xl font-semibold">Gyakori kérdések</h2>
           <div className="mt-5 divide-y divide-border border-y border-border">
-            {[...prof.faqs, { q: 'Mibe kerül nekem az ajánlatkérés?', a: 'Semmibe. Az ajánlatkérés és az ajánlatok fogadása az ügyfél számára díjmentes, és semmire nem kötelez.' }].map((f) => (
+            {[...prof.faqs, { q: 'Mibe kerül nekem az ajánlatkérés?', a: 'Semmibe. Az ajánlatkérés és az ajánlatok fogadása az ügyfél számára teljesen díjmentes, és semmire nem kötelez.' }].map((f) => (
               <details key={f.q} className="group py-4">
                 <summary className="cursor-pointer list-none font-medium marker:hidden">
                   <span className="mr-2 text-gold-text group-open:hidden">+</span>
