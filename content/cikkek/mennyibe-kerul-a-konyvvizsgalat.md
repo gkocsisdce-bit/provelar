@@ -6,21 +6,21 @@ statusz: tervezet
 frissitve: 2026-12-15
 ---
 
-A könyvvizsgálatnak nincs hatósági ára: a díjat a könyvvizsgáló és a cég szabadon állapítja meg. A díj alapja szinte mindig az, hogy hány órát igényel a munka, és milyen szakértelmet. Ezt pedig főként a cég mérete, összetettsége és a könyvelés minősége határozza meg.
+A könyvvizsgálatnak nincs hatósági ára: a díjat a könyvvizsgáló és a cég szabadon állapítja meg. A díj alapja szinte mindig az, hogy hány órát és milyen szintű szakértelmet igényel a munka. Ezt pedig főként a cég mérete, összetettsége és a könyvelés minősége határozza meg.
 
 ## Mitől függ a díj?
 
 - **A cég mérete**: az árbevétel, a mérlegfőösszeg és a tranzakciók száma.
 - **Az összetettség**: több telephely, külföldi kapcsolatok, kapcsolt vállalkozások, devizás ügyletek, készletek, hosszú távú szerződések.
-- **Az iparág**: egy építőipari vagy termelő cég többnyire több munkát igényel, mint egy egyszerű szolgáltató.
+- **Az iparág**: egy építőipari vagy termelő cég általában több munkát igényel, mint egy egyszerű szolgáltató.
 - **A könyvelés minősége**: ha a nyilvántartások rendezettek, és az egyeztetések időben elkészülnek, a vizsgálat gyorsabb.
 - **Az első év**: az első könyvvizsgálat általában több munkával jár, mert a nyitó adatokat és a rendszereket is meg kell ismerni.
 - **A határidő**: ha szoros a beszámoló határideje, a sürgős munka drágább lehet.
-- **A különleges feladatok**: konszolidáció, fenntarthatósági (ESG) jelentés vagy átalakulás külön munkát jelent.
+- **A különleges feladatok**: konszolidáció, fenntarthatósági (ESG) jelentés vagy pályázati elszámolások auditja többletmunkát jelent.
 
 ## Milyen díjformák vannak?
 
-A legtöbb könyvvizsgáló éves fix díjat ad a beszámoló vizsgálatára. Az eseti feladatokat, például egy átalakulást, egy apport értékelését vagy egy közbenső mérleg vizsgálatát, általában külön árazzák. Kérdezze meg azt is, mi tartozik a díjba: például a vezetői levél, az év közbeni konzultáció, vagy a taggyűlésen való részvétel.
+A legtöbb könyvvizsgáló éves fix díjat ad a beszámoló vizsgálatára. Az eseti feladatokat – például egy átalakulást, egy apport értékelését vagy egy közbenső mérleg vizsgálatát – általában külön árazzák. Kérdezze meg azt is, mi tartozik a díjba: például a vezetői levél, az év közbeni konzultáció vagy a taggyűlésen való részvétel.
 
 ## Hogyan lesznek összevethetők az ajánlatok?
 
@@ -39,4 +39,4 @@ A legolcsóbb ajánlat nem mindig a legjobb. Nézze meg, van-e a könyvvizsgál�
 
 ## Kérjen ajánlatot egy helyen
 
-A ProVelaron egyszer írja le a cég adatait, és a kéréshez leginkább illő, kamarai tag, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.
+A ProVelaron elég egyszer megadnia a cég adatait, és a kéréshez leginkább illő, kamarai tag, ellenőrzött könyvvizsgálók konkrét díjjal válaszolnak. Az ajánlatkérés díjmentes, és semmire nem kötelez.
