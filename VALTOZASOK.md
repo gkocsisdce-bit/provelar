@@ -6,6 +6,7 @@
 - **Beküldés előtti választás:** személyes kérésnél, ha az ügyfél megyéjében egy kért szakterületen nincs szakember, az ügyfél választ: a régióból kér ajánlatot (személyes, a régió megyéi, a távolság nem számít), vagy országos (online) ajánlatot kér. Új végpont: `/api/request-availability` (létszámot nem ad ki).
 - Szövegek: „megyénként indul” → „régiónként indul”.
 - **Szakterületi nyitóoldalak** (/konyvelo, /adotanacsado, /konyvvizsgalo, /ugyved): a „… megyénként” lista helyett üdvözlő hero („Találja meg könyvelőjét”, a szakma aranyszínnel), „Könyvelői ajánlatot kérek” gomb, alatta „Más szakértőt keres?” a másik három szakmára; utána: miben kérhet ajánlatot, hogyan működik, miben más a Provelar, helyi oldalak, gyakori kérdések. A főoldali szakterület-feliratok ezekre az oldalakra visznek.
+- **Főoldali váltakozó hero:** „Találja meg [könyvelőjét / ügyvédjét / …]”, a szakma 2,5 másodpercenként vált; a „Kit keres?” gombokra kattintva rögzül, a fő gomb vele változik („Könyvelői ajánlatot kérek”, előre kitöltött űrlap), alatta link a szakterületi oldalra. A keresőknek és a képernyőolvasóknak a főcím fix szöveg; kikapcsolt animációnál nem vált.
 
 # Javítások – 2026. december 9.
 

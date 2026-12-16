@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
 import { ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FadeIn } from '@/components/ui/animate';
@@ -16,12 +17,40 @@ const PROVIDER_IN_HERO = false;
 // A sorrend szándékos: a könyvelés ugyanazon a szigorú mércén, a többi szakterület mellett áll.
 // A nyitókép szakterület-sora: kattintásra az űrlap az adott szakterülettel előre bejelölve nyílik.
 // Sorrend: ugyanaz, mint a „Szakterületek” blokkban – a könyvelés a többi mellett, nem élen (Gábor, 2026-12-15).
+// Váltakozó főcím (Gábor, 2026-12-16): „Találja meg [könyvelőjét]”; kattintásra a szakma rögzül, a gomb is vele változik.
 const HERO_AREAS = [
-  { label: 'Könyvvizsgáló', slug: 'konyvvizsgalo' },
-  { label: 'Adótanácsadó', slug: 'adotanacsado' },
-  { label: 'Ügyvéd', slug: 'ugyved' },
-  { label: 'Könyvelő', slug: 'konyvelo' },
+  { label: 'Könyvvizsgáló', slug: 'konyvvizsgalo', poss: 'könyvvizsgálóját', adj: 'Könyvvizsgálói' },
+  { label: 'Adótanácsadó', slug: 'adotanacsado', poss: 'adótanácsadóját', adj: 'Adótanácsadói' },
+  { label: 'Ügyvéd', slug: 'ugyved', poss: 'ügyvédjét', adj: 'Ügyvédi' },
+  { label: 'Könyvelő', slug: 'konyvelo', poss: 'könyvelőjét', adj: 'Könyvelői' },
 ];
+const HERO_START = 3; // könyvelő
+const HERO_INTERVAL_MS = 2500;
+
+function useHeroArea() {
+  const [idx, setIdx] = useState(HERO_START);
+  const [locked, setLocked] = useState(false);
+  const [fade, setFade] = useState(false);
+  useEffect(() => {
+    if (locked) return;
+    // Aki kikapcsolta az animációt, annak nem vált a szó.
+    if (typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => {
+      setFade(true);
+      setTimeout(() => {
+        setIdx((i) => (i + 1) % HERO_AREAS.length);
+        setFade(false);
+      }, 250);
+    }, HERO_INTERVAL_MS);
+    return () => clearInterval(t);
+  }, [locked]);
+  const choose = (i: number) => {
+    setLocked(true);
+    setFade(false);
+    setIdx(i);
+  };
+  return { area: HERO_AREAS[idx], idx, fade, choose };
+}
 
 const AREAS = [
   { title: 'Könyvvizsgálók', slug: 'konyvvizsgalo', desc: 'Kötelező és önkéntes könyvvizsgálat, pénzügyi átvilágítás, apportértékelés.' },
@@ -75,6 +104,7 @@ function SectionTitle({ eyebrow, title, intro, dark }: { eyebrow?: string; title
 }
 
 export function HomeContent(_props: { counts?: Record<string, number> }) {
+  const hero = useHeroArea();
   return (
     <>
       {/* Nyitókép */}
@@ -90,22 +120,28 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="mx-auto mb-7 h-20 w-auto md:h-28" />
             <h1 className="font-display text-4xl font-semibold leading-tight [hyphens:manual] sm:text-5xl md:text-6xl">
-              Találja meg a legjobb szakértőt
-            </h1>
-            {/* Szakterület-sor (Gábor, 2026-12-15): kiemelt, kattintható belépők. */}
-            <nav aria-label="Szakterületek" className="mx-auto mt-7 flex max-w-3xl flex-wrap items-center justify-center gap-y-2">
-              {HERO_AREAS.map((a, i) => (
-                <span key={a.slug} className="flex items-center">
-                  {i > 0 && <span aria-hidden className="mx-3 h-4 w-px bg-[#C79F57]/70 sm:mx-5" />}
-                  <Link
-                    href={`/${a.slug}`}
-                    className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-[#C79F57] underline-offset-[6px] hover:underline sm:text-base"
-                  >
-                    {a.label}
-                  </Link>
+              <span className="sr-only">Találja meg a legjobb szakértőt: könyvvizsgálót, adótanácsadót, ügyvédet vagy könyvelőt</span>
+              <span aria-hidden="true">
+                Találja meg{' '}
+                <span className={`inline-block text-[#C79F57] transition-opacity duration-200 ${hero.fade ? 'opacity-0' : 'opacity-100'}`}>
+                  {hero.area.poss}
                 </span>
+              </span>
+            </h1>
+            <p className="mt-7 text-xs uppercase tracking-[0.14em] text-[#F4F5EF]/55">Kit keres?</p>
+            <div role="group" aria-label="Szakterületek" className="mx-auto mt-3 flex max-w-3xl flex-wrap items-center justify-center gap-2">
+              {HERO_AREAS.map((a, i) => (
+                <button
+                  key={a.slug}
+                  type="button"
+                  aria-pressed={hero.idx === i}
+                  onClick={() => hero.choose(i)}
+                  className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${hero.idx === i ? 'border-[#C79F57] text-[#C79F57]' : 'border-white/20 text-[#F4F5EF]/75 hover:border-[#C79F57]/60'}`}
+                >
+                  {a.label}
+                </button>
               ))}
-            </nav>
+            </div>
             <p className="mx-auto mt-5 max-w-xl text-base text-[#F4F5EF]/80 sm:text-lg [hyphens:manual]">
               Egy helyen, ellenőrzött minőségben.
             </p>
@@ -132,10 +168,13 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
             </div>
           ) : (
             <div className="mx-auto mt-10 flex max-w-md flex-col items-center gap-4">
-              <Link href="/igeny" className="w-full sm:w-auto">
+              <Link href={`/igeny?szakterulet=${hero.area.slug}`} className="w-full sm:w-auto">
                 <Button variant="gold" size="lg" className="w-full px-10 sm:w-auto">
-                  Ajánlatot kérek <ChevronRight className="ml-1" />
+                  {hero.area.adj} ajánlatot kérek <ChevronRight className="ml-1" />
                 </Button>
+              </Link>
+              <Link href={`/${hero.area.slug}`} className="text-sm text-[#F4F5EF]/70 underline-offset-4 hover:underline">
+                Bővebben: {hero.area.label.toLowerCase()} kereséséről
               </Link>
               <p className="text-sm text-[#F4F5EF]/65">
                 Ingyenes az ajánlatkérőknek · adatait csak az kapja meg, akit Ön kiválaszt
