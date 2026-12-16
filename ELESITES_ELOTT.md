@@ -82,6 +82,16 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Forráskövetés (honnan jött a regisztráló / ajánlatkérő), SEO-oldalsablonok.
 - [ ] Hideg megkeresések szövegeinek ügyvédi átnézése (természetes személynek hozzájárulás kell).
 
+## Indulás után: tagok cikkei és lektorálás (Gábor, 2026-12-16)
+- [ ] Cikkbeküldés a tagoknak; a megjelenés után a szerző 2 félárú hónapot kap (max. évi 3 cikk).
+- [ ] Önvalidáló lektorálás: a beküldött cikk a szakterület 10 véletlenszerűen kiválasztott szolgáltatójához megy, **vakon** (a szerző neve nélkül).
+  Válaszok: „Szakmailag rendben” / „Javítandó” (kötelező megjegyzéssel) / „Nem az én területem” (nem számít).
+  3 „rendben” → megjelenhet; 2 „javítandó” → vissza a szerzőhöz a megjegyzésekkel.
+  Ha 3 munkanapon belül nincs meg a 3 válasz, újabb 10 szolgáltató kapja meg.
+- [ ] Rövid szerkesztői (admin) ellenőrzés a megjelenés előtt: nem reklám, nem szól versenytársról, nyelvi szabályok (content/cikkek/_README.md). Később elhagyható, ha bevált.
+- [ ] Lektori elismerés: 2 határidőn belüli lektorálás = 1 félárú hónap, évente legfeljebb 3 ilyen hónap. A lektorálás nem befolyásolhatja a párosítást (semlegesség).
+- [ ] A meglévő szerkesztőségi tervezetek is mehetnek ezen a lektoráláson át, amint vannak tagok.
+
 ## Bevételi lehetőségek (később)
 - [ ] Az ügyfél 3 ingyenes kapcsolatfelvételén felül fizetős csomag: „+2 kapcsolatfelvétel 1 990 Ft”, kérésenként egyszer vehető, így legfeljebb 5 kapcsolatfelvétel lehet egy kérésnél (Gábor döntése; korábban +3/2 990 Ft volt, de az a 3 ingyeneset kevésnek mutatná; cél: a túlzott válogatás kordában tartása, a szolgáltatók idejének védelme, komoly ügyfelek). Bruttó/nettó a ÁFA-helyzettől függ. Csak akkor építjük ki, ha a csendes mérés (admin Statisztika) szerint sokan ütköznek a korlátba, vagy évi több ezer a kérés; B2C-szabályok (tájékoztatás, elállás digitális szolgáltatásnál), számlázás, ÁSZF.
 - [ ] „Partneri ajánlatok” menüpont: biztosítók (és más partnerek) napidíjért tehetik fel kedvezményes ajánlataikat. Adat nem kerül át a partnerhez; a szolgáltató maga lép kapcsolatba. Hirdetésként jelölni; ügyvédi átnézés (reklámszabályok, biztosításközvetítés).
