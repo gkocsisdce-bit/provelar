@@ -8,6 +8,8 @@ export type SeoProfession = {
   nameAcc: string; // Könyvelőt
   plural: string; // könyvelők
   pluralAcc: string; // könyvelőktől
+  possAcc: string; // könyvelőjét („Találja meg könyvelőjét”)
+  adj: string; // Könyvelői („Könyvelői ajánlatot kérek”)
   services: string[];
   intro: string;
   faqs: { q: string; a: string }[];
@@ -29,6 +31,8 @@ const PROFESSIONS_BY_SLUG: SeoProfession[] = [
     category: 'ACCOUNTANT',
     name: 'Könyvelő',
     nameAcc: 'Könyvelőt',
+    possAcc: 'könyvelőjét',
+    adj: 'Könyvelői',
     plural: 'könyvelők',
     pluralAcc: 'könyvelőktől',
     services: ['egyszeres és kettős könyvvitel', 'bérszámfejtés', 'adó- és járulékbevallások', 'éves beszámoló'],
@@ -45,6 +49,8 @@ const PROFESSIONS_BY_SLUG: SeoProfession[] = [
     category: 'TAX_ADVISOR',
     name: 'Adótanácsadó',
     nameAcc: 'Adótanácsadót',
+    possAcc: 'adótanácsadóját',
+    adj: 'Adótanácsadói',
     plural: 'adótanácsadók',
     pluralAcc: 'adótanácsadóktól',
     services: ['adótervezés', 'NAV-ellenőrzés és képviselet', 'magánszemélyek adóügyei', 'tranzakciók és ingatlanügyletek adózása'],
@@ -61,6 +67,8 @@ const PROFESSIONS_BY_SLUG: SeoProfession[] = [
     category: 'AUDITOR',
     name: 'Könyvvizsgáló',
     nameAcc: 'Könyvvizsgálót',
+    possAcc: 'könyvvizsgálóját',
+    adj: 'Könyvvizsgálói',
     plural: 'könyvvizsgálók',
     pluralAcc: 'könyvvizsgálóktól',
     services: ['kötelező könyvvizsgálat', 'önkéntes könyvvizsgálat', 'pénzügyi átvilágítás', 'apportértékelés'],
@@ -78,6 +86,8 @@ const PROFESSIONS_BY_SLUG: SeoProfession[] = [
     category: 'LAWYER',
     name: 'Ügyvéd',
     nameAcc: 'Ügyvédet',
+    possAcc: 'ügyvédjét',
+    adj: 'Ügyvédi',
     plural: 'ügyvédek',
     pluralAcc: 'ügyvédektől',
     services: ['cégalapítás és cégügyek', 'szerződések', 'ingatlan-adásvétel', 'munkajog', 'peres és nemperes képviselet'],

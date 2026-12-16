@@ -216,26 +216,105 @@ export function professionMetadata(profSlug: string): Metadata {
   const prof = seoProfession(profSlug);
   if (!prof) return {};
   return {
-    title: `${prof.name} megyénként – ajánlatok ellenőrzött ${prof.pluralAcc}`,
-    description: `${prof.nameAcc} keres? Válassza ki a megyét, és kérjen díjmentesen ajánlatot ellenőrzött ${prof.pluralAcc}.`,
+    title: `Találja meg ${prof.possAcc} – ajánlatok ellenőrzött ${prof.pluralAcc}`,
+    description: `${prof.nameAcc} keres? Írja le, mire van szüksége, és ellenőrzött ${prof.plural} küldenek Önnek ajánlatot. Díjmentes, semmire nem kötelez, és adatait csak az kapja meg, akit Ön kiválaszt.`,
     alternates: seoAlternates(`/${prof.slug}`),
   };
 }
 
-export function SeoProfessionHub({ profSlug }: { profSlug: string }) {
+/**
+ * Szakterületi nyitóoldal (Gábor, 2026-12-16): az ügyfél az első másodpercben lássa, hogy jó helyen van („Könyvelőt keres?”),
+ * mit kérhet, hogyan működik, és egy gombbal induljon. Alatta a helyi oldalak és a gyakori kérdések.
+ */
+export async function SeoProfessionHub({ profSlug }: { profSlug: string }) {
   const prof = seoProfession(profSlug);
   if (!prof) notFound();
+  const href = `/igeny?szakterulet=${prof.slug}`;
+  const reading = articlesFor(prof.slug, 3);
+  const faqs = [...prof.faqs, { q: 'Mibe kerül nekem az ajánlatkérés?', a: 'Semmibe. Az ajánlatkérés és az ajánlatok fogadása az ügyfél számára teljesen díjmentes, és semmire nem kötelez.' }];
+  const faqLd = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+  };
   return (
     <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />
       <section className="section-dark">
-        <div className="mx-auto max-w-[900px] px-4 py-14 text-center md:py-16">
-          <h1 className="font-display text-3xl font-semibold leading-tight [hyphens:manual] sm:text-4xl">{prof.name} megyénként</h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-[#F4F5EF]/80">{prof.intro}</p>
+        <div className="mx-auto max-w-[900px] px-4 py-16 text-center md:py-24">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="mx-auto mb-7 h-16 w-auto md:h-20" />
+          <h1 className="font-display text-4xl font-semibold leading-tight [hyphens:manual] sm:text-5xl md:text-6xl">
+            Találja meg <span className="text-[#C79F57]">{prof.possAcc}</span>
+          </h1>
+          <p className="mx-auto mt-5 max-w-2xl text-base text-[#F4F5EF]/80 sm:text-lg">{prof.intro}</p>
+          <div className="mx-auto mt-8 flex max-w-md flex-col items-center gap-3">
+            <Link href={href} className="w-full sm:w-auto">
+              <Button variant="gold" size="lg" className="w-full px-10 sm:w-auto">
+                {prof.adj} ajánlatot kérek <ChevronRight className="ml-1" />
+              </Button>
+            </Link>
+            <p className="text-sm text-[#F4F5EF]/70">Díjmentes, semmire nem kötelez · adatait csak az kapja meg, akit Ön kiválaszt</p>
+          </div>
+          <nav aria-label="További szakterületek" className="mt-10 flex flex-wrap items-center justify-center gap-x-2 gap-y-2 text-sm">
+            <span className="mr-2 text-xs uppercase tracking-[0.14em] text-[#F4F5EF]/55">Más szakértőt keres?</span>
+            {SEO_PROFESSIONS.filter((p) => p.slug !== prof.slug).map((p) => (
+              <Link key={p.slug} href={`/${p.slug}`} className="rounded-full border border-[#C79F57]/50 px-3 py-1 text-[#C79F57] hover:border-[#C79F57]">
+                {p.name}
+              </Link>
+            ))}
+          </nav>
         </div>
       </section>
-      <section className="py-12 md:py-16">
+
+      <section className="py-14 md:py-20">
+        <div className="mx-auto grid max-w-[1000px] grid-cols-1 gap-10 px-4 md:grid-cols-2">
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Miben kérhet ajánlatot?</h2>
+            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+              {prof.services.map((s) => (
+                <li key={s} className="flex gap-2"><span className="text-gold-text">—</span><span>{s}</span></li>
+              ))}
+            </ul>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Online és személyes együttműködésre is kérhet ajánlatot. Online együttműködésnél az ország bármely részéről dolgozó
+              szakember ajánlatot adhat; személyesnél a megadott távolságon belüliek.
+            </p>
+          </div>
+          <div>
+            <h2 className="font-display text-2xl font-semibold">Hogyan működik?</h2>
+            <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
+              <li><strong className="text-foreground">1. Leírja az igényét</strong> egy strukturált űrlapon – a nevét és elérhetőségét a szakemberek nem látják.</li>
+              <li><strong className="text-foreground">2. Ajánlatokat kap</strong> néhány, az igényéhez leginkább illő, ellenőrzött {prof.pluralAcc}.</li>
+              <li><strong className="text-foreground">3. Ön dönt:</strong> legfeljebb három szakemberrel veszi fel a kapcsolatot, és közvetlenül velük állapodik meg.</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section className="border-t border-border bg-card py-14 md:py-20">
         <div className="mx-auto max-w-[1000px] px-4">
-          <ul className="grid grid-cols-1 gap-x-8 sm:grid-cols-2 md:grid-cols-3">
+          <h2 className="font-display text-2xl font-semibold">Miben más a Provelar?</h2>
+          <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
+            {[
+              ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
+              ['Nem árasztják el megkeresésekkel', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
+              ['Csak ellenőrzött szakemberek', 'Ajánlatot csak tevékenységi engedéllyel vagy kamarai tagsággal rendelkező, egyenként ellenőrzött szakember adhat.'],
+              ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás.'],
+            ].map(([t, d]) => (
+              <li key={t}>
+                <p className="font-semibold text-gold-text">{t}</p>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{d}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="py-14 md:py-20">
+        <div className="mx-auto max-w-[1000px] px-4">
+          <h2 className="font-display text-2xl font-semibold">{prof.name} a lakóhelye közelében</h2>
+          <ul className="mt-5 grid grid-cols-1 gap-x-8 sm:grid-cols-2 md:grid-cols-3">
             {SEO_LOCATIONS.map((l) => (
               <li key={l.slug} className="border-b border-border py-3">
                 <Link href={`/${prof.slug}/${l.slug}`} className="font-medium hover:text-gold-text">
@@ -245,7 +324,41 @@ export function SeoProfessionHub({ profSlug }: { profSlug: string }) {
               </li>
             ))}
           </ul>
-          <p className="mt-8 text-sm text-muted-foreground">
+        </div>
+      </section>
+
+      <section className="border-t border-border py-14 md:py-20">
+        <div className="mx-auto max-w-[800px] px-4">
+          <h2 className="font-display text-2xl font-semibold">Gyakori kérdések</h2>
+          <div className="mt-5 divide-y divide-border border-y border-border">
+            {faqs.map((f) => (
+              <details key={f.q} className="group py-4">
+                <summary className="cursor-pointer list-none font-medium marker:hidden">
+                  <span className="mr-2 text-gold-text group-open:hidden">+</span>
+                  <span className="mr-2 hidden text-gold-text group-open:inline">–</span>
+                  {f.q}
+                </summary>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{f.a}</p>
+              </details>
+            ))}
+          </div>
+          {reading.length > 0 && (
+            <p className="mt-8 text-sm text-muted-foreground">
+              Olvasnivaló:{' '}
+              {reading.map((a, i) => (
+                <span key={a.slug}>
+                  {i > 0 && ' · '}
+                  <Link href={`/cikkek/${a.slug}`} className="text-foreground underline-offset-4 hover:underline">{a.title}</Link>
+                </span>
+              ))}
+            </p>
+          )}
+          <div className="mt-10 text-center">
+            <Link href={href}>
+              <Button variant="gold" size="lg">Ajánlatot kérek <ChevronRight className="ml-1" /></Button>
+            </Link>
+          </div>
+          <p className="mt-10 text-center text-sm text-muted-foreground">
             Más szakterület:{' '}
             {SEO_PROFESSIONS.filter((p) => p.slug !== prof.slug).map((p, i) => (
               <span key={p.slug}>
@@ -253,6 +366,8 @@ export function SeoProfessionHub({ profSlug }: { profSlug: string }) {
                 <Link href={`/${p.slug}`} className="text-foreground underline-offset-4 hover:underline">{p.name}</Link>
               </span>
             ))}
+            {' '}· {prof.name}ként csatlakozna?{' '}
+            <Link href="/szolgaltato-regisztracio" className="text-foreground underline underline-offset-4">Regisztráció szakembereknek</Link>
           </p>
         </div>
       </section>

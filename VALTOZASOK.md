@@ -5,6 +5,7 @@
 - **Regionális nyitás:** az admin Indulás fülön régiónként látszik a létszám, a küszöb és a nyitás; a régió minden megyéje együtt nyílik, a szakterületek régiónként nyithatók/zárhatók.
 - **Beküldés előtti választás:** személyes kérésnél, ha az ügyfél megyéjében egy kért szakterületen nincs szakember, az ügyfél választ: a régióból kér ajánlatot (személyes, a régió megyéi, a távolság nem számít), vagy országos (online) ajánlatot kér. Új végpont: `/api/request-availability` (létszámot nem ad ki).
 - Szövegek: „megyénként indul” → „régiónként indul”.
+- **Szakterületi nyitóoldalak** (/konyvelo, /adotanacsado, /konyvvizsgalo, /ugyved): a „… megyénként” lista helyett üdvözlő hero („Találja meg könyvelőjét”, a szakma aranyszínnel), „Könyvelői ajánlatot kérek” gomb, alatta „Más szakértőt keres?” a másik három szakmára; utána: miben kérhet ajánlatot, hogyan működik, miben más a Provelar, helyi oldalak, gyakori kérdések. A főoldali szakterület-feliratok ezekre az oldalakra visznek.
 
 # Javítások – 2026. december 9.
 

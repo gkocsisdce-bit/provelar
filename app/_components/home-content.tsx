@@ -98,7 +98,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                 <span key={a.slug} className="flex items-center">
                   {i > 0 && <span aria-hidden className="mx-3 h-4 w-px bg-[#C79F57]/70 sm:mx-5" />}
                   <Link
-                    href={`/igeny?szakterulet=${a.slug}`}
+                    href={`/${a.slug}`}
                     className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-[#C79F57] underline-offset-[6px] hover:underline sm:text-base"
                   >
                     {a.label}
