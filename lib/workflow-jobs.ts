@@ -86,7 +86,7 @@ async function sendDigests(now: Date, force = false): Promise<number> {
     try {
       await mailClient(sr.user, n === 1 ? 'Új ajánlat érkezett' : `${n} új ajánlat érkezett`, [
         `${n === 1 ? 'Új ajánlat érkezett' : `${n} új ajánlat érkezett`} a(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényére.`,
-        `Az ajánlatokat a vezérlőpulton tekintheti meg és hasonlíthatja össze: ${await clientLinkById(sr.userId, sr.originMarket)}`,
+        `Az ajánlatokat a vezérlőpulton tekintheti meg és hasonlíthatja össze: ${await clientLinkById(sr.userId, sr.originMarket, { requestId: sr.id })}`,
         'Az új ajánlatokról naponta legfeljebb háromszor küldünk összesítőt.',
       ]);
       sent++;
@@ -118,7 +118,7 @@ async function decisionReminder(sr: any, dayInWindow: number, deadline: Date) {
       : []),
     'Ha már döntött, egy kattintással jelezheti (belépés nem kell):',
     [...choices, `<a href="${base}?v=later">Még nem döntöttem</a>`, `<a href="${base}?v=none">Egyik ajánlatot sem választom</a>`].join('<br/>'),
-    `Az ajánlatokat a vezérlőpulton is megnézheti: ${await clientLinkById(sr.userId, sr.originMarket)}`,
+    `Az ajánlatokat a vezérlőpulton is megnézheti: ${await clientLinkById(sr.userId, sr.originMarket, { requestId: sr.id })}`,
   ]);
 }
 

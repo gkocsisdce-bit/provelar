@@ -2,8 +2,8 @@
 
 - **Telepítés előtt:** adatbázis-bővítés (`User.passwordSet`, új `LoginToken` tábla); az update.sh `prisma db push`-sal elvégzi. Opcionális új környezeti változó: `NOTIF_ID_BELEPOLINK`.
 - Az ajánlatkérő űrlap végén csak név és e-mail kell (telefon opcionális), jelszó nem. A kérés a megszokott módon csak az e-mail megerősítése után megy ki; a megerősítő link egyben be is lépteti az ügyfelet, és a vezérlőpulton felajánljuk a jelszó beállítását (nem kötelező).
-- **Belépőlink:** egyszer használható, 24 óráig érvényes; csak a lenyomata kerül az adatbázisba. Jelszó nélküli ügyfélnél az ügyfélnek szóló levelek (új ajánlat, kérdés, döntési emlékeztető, lezárás) vezérlőpult-linkje ilyen belépőlink; jelszavas fióknál marad a sima link. Ha az ügyfél az eszközén már be van lépve, a link nem fogy el, egyszerűen továbbvisz.
-- Lejárt vagy felhasznált linknél az oldal új linket kínál; a belépőoldalon is van „Belépőlinket kérek e-mailben” gomb (minden fióknak). Az elfelejtett jelszó folyamat jelszót állít be a jelszó nélküli fióknak is.
+- **Belépőlink:** egyszer használható; csak a lenyomata kerül az adatbázisba. Kért belépőlink: 30 percig érvényes. Értesítő levelek (új ajánlat, kérdés, döntési emlékeztető) linkje: amíg a kérés nyitva van, legfeljebb 30 napig; a lezárás utáni levélé 72 óráig. Jelszavas fióknál marad a sima, lejárat nélküli link (jelszót kér). Ha az ügyfél az eszközén már be van lépve, a link nem fogy el, egyszerűen továbbvisz.
+- Lejárt vagy felhasznált linknél: „Küldjük az új belépőlinket” (egy kattintás, e-mail-cím nélkül) vagy „Belépés jelszóval”; a belépőoldalon is van „Belépőlinket kérek e-mailben” gomb (minden fióknak). Az elfelejtett jelszó folyamat jelszót állít be a jelszó nélküli fióknak is.
 - A szolgáltatói regisztráció nem változott (jelszóval).
 
 # Árak, régiók, alapítói helyek – 2026. december 16.

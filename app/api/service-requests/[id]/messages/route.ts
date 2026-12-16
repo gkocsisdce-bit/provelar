@@ -132,7 +132,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         if (ctx.role === 'PROVIDER') {
           await mailClient(ctx.sr.user, 'Új kérdés az igényével kapcsolatban', [
             `Egy ajánlattevő (${aliasFor(id, ctx.professionalId)}) kérdést küldött a(z) <strong>${cat}</strong> területen leadott igényével kapcsolatban.`,
-            `A kérdést a vezérlőpulton olvashatja és válaszolhat rá: ${await clientLinkById(ctx.sr.userId, ctx.sr.originMarket)}`,
+            `A kérdést a vezérlőpulton olvashatja és válaszolhat rá: ${await clientLinkById(ctx.sr.userId, ctx.sr.originMarket, { requestId: ctx.sr.id })}`,
           ]);
         } else {
           const prof = await prisma.professional.findUnique({

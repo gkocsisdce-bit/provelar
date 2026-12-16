@@ -1,12 +1,13 @@
 'use client';
 
-// E-mailes belépőlink (Gábor, 2026-12-16): egyszer használható, 24 óráig érvényes. Lejárt vagy már felhasznált linknél
-// új linket kérhet az e-mail-címére.
+// E-mailes belépőlink (Gábor, 2026-12-16): egyszer használható. Kért link 30 percig, értesítő levél linkje amíg a kérés
+// nyitva van (legfeljebb 30 napig). Lejárt linknél: egy kattintással új link (a régi linkből tudjuk, kié), vagy jelszavas belépés.
 import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
+import Link from 'next/link';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { tokenSignIn } from '@/lib/client-signin';
@@ -42,7 +43,7 @@ export function LinkLogin({ token, to }: { token: string; to: string }) {
     e.preventDefault();
     setBusy(true);
     try {
-      await fetch('/api/auth/login-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, to: safe(to) }) });
+      await fetch('/api/auth/login-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(email ? { email, to: safe(to) } : { token, to: safe(to) }) });
       setSent(true);
     } catch {
       toast.error('Hiba történt, próbálja újra.');
@@ -65,16 +66,23 @@ export function LinkLogin({ token, to }: { token: string; to: string }) {
   return (
     <Card className="w-full max-w-md shadow-[var(--shadow-lg)]">
       <CardHeader className="text-center">
-        <CardTitle className="font-display text-2xl">A belépőlink lejárt</CardTitle>
-        <CardDescription>
-          Biztonsági okból minden belépőlink egyszer használható, és 24 óráig érvényes. Adja meg az e-mail-címét, és küldünk egy újat.
-        </CardDescription>
+        <CardTitle className="font-display text-2xl">Ez a belépőlink már nem érvényes</CardTitle>
+        <CardDescription>Biztonsági okból a belépőlinkek egyszer használhatók, és idővel lejárnak.</CardDescription>
       </CardHeader>
-      <CardContent>
+      <CardContent className="space-y-3">
         {sent ? (
           <p className="text-center text-sm text-muted-foreground">
-            Ha ezzel a címmel van fiókja, néhány percen belül megérkezik az új belépőlink. Nézze meg a levélszemét mappát is.
+            Elküldtük az új belépőlinket. Néhány percen belül megérkezik; nézze meg a levélszemét mappát is. A link 30 percig érvényes.
           </p>
+        ) : token ? (
+          <>
+            <form onSubmit={requestLink}>
+              <Button type="submit" className="w-full" loading={busy} disabled={busy}>Küldjük az új belépőlinket</Button>
+            </form>
+            <Link href={`/bejelentkezes?callbackUrl=${encodeURIComponent(safe(to))}`} className="block">
+              <Button variant="outline" className="w-full">Belépés jelszóval</Button>
+            </Link>
+          </>
         ) : (
           <form onSubmit={requestLink} className="space-y-4">
             <div>

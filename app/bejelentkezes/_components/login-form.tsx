@@ -18,7 +18,7 @@ export function LoginForm() {
   const [loading, setLoading] = useState(false);
   const [linkSent, setLinkSent] = useState(false);
 
-  // Belépés jelszó nélkül (Gábor, 2026-12-16): egyszer használható, 24 óráig érvényes link e-mailben.
+  // Belépés jelszó nélkül (Gábor, 2026-12-16): egyszer használható, 30 percig érvényes link e-mailben.
   const requestLink = async () => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       toast.error('Előbb adja meg az e-mail-címét.');
@@ -101,7 +101,7 @@ export function LoginForm() {
         <div className="mt-4 border-t border-border pt-4 text-center">
           {linkSent ? (
             <p className="text-sm text-muted-foreground">
-              Ha ezzel a címmel van fiókja, néhány percen belül megérkezik a belépőlink (24 óráig érvényes, egyszer használható).
+              Ha ezzel a címmel van fiókja, néhány percen belül megérkezik a belépőlink (30 percig érvényes, egyszer használható).
             </p>
           ) : (
             <>

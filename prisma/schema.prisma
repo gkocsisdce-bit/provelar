@@ -137,6 +137,8 @@ model LoginToken {
   tokenHash String    @unique
   expiresAt DateTime
   usedAt    DateTime?
+  // Értesítő levél linkje egy kéréshez: csak amíg a kérés nyitva van (legfeljebb 30 napig).
+  requestId String?
   createdAt DateTime  @default(now())
   user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
