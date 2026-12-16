@@ -3,6 +3,13 @@
   "previewPassword": "oMebXXrf3mLWfDyBTrNq",
   "accounts": [
     {
+      "key": "master",
+      "role": "ADMIN",
+      "email": "master@staging.provelar.hu",
+      "name": "Master (átadás)",
+      "passwordEnv": "STAGING_MASTER_PASSWORD"
+    },
+    {
       "key": "admin",
       "role": "ADMIN",
       "email": "admin@staging.provelar.hu",

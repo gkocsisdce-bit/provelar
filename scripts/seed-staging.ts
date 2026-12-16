@@ -17,7 +17,9 @@ type Account = {
   role: 'ADMIN' | 'CLIENT' | 'PROFESSIONAL';
   email: string;
   name: string;
-  password: string;
+  password?: string;
+  /** A jelszó a szerver környezeti változójából (a kódtárba nem kerül); ha nincs beállítva, a fiók kimarad. */
+  passwordEnv?: string;
   phone?: string;
   status?: 'VALIDATED' | 'PENDING_VALIDATION';
   companyName?: string;
@@ -42,7 +44,12 @@ async function main() {
 
   for (const a of accounts) {
     const email = a.email.toLowerCase();
-    const hash = await bcrypt.hash(a.password, 12);
+    const password = a.passwordEnv ? process.env[a.passwordEnv] : a.password;
+    if (!password) {
+      console.log(`Kihagyva: ${a.email} (nincs beállítva: ${a.passwordEnv ?? 'password'})`);
+      continue;
+    }
+    const hash = await bcrypt.hash(password, 12);
     const user = await prisma.user.upsert({
       where: { email },
       update: { name: a.name, password: hash, role: a.role, status: 'ACTIVE', emailVerified: new Date(), emailVerifyAttempts: 0, phone: a.phone ?? null },
