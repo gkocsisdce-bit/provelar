@@ -34,6 +34,7 @@ export async function POST(request: Request) {
       where: { id: user.id },
       data: {
         password: hashedPassword,
+        passwordSet: true,
         resetToken: null,
         resetTokenExpires: null,
       },

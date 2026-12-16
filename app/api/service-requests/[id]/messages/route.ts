@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { clientLinkById } from '@/lib/login-tokens';
 import { prisma } from '@/lib/prisma';
 import { currentUserId } from '@/lib/request-access';
 import { isEligible } from '@/lib/eligibility';
@@ -131,7 +132,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         if (ctx.role === 'PROVIDER') {
           await mailClient(ctx.sr.user, 'Új kérdés az igényével kapcsolatban', [
             `Egy ajánlattevő (${aliasFor(id, ctx.professionalId)}) kérdést küldött a(z) <strong>${cat}</strong> területen leadott igényével kapcsolatban.`,
-            `A kérdést a vezérlőpulton olvashatja és válaszolhat rá: ${link(ctx.sr.originMarket, '/ugyfel')}`,
+            `A kérdést a vezérlőpulton olvashatja és válaszolhat rá: ${await clientLinkById(ctx.sr.userId, ctx.sr.originMarket)}`,
           ]);
         } else {
           const prof = await prisma.professional.findUnique({

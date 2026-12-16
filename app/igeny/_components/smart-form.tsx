@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CityAutocomplete, isValidCity } from '@/components/city-autocomplete';
 import { useSession, getSession } from 'next-auth/react';
-import { credentialsSignIn } from '@/lib/client-signin';
+import { credentialsSignIn, tokenSignIn } from '@/lib/client-signin';
 import { LAWYER_AREA_OPTIONS, lawyerArea, lawyerQuestionsFor, lawyerAnswersMissing, FORMATION_SUB } from '@/lib/lawyer-tree';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -574,7 +574,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
       case 'deadline': return form.deadline !== '' && deadlineInRange(form.deadline);
       case 'registration': return authMode === 'login'
         ? (loginEmail !== '' && loginPassword !== '')
-        : (form.name !== '' && form.email !== '' && passwordOk(form.password) && passwordConfirm === form.password);
+        : (form.name.trim() !== '' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email.trim()));
       default: return true;
     }
   };
@@ -658,7 +658,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         body: JSON.stringify({
           name: form.name,
           email: form.email,
-          password: form.password,
+          // Jelszó nélküli regisztráció (Gábor, 2026-12-16): a belépés e-mailes linkkel megy, jelszó később állítható.
+          passwordless: true,
           phone: form.phone || null,
           role: 'CLIENT',
         }),
@@ -672,7 +673,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           setLoginEmail(form.email);
           setLoginPassword('');
           toast.error(
-            'Ez az email cím már regisztrálva van. Kérjük, jelentkezzen be a jelszavával – a kitöltött űrlapját megőriztük, és bejelentkezés után azonnal elküldjük.',
+            'Ez az email cím már regisztrálva van. Kérjük, jelentkezzen be – a kitöltött űrlapját megőriztük, és bejelentkezés után azonnal elküldjük. Ha nincs jelszava, a belépőoldalon kérhet e-mailes belépőlinket.',
             { duration: 8000 },
           );
           return;
@@ -681,7 +682,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         return;
       }
 
-      const loggedIn = await credentialsSignIn(form.email, form.password);
+      const loggedIn = signupData?.loginToken ? await tokenSignIn(signupData.loginToken) : false;
       if (!loggedIn) {
         toast.error('Regisztráció sikeres, de a bejelentkezés nem sikerült. Próbáljon bejelentkezni.');
         router.push('/bejelentkezes');
@@ -1707,7 +1708,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
       <div className="space-y-4">
         <Label className="text-base font-semibold">Regisztráció</Label>
         <p className="text-sm text-muted-foreground">
-          Hozza létre fiókját az igény elküldéséhez. A regisztrációval elfogadja az{' '}
+          Csak a nevére és az e-mail-címére van szükség, jelszó nem kell. Egy megerősítő levelet küldünk; a benne lévő linkre
+          kattintva a kérése kimegy a szakembereknek, és Ön be is lép a vezérlőpultjára. A regisztrációval elfogadja az{' '}
           <a href="/aszf" target="_blank" rel="noopener noreferrer" className="text-primary underline">ÁSZF</a>-et; adatait az{' '}
           <a href="/adatvedelem" target="_blank" rel="noopener noreferrer" className="text-primary underline">adatvédelmi tájékoztató</a> szerint kezeljük.
         </p>
@@ -1719,13 +1721,6 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           <Label>Email cím *</Label>
           <Input type="email" value={form.email} onChange={(e: any) => update('email', e.target.value)} placeholder="pelda@email.hu" required />
         </div>
-        <NewPasswordFields
-          password={form.password}
-          confirm={passwordConfirm}
-          onPassword={(v) => update('password', v)}
-          onConfirm={setPasswordConfirm}
-          idPrefix="signup"
-        />
         <div>
           <Label>Telefonszám (opcionális)</Label>
           <Input value={form.phone} onChange={(e: any) => update('phone', e.target.value)} placeholder="+36 30 123 4567" />

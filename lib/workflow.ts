@@ -1,4 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
+import { clientLinkById } from '@/lib/login-tokens';
 import { prisma } from '@/lib/prisma';
 import { getOfferCutoff } from '@/lib/deadline';
 import { findCredentialType } from '@/lib/credentials';
@@ -316,7 +317,7 @@ export async function closeRequest(
       await mailClient(sr.user, 'Igényét lezártuk', [
         `A(z) <strong>${cat}</strong> területen leadott igényére a döntési idő lejárt, ezért lezártuk. Az ajánlattevőket tájékoztattuk.`,
         `Ha továbbra is szakembert keres, új igényt bármikor leadhat: ${link(market, '/igeny')}`,
-        ...((sr as any).taxNumber ? [`Ha egy ajánlattevő a választása előtt a portálon kívül (telefonon, e-mailben) megkereste, kérjük, jelezze nekünk a vezérlőpulton, az igénynél: ${link(market, '/ugyfel')}`] : []),
+        ...((sr as any).taxNumber ? [`Ha egy ajánlattevő a választása előtt a portálon kívül (telefonon, e-mailben) megkereste, kérjük, jelezze nekünk a vezérlőpulton, az igénynél: ${await clientLinkById(sr.userId, market)}`] : []),
       ]);
     } catch (e) {
       console.error('Ügyfél-értesítés (automatikus lezárás) sikertelen:', e);

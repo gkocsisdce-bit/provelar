@@ -19,3 +19,14 @@ export async function credentialsSignIn(email: string, password: string): Promis
   const sessionEmail = String(session?.user?.email ?? '').toLowerCase();
   return !!sessionEmail && sessionEmail === email.trim().toLowerCase();
 }
+
+/** Belépés egyszer használható belépőtokennel (jelszó nélküli ügyfelek). Igaz, ha utána van munkamenet. */
+export async function tokenSignIn(token: string): Promise<boolean> {
+  try {
+    await signIn('magic', { token, redirect: false });
+  } catch {
+    /* a végeredményt a munkamenet dönti el */
+  }
+  const session = await getSession();
+  return !!session?.user;
+}

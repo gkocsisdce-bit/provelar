@@ -8,6 +8,7 @@ import { getAdminEmails } from '@/lib/admin-notify';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { BRAND_NAME } from '@/lib/brand';
+import { createLoginToken } from '@/lib/login-tokens';
 
 const MAX_CODE_ATTEMPTS = 5;
 
@@ -31,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     if (user.emailVerified) {
-      return NextResponse.json({ success: true, alreadyVerified: true, role: user.role });
+      return NextResponse.json({ success: true, alreadyVerified: true, role: user.role, passwordSet: user.passwordSet });
     }
 
     const expired = user.emailVerifyExpires && user.emailVerifyExpires.getTime() < Date.now();
@@ -102,7 +103,10 @@ export async function POST(request: Request) {
       }
     }
 
-    return NextResponse.json({ success: true, role: user.role });
+    // Jelszó nélküli ügyfél: a megerősítés egyben belépés is (a link bizonyítja, hogy övé az e-mail-cím).
+    const loginToken = user.passwordSet === false ? await createLoginToken(user.id, 15) : undefined;
+
+    return NextResponse.json({ success: true, role: user.role, passwordSet: user.passwordSet, ...(loginToken ? { loginToken } : {}) });
   } catch (error: any) {
     console.error('verify-email error:', error);
     return NextResponse.json({ error: 'Szerverhiba' }, { status: 500 });

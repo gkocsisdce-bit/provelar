@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { clientLinkById } from '@/lib/login-tokens';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
 import { currentUserId, offerOwnedByRequester } from '@/lib/request-access';
@@ -59,7 +60,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
           `Kapcsolatba lépett egy ajánlattevővel a(z) <strong>${categoryLabel(sr.categories)}</strong> területen leadott igényénél. Az elérhetősége:`,
           contactLines(offer.professional.user ?? {}, offer.professional.companyName),
           `Ha megbízta, kérjük, jelezze egy kattintással: <a href="${awardUrl}">Őt bíztam meg</a>. Ezzel az igényt lezárjuk, és nem küldünk több emlékeztetőt.`,
-          `Ha még dönt, nincs teendő. Az igénye és az ajánlatok: ${link(sr.originMarket, '/ugyfel')}`,
+          `Ha még dönt, nincs teendő. Az igénye és az ajánlatok: ${await clientLinkById(sr.userId, sr.originMarket)}`,
         ]);
       } catch (e) {
         console.error('Ügyfél kapcsolatfelvételi levele sikertelen:', e);

@@ -1,3 +1,11 @@
+# Jelszó nélküli ajánlatkérés – 2026. december 16.
+
+- **Telepítés előtt:** adatbázis-bővítés (`User.passwordSet`, új `LoginToken` tábla); az update.sh `prisma db push`-sal elvégzi. Opcionális új környezeti változó: `NOTIF_ID_BELEPOLINK`.
+- Az ajánlatkérő űrlap végén csak név és e-mail kell (telefon opcionális), jelszó nem. A kérés a megszokott módon csak az e-mail megerősítése után megy ki; a megerősítő link egyben be is lépteti az ügyfelet, és a vezérlőpulton felajánljuk a jelszó beállítását (nem kötelező).
+- **Belépőlink:** egyszer használható, 24 óráig érvényes; csak a lenyomata kerül az adatbázisba. Jelszó nélküli ügyfélnél az ügyfélnek szóló levelek (új ajánlat, kérdés, döntési emlékeztető, lezárás) vezérlőpult-linkje ilyen belépőlink; jelszavas fióknál marad a sima link. Ha az ügyfél az eszközén már be van lépve, a link nem fogy el, egyszerűen továbbvisz.
+- Lejárt vagy felhasznált linknél az oldal új linket kínál; a belépőoldalon is van „Belépőlinket kérek e-mailben” gomb (minden fióknak). Az elfelejtett jelszó folyamat jelszót állít be a jelszó nélküli fióknak is.
+- A szolgáltatói regisztráció nem változott (jelszóval).
+
 # Árak, régiók, alapítói helyek – 2026. december 16.
 
 - **Új árak** (lib/pricing): listaár könyvelő 5 900, adótanácsadó 11 900, könyvvizsgáló 18 900, ügyvéd 22 900 Ft; alapítói ár 3 900 / 7 900 / 12 900 / 14 900 Ft. Az alapítói árgarancia **2 év** (korábban 3); ÁSZF, jóváhagyó levél, regisztrációs szöveg igazítva.

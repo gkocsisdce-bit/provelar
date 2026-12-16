@@ -102,6 +102,8 @@ model User {
   resetToken        String?
   resetTokenExpires DateTime?
   password          String
+  // Jelszó nélküli ügyfélfiók (Gábor, 2026-12-16): false = a jelszó véletlen, a belépés e-mailes linkkel megy, amíg jelszót nem állít be.
+  passwordSet       Boolean  @default(true)
   phone             String?
   role              UserRole @default(CLIENT)
   status            UserStatus @default(PENDING_EMAIL)
@@ -120,11 +122,25 @@ model User {
   // Auth relations
   accounts          Account[]
   sessions          Session[]
+  loginTokens       LoginToken[]
 
   @@index([email])
   @@index([role])
   @@index([resetToken])
   @@index([emailVerifyToken])
+}
+
+// Egyszer használható belépőlink (jelszó nélküli ügyfelek, Gábor, 2026-12-16). Csak a token SHA-256 lenyomatát tároljuk.
+model LoginToken {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Account {

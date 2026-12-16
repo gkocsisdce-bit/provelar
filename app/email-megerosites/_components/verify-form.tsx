@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { MailCheck, Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { tokenSignIn } from '@/lib/client-signin';
 
 function destFor(role?: string) {
   if (role === 'ADMIN') return '/admin';
@@ -23,8 +24,13 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
   const [verifyingLink, setVerifyingLink] = useState(!!token);
   const ranRef = useRef(false);
 
-  const finish = (role?: string) => {
+  const finish = async (role?: string, loginToken?: string) => {
     toast.success('Email cím sikeresen megerősítve!');
+    // Jelszó nélküli ügyfél: a megerősítés egyben belépés; a vezérlőpulton felajánljuk a jelszó beállítását.
+    if (loginToken && (await tokenSignIn(loginToken))) {
+      router.replace('/ugyfel?jelszo=1');
+      return;
+    }
     router.replace(destFor(role));
   };
 
@@ -40,7 +46,7 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
         });
         const data = await res.json();
         if (res.ok && data?.success) {
-          finish(data.role);
+          finish(data.role, data.loginToken);
         } else {
           toast.error(data?.error || 'A megerősítő link érvénytelen');
           setVerifyingLink(false);
@@ -68,7 +74,7 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
       });
       const data = await res.json();
       if (res.ok && data?.success) {
-        finish(data.role);
+        finish(data.role, data.loginToken);
       } else {
         toast.error(data?.error || 'Hibás megerősítő kód');
       }

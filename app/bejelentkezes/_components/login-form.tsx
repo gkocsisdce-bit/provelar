@@ -16,6 +16,23 @@ export function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
+  const [linkSent, setLinkSent] = useState(false);
+
+  // Belépés jelszó nélkül (Gábor, 2026-12-16): egyszer használható, 24 óráig érvényes link e-mailben.
+  const requestLink = async () => {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      toast.error('Előbb adja meg az e-mail-címét.');
+      return;
+    }
+    setLoading(true);
+    try {
+      const callbackUrl = new URLSearchParams(window.location.search).get('callbackUrl') || '/ugyfel';
+      await fetch('/api/auth/login-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, to: callbackUrl }) });
+      setLinkSent(true);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,6 +98,20 @@ export function LoginForm() {
             <LogIn className="mr-2 h-4 w-4" /> Bejelentkezés
           </Button>
         </form>
+        <div className="mt-4 border-t border-border pt-4 text-center">
+          {linkSent ? (
+            <p className="text-sm text-muted-foreground">
+              Ha ezzel a címmel van fiókja, néhány percen belül megérkezik a belépőlink (24 óráig érvényes, egyszer használható).
+            </p>
+          ) : (
+            <>
+              <p className="mb-2 text-sm text-muted-foreground">Nincs jelszava, vagy nem emlékszik rá?</p>
+              <Button type="button" variant="outline" className="w-full" onClick={requestLink} disabled={loading}>
+                <Mail className="mr-2 h-4 w-4" /> Belépőlinket kérek e-mailben
+              </Button>
+            </>
+          )}
+        </div>
         <div className="mt-6 text-center text-sm text-muted-foreground">
           Még nincs fiókja?{' '}
           <Link href="/igeny" className="inline-block py-1.5 text-primary font-medium hover:underline">
