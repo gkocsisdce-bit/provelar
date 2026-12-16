@@ -267,7 +267,7 @@ async function trialEndNotices(now: Date): Promise<number> {
     await mailProvider(prof, 'Hamarosan lejár a díjmentes időszaka', [
       `Díjmentes időszaka hamarosan lejár. Utolsó díjmentes nap: ${end}. Ezután díjat csak azokban a hónapokban fizet, amelyekben ajánlatkérést kap, és csak azokért a szakterületeiért, amelyekre kérést kapott. A díjtáblát és a havi összesítőt a vezérlőpulton látja: ${link(market, '/szolgaltato')}`,
       left > 0
-        ? `Ha ajánlja a portált kollégáinak, minden jóváhagyott ajánlás fél havidíjat ér: két ajánlással egy teljes havidíjat spórol meg (még ${left} ilyen hónap érhető el).${code ? ` Meghívó linkje: ${marketUrl(market, `/szolgaltato-regisztracio?ajanlo=${code}`)}` : ''}`
+        ? `Ha ajánlja a portált kollégáinak, minden jóváhagyott ajánlás fél havidíjat ér: két ajánlással egy teljes havidíjat megspórol (még ${left} ilyen hónap érhető el).${code ? ` Meghívó linkje: ${marketUrl(market, `/szolgaltato-regisztracio?ajanlo=${code}`)}` : ''}`
         : 'Köszönjük, hogy ajánlásaival már a teljes 12 hónapot megszerezte.',
     ]).catch((e) => console.error('trial end notice failed:', e));
     n++;

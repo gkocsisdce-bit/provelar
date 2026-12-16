@@ -142,7 +142,7 @@ export async function inviteReminders(now: Date): Promise<number> {
           <p>Kedves ${ref.user.name || 'Szolgáltató'}!</p>
           <p>Az alábbi meghívottjai még nem regisztráltak. Nekik mi nem küldünk emlékeztetőt, de Ön egy rövid levéllel szólhat nekik:</p>
           <ul>${items}</ul>
-          <p>Ha a meghívótól számított ${INVITE_BONUS_DAYS} napon belül regisztrálnak, és jóváhagyjuk őket, minden ajánlás fél havidíjat ér Önnek: két ajánlással egy teljes havidíjat spórol meg.</p>
+          <p>Ha a meghívótól számított ${INVITE_BONUS_DAYS} napon belül regisztrálnak, és jóváhagyjuk őket, minden ajánlás fél havidíjat ér Önnek: két ajánlással egy teljes havidíjat megspórol.</p>
           <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
         `,
       }).catch((e) => console.error('invite reminder failed:', e));

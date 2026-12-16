@@ -93,7 +93,7 @@ export function ReferralCard() {
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <p>
-          Minden jóváhagyott ajánlás <strong>fél havidíjat ér</strong>: két ajánlással egy teljes havidíjat spórol meg. Ajánlásonként egy
+          Minden jóváhagyott ajánlás <strong>fél havidíjat ér</strong>: két ajánlással egy teljes havidíjat megspórol. Ajánlásonként egy
           hónapban, amelyben egyébként fizetne, minden szakterületéért a díj felét fizeti; összesen legfeljebb {max} ilyen hónap. Feltétel, hogy
           kollégája a meghívótól számított {days} napon belül regisztráljon, és jóváhagyjuk.
         </p>

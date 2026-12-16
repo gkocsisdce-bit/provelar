@@ -84,7 +84,7 @@ export async function POST(request: Request) {
             : `${founder.isFounder ? `<p>Ön a ${founder.county === 'Budapest' ? 'budapesti' : `${founder.county} megyei`} <strong>alapító szakemberek</strong> egyike: a díjmentes időszak után 3 évig kedvezményes alapítói díjat fizet.</p>` : isEarly ? `<p>Ön a ${tier?.county === 'Budapest' ? 'budapesti' : `${tier?.county} megyei`} <strong>korai csatlakozók</strong> egyike: a díjmentes időszak után az első díjköteles hónaptól 6 hónapig alapítói díjat fizet.</p>` : ''}
               <p>Díjat addig nem fizet, amíg nem kapott megkeresést: <strong>${trialMonthsFor(founder.isFounder, professional.country)} hónapos ingyenes időszaka</strong>
               az első ügyfélkéréssel indul, amelyről értesítjük.</p>
-              <p>Ajánlja a portált kollégáinak: minden jóváhagyott ajánlás fél havidíjat ér, két ajánlással egy teljes havidíjat spórol meg. Meghívót a vezérlőpultjáról küldhet.</p>`}
+              <p>Ajánlja a portált kollégáinak: minden jóváhagyott ajánlás fél havidíjat ér, két ajánlással egy teljes havidíjat megspórol. Meghívót a vezérlőpultjáról küldhet.</p>`}
         </div>`,
         recipientEmail: professional?.user?.email ?? '',
       });

@@ -5,7 +5,7 @@ import { marketUrl } from '@/lib/markets';
 import { bonusEligible } from '@/lib/referral-invite-text';
 
 // Ajánlási rendszer (Gábor, 2026-12-16): jóváhagyott ajánlásonként 1 hónap 50% kedvezménnyel az ajánlónak, összesen
-// legfeljebb 12 („két ajánlással egy teljes havidíjat spórol meg”). Feltétel: a kolléga a meghívótól számított 14 napon belül
+// legfeljebb 12 („két ajánlással egy teljes havidíjat megspórol”). Feltétel: a kolléga a meghívótól számított 14 napon belül
 // regisztrált, és jóváhagytuk. A félárú hónap egy olyan hónap, amelyben egyébként fizetne (lib/matching useHalfMonthCredit).
 // A meghívott a csatlakozásért külön jutalmat nem kap (mindenki egyformán indul).
 export const REFERRAL_MAX_MONTHS = 12;
@@ -127,7 +127,7 @@ export async function creditReferral(referredId: string): Promise<boolean> {
       body: `
         <p>Kedves ${referrer.user.name || 'Szolgáltató'}!</p>
         <p>Az Ön ajánlására csatlakozott kollégáját jóváhagytuk. Köszönjük, hogy ajánlotta a ${BRAND_NAME}-t.</p>
-        <p>Önnek <strong>egy hónapra 50% kedvezményt</strong> írtunk jóvá: egy olyan hónapban, amelyben egyébként fizetne, minden szakterületéért a díj felét fizeti. Két ajánlással így egy teljes havidíjat spórol meg. A jóváírások a díjmentes időszak után, sorban használódnak fel. Eddig összesen ${months} ilyen hónapot kapott ajánlásaiért${left > 0 ? `, további ${left} érhető el` : `, ezzel elérte a ${REFERRAL_MAX_MONTHS}-t`}.</p>
+        <p>Önnek <strong>egy hónapra 50% kedvezményt</strong> írtunk jóvá: egy olyan hónapban, amelyben egyébként fizetne, minden szakterületéért a díj felét fizeti. Két ajánlással így egy teljes havidíjat megspórol. A jóváírások a díjmentes időszak után, sorban használódnak fel. Eddig összesen ${months} ilyen hónapot kapott ajánlásaiért${left > 0 ? `, további ${left} érhető el` : `, ezzel elérte a ${REFERRAL_MAX_MONTHS}-t`}.</p>
         <p>A részleteket a vezérlőpulton látja: <a href="${link}">${link}</a></p>
         <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
       `,
