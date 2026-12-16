@@ -23,7 +23,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 ## Fizetés és számlázás
 - [ ] Fizetés (először Stripe, a SimplePay-kérelem közben indulhat) és a hosszabbítás folyamata, a „folytonos” kedvezmény kezelése.
 - [ ] Számlázás: Billingo vagy Számlázz.hu összekötés (NAV-adatszolgáltatás).
-- [x] **Fizetési mód (Gábor, 2026-12-16):** ajánlatot csak megadott fizetési móddal küldhet a szakember (a díjmentes időszakban sincs terhelés). Nyitott: átutalás számla alapján második fizetési módként (javaslat: hó végi számla, 8 nap, 3 nap türelmi idő után nem kap új kérést).
+- [x] **Fizetési mód (Gábor, 2026-12-16):** ajánlatot csak megadott fizetési móddal küldhet a szakember (a díjmentes időszakban sincs terhelés). Két fizetési mód lesz (Gábor, 2026-12-16): bankkártya és átutalás. Átutalásnál hó végi számla 8 napos határidővel; ajánlatot a fizetési mód és a számlázási adatok megadása után küldhet; a határidő után 3 nappal nem kap új kérést, amíg nem rendezi. A számlázó kiválasztásánál szempont: a beérkező utalások automatikus párosítása a számlákkal.
 
 ## Jogi
 - [ ] ÁSZF, adatvédelmi tájékoztató, impresszum: a sárga „[kitöltendő]” részek kitöltése (a cégadatokat Gábor adja meg).
