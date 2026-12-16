@@ -19,10 +19,10 @@ const PROVIDER_IN_HERO = false;
 // Sorrend: ugyanaz, mint a „Szakterületek” blokkban – a könyvelés a többi mellett, nem élen (Gábor, 2026-12-15).
 // Váltakozó főcím (Gábor, 2026-12-16): „Találja meg [könyvelőjét]”; kattintásra a szakma rögzül, a gomb is vele változik.
 const HERO_AREAS = [
-  { label: 'Könyvvizsgáló', slug: 'konyvvizsgalo', poss: 'könyvvizsgálóját', adj: 'Könyvvizsgálói' },
-  { label: 'Adótanácsadó', slug: 'adotanacsado', poss: 'adótanácsadóját', adj: 'Adótanácsadói' },
-  { label: 'Ügyvéd', slug: 'ugyved', poss: 'ügyvédjét', adj: 'Ügyvédi' },
-  { label: 'Könyvelő', slug: 'konyvelo', poss: 'könyvelőjét', adj: 'Könyvelői' },
+  { label: 'Könyvvizsgáló', acc: 'Könyvvizsgálót', slug: 'konyvvizsgalo', poss: 'könyvvizsgálóját', adj: 'Könyvvizsgálói' },
+  { label: 'Adótanácsadó', acc: 'Adótanácsadót', slug: 'adotanacsado', poss: 'adótanácsadóját', adj: 'Adótanácsadói' },
+  { label: 'Ügyvéd', acc: 'Ügyvédet', slug: 'ugyved', poss: 'ügyvédjét', adj: 'Ügyvédi' },
+  { label: 'Könyvelő', acc: 'Könyvelőt', slug: 'konyvelo', poss: 'könyvelőjét', adj: 'Könyvelői' },
 ];
 const HERO_START = 3; // könyvelő
 const HERO_INTERVAL_MS = 2500;
@@ -138,7 +138,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                   onClick={() => hero.choose(i)}
                   className={`rounded-full border px-4 py-1.5 text-sm transition-colors ${hero.idx === i ? 'border-[#C79F57] text-[#C79F57]' : 'border-white/20 text-[#F4F5EF]/75 hover:border-[#C79F57]/60'}`}
                 >
-                  {a.label}
+                  {a.acc}
                 </button>
               ))}
             </div>
