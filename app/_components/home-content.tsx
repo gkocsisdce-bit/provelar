@@ -138,7 +138,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                 </Button>
               </Link>
               <p className="text-sm text-[#F4F5EF]/65">
-                Ingyenes az ajánlatkérőknek · névtelen, amíg Ön nem dönt
+                Ingyenes az ajánlatkérőknek · adatait csak az kapja meg, akit Ön kiválaszt
               </p>
               <a href="#szakertoknek" className="py-2 text-sm text-[#C79F57] underline-offset-4 hover:underline">
                 Szakértő? Csatlakozzon a platformhoz

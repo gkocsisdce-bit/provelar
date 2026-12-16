@@ -15,7 +15,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [x] Adószám: az ügyfél kifejezetten választ (Igen, megosztom / Nem osztom meg), előválasztás nélkül; a következmények a kérdés alatt (kész, Gábor jóváhagyta 2026-12-16).
 - [x] (kész: ÁSZF 6. pont, regisztrációs nyilatkozat, szabály a megosztott adószám mellett, ügyféloldali bejelentés) Közvetlen megkeresés a választás előtt: kell-e tiltás, és ha igen, hogyan tudunk róla (lezáráskori kérdés az ügyfélnek), hol látja a szolgáltató a szabályt.
 - [ ] NAV Online Számla adózó-lekérdezés (adószámból név, cím, érvényesség): később megbeszélni, ne vesszen el.
-- [ ] Fő üzenet átírása: a „kölcsönös névtelenség” helyett a szándék „az ügyfél dönti el, mit oszt meg” – a pontos szöveget Gábor finomítja (ne legyen titkolózós hangvételű).
+- [x] Fő üzenet (Gábor, 2026-12-16): „adatait csak az kapja meg, akit Ön kiválaszt” – a kezdőlapon, a helyi oldalakon és a keresőknek szóló leírásban.
 - [x] (kész, 2026-12-14) Előnézet mindkét oldalon: az ajánlatkérő a küldés előtt látja, hogyan látják a kérését a szolgáltatók (szakterületenként külön); a szolgáltató az ajánlatadás előtt látja, hogyan látja az ügyfél az ajánlatát. Minden megadott adat szerepeljen, két részre bontva: „most látják” és „csak a kapcsolatfelvétel után látják”. Az előnézet maga legyen a beküldés előtti ellenőrző lépés, ne külön lépés.
 - [x] Logó: ellenőrizve, a kapcsolatfelvétel előtt nem látszik.
 - [ ] Azonosító mezők összehangolása mindkét oldalon: név, adószám, logó, weboldal, bemutatkozó szöveg (benne lehet a név), település + irodaméret együtt. Ami látszik, igazodjon az ügyfél, illetve a szolgáltató szándékához.

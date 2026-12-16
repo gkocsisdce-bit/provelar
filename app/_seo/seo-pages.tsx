@@ -44,7 +44,7 @@ export function locationMetadata(profSlug: string, locSlug: string): Metadata {
   const title = `${prof.name} ${loc.inForm} – ajánlatok ellenőrzött ${prof.pluralAcc}`;
   return {
     title,
-    description: `${prof.nameAcc} keres ${loc.inForm}? Írja le, mire van szüksége, és ellenőrzött ${prof.plural} küldenek Önnek ajánlatot. Díjmentes, névtelen, amíg Ön nem dönt.`,
+    description: `${prof.nameAcc} keres ${loc.inForm}? Írja le, mire van szüksége, és ellenőrzött ${prof.plural} küldenek Önnek ajánlatot. Díjmentes, és adatait csak az kapja meg, akit Ön kiválaszt.`,
     alternates: seoAlternates(`/${prof.slug}/${loc.slug}`),
   };
 }
@@ -89,7 +89,7 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
             </Link>
             <p className="text-sm text-[#F4F5EF]/70">
               {status === 'open'
-                ? 'Díjmentes, semmire nem kötelez · névtelen, amíg Ön nem dönt'
+                ? 'Díjmentes, semmire nem kötelez · adatait csak az kapja meg, akit Ön kiválaszt'
                 : status === 'online'
                   ? `${countyInForm(loc.county)} a személyes együttműködés hamarosan indul; online együttműködéssel már most kérhet ajánlatot.`
                   : `${countyInForm(loc.county)} hamarosan indul az ajánlatkérés. Iratkozzon fel, és értesítjük.`}
