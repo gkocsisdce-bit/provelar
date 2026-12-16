@@ -82,6 +82,20 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] Forráskövetés (honnan jött a regisztráló / ajánlatkérő), SEO-oldalsablonok.
 - [ ] Hideg megkeresések szövegeinek ügyvédi átnézése (természetes személynek hozzájárulás kell).
 
+## Toborzás: OPTEN Piactérkép céglista (Gábor, 2026-12-16)
+Szűrés: TEÁOR 6920 + 6910 (főtevékenység), cégforma kft./rt./bt. + Ügyvédi irodák. Az egyéni vállalkozó könyvelőkről (kb. 15 500) és az egyéni ügyvédekről („Egyéb önálló vállalkozó”, kb. 7 600) nincs kapcsolati adat → őket kamarák, egyesületek, meghívók érik el.
+| Szűrés | Cég | Telefon | E-mail | Prémium / cég | Prémium összesen | Egyedi lista összesen |
+| --- | --- | --- | --- | --- | --- | --- |
+| Budapest, Győr, Debrecen (városok) | 9 998 | 4 773 | 8 621 | 46 Ft | 455 038 Ft | 141 972 Ft |
+| Pest, Győr-Moson-Sopron, Hajdú-Bihar | 4 405 | 1 587 | 3 812 | 55 Ft | 241 451 Ft | 66 075 Ft |
+| Budapest, Pest, Győr-Moson-Sopron | 12 783 | 5 680 | 10 922 | 42 Ft | 535 826 Ft | 161 066 Ft |
+| Budapest, Győr-Moson-Sopron, Hajdú-Bihar | 10 526 | 4 976 | 9 097 | 41 Ft | 436 672 Ft | 132 628 Ft |
+(Árak + áfa. Megyei bontás országosan: lásd a beszélgetést / Opten élő számláló.)
+- [ ] Előfeltétel: a cég (adatkezelő, vevő) és az ügyvéd által átnézett megkeresési szöveg; adatvédelmi tájékoztatóban a vásárolt lista (forrás, cél, megőrzés).
+- [ ] Javaslat: először kísérleti lista (Győr-Moson-Sopron + Hajdú-Bihar, kb. 1 430 cég), csak kapcsolati adattal rendelkezők; ha bevált, Budapest + Pest (nagy lista, kisebb egységár).
+- [ ] Megnézni: az „Egyedi céglista” beállításaiban benne hagyható-e a telefon és az e-mail (13–15 Ft/cég).
+- [ ] Jogi kérdés: a Magyar Ügyvédi Kamara nyilvános névjegyzéke használható-e megkeresésre (egyéni ügyvédek).
+
 ## Indulás után: tagok cikkei és lektorálás (Gábor, 2026-12-16)
 - [ ] Cikkbeküldés a tagoknak; a megjelenés után a szerző 2 félárú hónapot kap (max. évi 3 cikk).
 - [ ] Önvalidáló lektorálás: a beküldött cikk a szakterület 10 véletlenszerűen kiválasztott szolgáltatójához megy, **vakon** (a szerző neve nélkül).
