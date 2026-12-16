@@ -469,6 +469,99 @@
         "coverageAnnual": 200000000,
         "insuranceExpiry": "2027-12-31"
       }
+    },
+    {
+      "key": "tesztelo_adotanacsado",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "tesztelo-adotanacsado@staging.provelar.hu",
+      "name": "Tesztelő Adótanácsadó",
+      "password": "1XW6poSwYbrnAc-D4",
+      "companyName": "Tesztelő Adótanácsadó Bt.",
+      "taxNumber": "91234567-1-07",
+      "zipCode": "8000",
+      "city": "Székesfehérvár",
+      "streetName": "Tesztelő út",
+      "houseNumber": "7",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "TAX_ADVISOR"
+      ],
+      "isVatPayer": true,
+      "licenses": [
+        {
+          "licenseType": "ADOTANACSADO",
+          "licenseNumber": "TESZT-600002-T5",
+          "isPrimary": true
+        }
+      ],
+      "profile": {
+        "yearsInPractice": 9,
+        "teamSize": "SOLO",
+        "focusAreas": [
+          "Magánszemélyek adózása",
+          "Illetékek"
+        ],
+        "industries": [
+          "Ingatlan"
+        ],
+        "clientSegments": [
+          "INDIVIDUAL",
+          "MICRO"
+        ],
+        "introText": "Egyéni adótanácsadó, ingatlanügyletek és magánszemélyek adózása. (Tesztprofil.)",
+        "hasInsurance": false
+      }
+    },
+    {
+      "key": "tesztelo_konyvvizsgalo",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "tesztelo-konyvvizsgalo@staging.provelar.hu",
+      "name": "Tesztelő Könyvvizsgáló",
+      "password": "oPRn0edQNIHNtl-A7",
+      "companyName": "Tesztelő Audit Kft.",
+      "taxNumber": "92345678-2-02",
+      "zipCode": "7621",
+      "city": "Pécs",
+      "streetName": "Tesztelő köz",
+      "houseNumber": "8",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "AUDITOR"
+      ],
+      "isVatPayer": true,
+      "licenses": [
+        {
+          "licenseType": "MKVK",
+          "licenseNumber": "TESZT-300001-T6",
+          "isPrimary": true
+        }
+      ],
+      "profile": {
+        "yearsInPractice": 22,
+        "teamSize": "6-20",
+        "focusAreas": [
+          "Pénzügyi átvilágítás",
+          "Éves beszámoló könyvvizsgálata",
+          "Átalakulás és apport"
+        ],
+        "industries": [
+          "Gyártás",
+          "Kereskedelem"
+        ],
+        "clientSegments": [
+          "SME",
+          "LARGE"
+        ],
+        "introText": "Könyvvizsgáló cég, átvilágításokkal és tranzakciós munkákkal. (Tesztprofil, kitalált adatok.)",
+        "hasInsurance": true,
+        "insurer": "Teszt Biztosító Zrt.",
+        "policyNumber": "TESZT-KOTV-2001",
+        "coveragePerClaim": 200000000,
+        "coverageAnnual": 400000000,
+        "insuranceExpiry": "2027-06-30"
+      }
     }
   ],
   "_megjegyzes_tesztelo": "A tesztelo_* fiókok egy külső tesztelőnek szólnak (Gábor ismerőse). A jelszavakat Gábor adja át neki személyesen."
