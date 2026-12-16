@@ -177,7 +177,7 @@ export async function PUT(request: Request) {
 
     // Regisztrációkor megadott ajánló (meghívó link kódja vagy kolléga e-mail-címe). Hibája nem akasztja meg a mentést.
     if (body.referralCode || body.referralEmail) {
-      await attachReferral(professional, { code: body.referralCode, email: body.referralEmail }).catch((e) => console.error('referral attach failed:', e));
+      await attachReferral(professional, { code: body.referralCode, email: body.referralEmail, invite: body.referralInvite, clickedAt: body.referralClickedAt }).catch((e) => console.error('referral attach failed:', e));
     }
 
     return NextResponse.json({ success: true, revalidation: needsRevalidation });

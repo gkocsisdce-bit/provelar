@@ -24,6 +24,8 @@ export async function GET() {
       lastSeenAt: true,
       professional: {
         select: {
+          id: true,
+          referralLinkOpens: true,
           companyName: true,
           status: true,
           isFounder: true,
@@ -38,6 +40,22 @@ export async function GET() {
       _count: { select: { serviceRequests: true } },
     },
   });
+  // Meghívók tagonként: elküldött, megnyitott (a sima link megnyitásaival együtt), regisztrált, jóváhagyott.
+  const [inv, invOpened, regs, appr] = await Promise.all([
+    prisma.referralInvite.groupBy({ by: ['referrerId'], _count: { _all: true }, _sum: { opens: true } }),
+    prisma.referralInvite.groupBy({ by: ['referrerId'], where: { opens: { gt: 0 } }, _count: { _all: true } }),
+    prisma.professional.groupBy({ by: ['referredById'], where: { referredById: { not: null } }, _count: { _all: true } }),
+    prisma.professional.groupBy({ by: ['referredById'], where: { referralCreditedAt: { not: null } }, _count: { _all: true } }),
+  ]);
+  const invBy = new Map(inv.map((r) => [r.referrerId, r]));
+  const openedBy = new Map(invOpened.map((r) => [r.referrerId, r._count._all]));
+  const regBy = new Map(regs.map((r) => [r.referredById, r._count._all]));
+  const apprBy = new Map(appr.map((r) => [r.referredById, r._count._all]));
+  const invites = (pid?: string, linkOpens = 0) => {
+    if (!pid) return null;
+    const i = invBy.get(pid);
+    return { sent: i?._count._all ?? 0, opened: openedBy.get(pid) ?? 0, opens: (i?._sum.opens ?? 0) + linkOpens, registered: regBy.get(pid) ?? 0, approved: apprBy.get(pid) ?? 0 };
+  };
   return NextResponse.json({
     users: users.map((u) => ({
       id: u.id,
@@ -52,6 +70,7 @@ export async function GET() {
       isFounder: u.professional?.isFounder ?? false,
       referralMonths: u.professional?.referralMonths ?? 0,
       referred: Boolean(u.professional?.referredById),
+      invites: invites(u.professional?.id, u.professional?.referralLinkOpens ?? 0),
       founderCounty: u.professional?.founderCounty ?? null,
       categories: u.professional?.categories.map((c) => c.category) ?? [],
       subscription: u.professional?.subscription ?? null,

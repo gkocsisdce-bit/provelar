@@ -235,3 +235,17 @@ test('jelvény: a szakterület helyi oldalára mutat, a kód biztonságos', () =
   assert.ok(html.includes('src="https://provelar.hu/jelveny-sotet.svg"'));
   assert.ok(!html.includes('"x"'), 'idézőjel kódolva');
 });
+
+import { bonusEligible, inviteLink, invitePlainText, inviteEmailHtml, mailtoHref, cleanDisplayName } from '../lib/referral-invite-text';
+
+test('meghívó: 14 napos jutalomhatár, link, szövegek', () => {
+  const sent = new Date('2027-01-01T10:00:00Z');
+  assert.ok(bonusEligible(sent, new Date('2027-01-15T09:00:00Z')));
+  assert.ok(!bonusEligible(sent, new Date('2027-01-15T11:00:00Z')));
+  assert.ok(!bonusEligible(null, new Date()));
+  assert.equal(inviteLink('https://provelar.hu/', 'ABC123', 'ff00'), 'https://provelar.hu/szolgaltato-regisztracio?ajanlo=ABC123&m=ff00');
+  assert.ok(invitePlainText('ICTEUROPA Kft.', 'https://x').includes('Ajánló: ICTEUROPA Kft.'));
+  assert.ok(!inviteEmailHtml('<b>X</b>', 'https://x', '<script>').includes('<script>'));
+  assert.ok(mailtoHref('a@b.hu', 'Tárgy', 'Szöveg & link').startsWith('mailto:a%40b.hu?subject='));
+  assert.equal(cleanDisplayName('  Kovács   Anna '), 'Kovács Anna');
+});

@@ -6,6 +6,8 @@ import { prisma } from '@/lib/prisma';
 import { marketUrl } from '@/lib/markets';
 import { ensureReferralCode, REFERRAL_MAX_MONTHS } from '@/lib/referrals';
 import { trialMonthsFor } from '@/lib/founders';
+import { defaultDisplayName, invitesOf, inviteStats } from '@/lib/referral-invites';
+import { INVITE_BONUS_DAYS, INVITE_DAILY_LIMIT } from '@/lib/referral-invite-text';
 
 // A szolgáltató saját ajánlási adatai a vezérlőpult kártyájához.
 export async function GET() {
@@ -14,7 +16,7 @@ export async function GET() {
   if (!userId) return NextResponse.json({ error: 'Bejelentkezés szükséges' }, { status: 401 });
   const p = await prisma.professional.findUnique({
     where: { userId },
-    select: { id: true, status: true, country: true, isFounder: true, referralMonths: true, subscription: { select: { trialMonths: true } } },
+    select: { id: true, status: true, country: true, isFounder: true, referralMonths: true, companyName: true, user: { select: { name: true } }, subscription: { select: { trialMonths: true } } },
   });
   if (!p || p.status !== 'VALIDATED') return NextResponse.json({ available: false });
   const code = await ensureReferralCode(p.id);
@@ -29,5 +31,10 @@ export async function GET() {
     maxMonths: REFERRAL_MAX_MONTHS,
     isFounder: p.isFounder,
     baseMonths,
+    displayName: defaultDisplayName(p),
+    invites: await invitesOf(p.id),
+    stats: await inviteStats(p.id),
+    bonusDays: INVITE_BONUS_DAYS,
+    dailyLimit: INVITE_DAILY_LIMIT,
   });
 }

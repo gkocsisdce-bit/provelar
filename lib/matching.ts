@@ -50,10 +50,10 @@ export async function recordDelivery(req: MatchableRequest, prof: any, categorie
  * A hónap már rögzített, még ki nem fizetett díjtételei is díjmentessé válnak.
  */
 export async function useFreeMonthCredit(professionalId: string, month: string): Promise<boolean> {
-  const p = await prisma.professional.findUnique({ where: { id: professionalId }, select: { freeMonths: true, referralMonths: true, articleMonths: true } });
+  const p = await prisma.professional.findUnique({ where: { id: professionalId }, select: { freeMonths: true, referralMonths: true, articleMonths: true, inviteBonusMonths: true } });
   if (!p) return false;
   if (p.freeMonths.includes(month)) return true;
-  if ((p.referralMonths ?? 0) + (p.articleMonths ?? 0) - p.freeMonths.length <= 0) return false;
+  if ((p.referralMonths ?? 0) + (p.articleMonths ?? 0) + (p.inviteBonusMonths ?? 0) - p.freeMonths.length <= 0) return false;
   const claimed = await prisma.professional.updateMany({
     where: { id: professionalId, NOT: { freeMonths: { has: month } }, freeMonths: { equals: p.freeMonths } },
     data: { freeMonths: { push: month } },

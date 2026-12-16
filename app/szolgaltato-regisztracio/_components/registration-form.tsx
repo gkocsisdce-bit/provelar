@@ -100,19 +100,47 @@ export function ProfessionalRegistrationForm() {
   // Névtelen szakmai profil és felelősségbiztosítás (4. lépés).
   const [extras, setExtras] = useState<ProfileExtras>(EMPTY_EXTRAS);
   const [passwordConfirm, setPasswordConfirm] = useState('');
-  // Ajánlás: a meghívó link kódja (30 napig megjegyezve) vagy a kolléga e-mail-címe.
+  // Ajánlás: a meghívó link kódja (30 napig megjegyezve) vagy a kolléga e-mail-címe. A link megnyitását egyszer jelezzük,
+  // és a fogadóoldalon kiírjuk az ajánlót és a kétoldalú jutalom határidejét (14 nap a meghívótól / az első megnyitástól).
   const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralInvite, setReferralInvite] = useState<string | null>(null);
+  const [referralClickedAt, setReferralClickedAt] = useState<number | null>(null);
+  const [referrerInfo, setReferrerInfo] = useState<{ displayName: string; deadline: string } | null>(null);
   const [referralEmail, setReferralEmail] = useState('');
   useEffect(() => {
     const KEY = 'provelar_ajanlo';
     try {
-      const fromUrl = new URLSearchParams(window.location.search).get('ajanlo');
+      const qs = new URLSearchParams(window.location.search);
+      const fromUrl = qs.get('ajanlo');
+      const m = (qs.get('m') || '').replace(/[^a-f0-9]/g, '').slice(0, 64) || null;
+      const prev = JSON.parse(localStorage.getItem(KEY) || 'null');
       if (fromUrl && /^[A-Za-z0-9]{4,12}$/.test(fromUrl)) {
-        localStorage.setItem(KEY, JSON.stringify({ code: fromUrl.toUpperCase(), exp: Date.now() + 30 * 864e5 }));
+        const code = fromUrl.toUpperCase();
+        const same = prev?.code === code && (prev?.m ?? null) === m;
+        localStorage.setItem(KEY, JSON.stringify({
+          code, m, ts: same && prev?.ts ? prev.ts : Date.now(), opened: same ? !!prev?.opened : false, exp: Date.now() + 30 * 864e5,
+        }));
       }
       const saved = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (saved?.code && saved.exp > Date.now()) setReferralCode(saved.code);
-      else localStorage.removeItem(KEY);
+      if (saved?.code && saved.exp > Date.now()) {
+        setReferralCode(saved.code);
+        setReferralInvite(saved.m ?? null);
+        setReferralClickedAt(saved.ts ?? null);
+        fetch('/api/referral/open', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ code: saved.code, m: saved.m ?? null, count: !saved.opened }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((x) => {
+            if (x?.displayName) {
+              const deadline = x.deadline ?? new Date((saved.ts ?? Date.now()) + 14 * 864e5).toISOString();
+              setReferrerInfo({ displayName: x.displayName, deadline });
+            }
+          })
+          .catch(() => {});
+        if (!saved.opened) localStorage.setItem(KEY, JSON.stringify({ ...saved, opened: true }));
+      } else localStorage.removeItem(KEY);
     } catch {
       /* böngészőtár nem elérhető */
     }
@@ -437,6 +465,8 @@ export function ProfessionalRegistrationForm() {
           logoPath,
           pdfPath,
           referralCode: referralCode ?? undefined,
+          referralInvite: referralInvite ?? undefined,
+          referralClickedAt: referralClickedAt ?? undefined,
           referralEmail: referralCode ? undefined : referralEmail.trim() || undefined,
         }),
       });
@@ -466,6 +496,16 @@ export function ProfessionalRegistrationForm() {
           </>
         )}
         <CardTitle className="font-display text-xl">Szolgáltatói regisztráció</CardTitle>
+        {step === 1 && referrerInfo && (
+          <div className="mt-3 rounded border border-[#C0923E]/40 bg-[#C0923E]/10 p-3 text-sm">
+            <p><strong>Ajánló: {referrerInfo.displayName}</strong></p>
+            {new Date(referrerInfo.deadline) > new Date() && (
+              <p className="mt-1">
+                Ha {new Date(referrerInfo.deadline).toLocaleDateString('hu-HU')}-ig regisztrál, a jóváhagyás után Ön is <strong>+1 díjmentes hónapot</strong> kap.
+              </p>
+            )}
+          </div>
+        )}
         {step === 1 && (
           <p className="mt-2 text-sm text-muted-foreground">
             Adatai nem kerülnek nyilvános névsorba: név nélküli profilját is csak az az ügyfél látja, akinek ajánlatot ad.
@@ -677,7 +717,7 @@ export function ProfessionalRegistrationForm() {
               <div>
                 <Label>Ajánló kolléga (opcionális)</Label>
                 {referralCode ? (
-                  <p className="mt-1 text-sm text-muted-foreground">Egy kolléga meghívó linkjével érkezett: az ajánlást rögzítjük.</p>
+                  <p className="mt-1 text-sm text-muted-foreground">{referrerInfo ? `Ajánló: ${referrerInfo.displayName}. ` : 'Meghívó linkkel érkezett. '}Az ajánlást rögzítjük.</p>
                 ) : (
                   <>
                     <Input type="email" value={referralEmail} onChange={(e: any) => setReferralEmail(e.target.value)} placeholder="kolléga e-mail-címe" autoComplete="off" />

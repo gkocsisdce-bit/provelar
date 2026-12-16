@@ -324,3 +324,12 @@
 
 ## 2026-12-16 – Könyvelői listaár
 - A könyvelői listaár 4 900 Ft + ÁFA aktív hónaponként (korábban 3 900 Ft). Az alapítói ár marad 2 900 Ft.
+
+## 2026-12-16 – Meghívók: küldés a portálról, kétoldalú jutalom, mérés
+- Vezérlőpult, „Ajánlja kollégáinak”: meghívó küldése a portálról (a tag nevében, a válasz hozzá érkezik; egyetlen levél; naponta legfeljebb 10) vagy megnyitás a saját levelezőben; a link másolása marad. Megjelenő név: alapból a cégnév, átírható. Személyes üzenet adható.
+- Kétoldalú jutalom: ha a meghívott a meghívótól (sima linknél az első megnyitástól) számított 14 napon belül regisztrál, a jóváhagyáskor ő is +1 díjmentes hónapot kap (Professional.inviteBonusMonths), az ajánló keretétől függetlenül. A jóváhagyó levél megemlíti, és felhívja a figyelmet az ajánlásra.
+- Fogadóoldal: a regisztráció tetején „Ajánló: <név>” és a jutalom határideje.
+- Mérés: meghívó elküldése (ReferralInvite), link megnyitása (meghívónként és a sima linknél), regisztráció, jóváhagyás. Admin, Felhasználók: „Meghívó: küldve · megnyitás · regisztrált · jóváhagyva”, CSV-ben is.
+- Emlékeztető: 7 nap után a meghívó egy levelet kap a még nem regisztrált meghívottjairól, mindegyikhez „Emlékeztető írása a saját levelezőjéből” linkkel. A meghívottnak mi nem küldünk második levelet.
+- Adatvédelem: a meghívott e-mail-címét 14 nap után töröljük (csak a statisztika marad).
+- Telepítéskor: `npx prisma db push` (az update.sh elvégzi).

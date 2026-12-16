@@ -24,6 +24,7 @@ type AdminUser = {
   subscription: { status: string; endDate: string; trialEnd: string | null; graceEndDate: string | null; trialMonths: number | null; trialStartedAt: string | null } | null;
   isFounder: boolean;
   referralMonths: number;
+  invites?: { sent: number; opened: number; opens: number; registered: number; approved: number } | null;
   referred: boolean;
   founderCounty: string | null;
   requestCount: number;
@@ -121,7 +122,7 @@ export function AdminUsers() {
   }, [users]);
 
   const downloadCsv = () => {
-    const head = ['Név', 'Cégnév', 'Típus', 'E-mail', 'Telefon', 'E-mail megerősítve', 'Szolgáltatói állapot', 'Előfizetés', 'Szakterületek', 'Alapító', 'Ajánlásért jóváírt hónap', 'Ajánlással érkezett', 'Igények száma', 'Regisztráció', 'Legutóbb itt járt'];
+    const head = ['Név', 'Cégnév', 'Típus', 'E-mail', 'Telefon', 'E-mail megerősítve', 'Szolgáltatói állapot', 'Előfizetés', 'Szakterületek', 'Alapító', 'Ajánlásért jóváírt hónap', 'Ajánlással érkezett', 'Meghívó (küldve/megnyitás/regisztrált/jóváhagyva)', 'Igények száma', 'Regisztráció', 'Legutóbb itt járt'];
     const rows = filtered.map((u) => [
       u.name,
       u.companyName ?? '',
@@ -135,6 +136,7 @@ export function AdminUsers() {
       u.isFounder ? `igen (${u.founderCounty ?? ''})` : '',
       u.role === 'PROFESSIONAL' ? String(u.referralMonths) : '',
       u.referred ? 'igen' : '',
+      u.invites ? `${u.invites.sent}/${u.invites.opens}/${u.invites.registered}/${u.invites.approved}` : '',
       String(u.requestCount),
       fmtExact(u.createdAt),
       fmtDate(u.lastSeenAt, true),
@@ -202,6 +204,11 @@ export function AdminUsers() {
                         {u.companyName && <div className="text-xs text-muted-foreground">{u.name}</div>}
                         {u.isFounder && <Badge className="mt-0.5 bg-gold font-normal text-gold-foreground hover:bg-gold">Alapító{u.founderCounty ? ` · ${u.founderCounty}` : ''}</Badge>}
                         {u.referralMonths > 0 && <div className="text-xs text-muted-foreground">Ajánlásért: +{u.referralMonths} hó</div>}
+                        {u.invites && (u.invites.sent > 0 || u.invites.opens > 0 || u.invites.registered > 0) && (
+                          <div className="text-xs text-muted-foreground">
+                            Meghívó: {u.invites.sent} küldve · {u.invites.opens} megnyitás · {u.invites.registered} regisztrált · {u.invites.approved} jóváhagyva
+                          </div>
+                        )}
                       </TableCell>
                       <TableCell>
                         <div>{ROLE_LABEL[u.role] ?? u.role}</div>

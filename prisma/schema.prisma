@@ -227,6 +227,12 @@ model Professional {
   // hónapban a szolgáltató egyik szakterületéért sem fizet. Jóváírás: ajánlás (max. 12), később szakmai cikk (max. 3/év).
   freeMonths          String[]            @default([])
   articleMonths       Int                 @default(0)
+  // Kétoldalú ajánlás (Gábor, 2026-12-16): a meghívott is +1 díjmentes hónapot kap, ha a meghívótól számított 14 napon
+  // belül regisztrál (jóváhagyáskor írjuk jóvá). Melyik meghívóból jött, és a meghívó linkjének megnyitásai.
+  inviteBonusEligible Boolean             @default(false)
+  inviteBonusMonths   Int                 @default(0)
+  referralInviteId    String?
+  referralLinkOpens   Int                 @default(0)
   riskFlag            Boolean             @default(false)
   riskFlagReason      String?
   rejectionReason     String?
@@ -617,6 +623,26 @@ model LaunchCounty {
 }
 
 // Indulás előtti feliratkozók („értesítsenek, ha ajánlatot kérhetek”).
+// Meghívók (Gábor, 2026-12-16): a tag a portálról küldi (channel "portal") vagy a saját levelezőjéből ("mailto").
+// A címzett e-mail-címét csak az ajánlás nyomon követésére, legfeljebb 14 napig őrizzük, utána töröljük.
+model ReferralInvite {
+  id                       String    @id @default(cuid())
+  referrerId               String
+  token                    String    @unique
+  channel                  String
+  email                    String?
+  displayName              String
+  createdAt                DateTime  @default(now())
+  opens                    Int       @default(0)
+  firstOpenedAt            DateTime?
+  registeredProfessionalId String?
+  registeredAt             DateTime?
+  reminderSentAt           DateTime?
+  emailClearedAt           DateTime?
+
+  @@index([referrerId, createdAt])
+}
+
 model Waitlist {
   id               String    @id @default(cuid())
   email            String    @unique

@@ -1,4 +1,5 @@
 import { prisma } from '@/lib/prisma';
+import { inviteReminders, clearOldInviteEmails } from '@/lib/referral-invites';
 import { BILLING_LIVE, monthKey, monthLabel, prevMonthKey, priceText } from '@/lib/pricing';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { SECOND_ROUND_HOURS, SECOND_ROUND_MIN_OFFERS } from '@/lib/distribution';
@@ -361,6 +362,9 @@ export async function processWorkflow(now = new Date(), opts: { forceDigest?: bo
   const trialNotices = await trialEndNotices(now);
   const second = await secondRounds(now).catch((e) => { console.error('secondRounds:', e); return 0; });
   const monthly = await monthlySummaries(now).catch((e) => { console.error('monthlySummaries:', e); return 0; });
+  const inviteReminderMails = await inviteReminders(now).catch((e) => { console.error('inviteReminders:', e); return 0; });
+  // Meghívók: a címzett e-mail-címét 14 nap után töröljük (adatvédelmi tájékoztató!).
+  await clearOldInviteEmails(now).catch((e) => console.error('clearOldInviteEmails:', e));
   // Megőrzés: a lezárt igények kérdés-válasz üzenetei 1 év után törlődnek (adatvédelmi tájékoztató!).
   await prisma.requestMessage.deleteMany({
     where: { serviceRequest: { status: 'CLOSED', closedAt: { lt: new Date(now.getTime() - 365 * DAY) } } },
@@ -369,5 +373,5 @@ export async function processWorkflow(now = new Date(), opts: { forceDigest?: bo
   await prisma.actionToken.deleteMany({ where: { expiresAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
   // Indulási feliratkozók: az értesítés után 30 nappal töröljük a címet (adatvédelmi tájékoztató!).
   await prisma.waitlist.deleteMany({ where: { notifiedAt: { lt: new Date(now.getTime() - 30 * DAY) } } });
-  return { digests, reminders, closed, insurance, outcomeReminders, trialNotices, monthly, second };
+  return { digests, reminders, closed, insurance, outcomeReminders, trialNotices, monthly, second, inviteReminderMails };
 }

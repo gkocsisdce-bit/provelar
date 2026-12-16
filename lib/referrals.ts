@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { sendNotificationEmail } from '@/lib/notifications';
 import { BRAND_NAME } from '@/lib/brand';
 import { marketUrl } from '@/lib/markets';
+import { bonusEligible } from '@/lib/referral-invite-text';
 
 // Ajánlási rendszer: jóváhagyott ajánlásonként +1 díjmentes hónap az ajánlónak, összesen legfeljebb 12. A díjmentes hónap
 // egy olyan hónap, amelyben egyébként fizetne: abban egyik szakterületéért sem fizet (lib/matching useFreeMonthCredit).
@@ -40,7 +41,10 @@ export async function ensureReferralCode(professionalId: string): Promise<string
  * Regisztrációkor: az ajánló rögzítése meghívó kód vagy megadott e-mail-cím alapján.
  * Ajánló csak korábban regisztrált, másik szolgáltató lehet. Ha az e-mail nem párosítható, eltesszük az adminnak.
  */
-export async function attachReferral(prof: { id: string; userId: string; createdAt: Date }, input: { code?: unknown; email?: unknown }) {
+export async function attachReferral(
+  prof: { id: string; userId: string; createdAt: Date },
+  input: { code?: unknown; email?: unknown; invite?: unknown; clickedAt?: unknown },
+) {
   const current = await prisma.professional.findUnique({ where: { id: prof.id }, select: { referredById: true, referralEmail: true, status: true } });
   if (!current || current.referredById || current.status === 'VALIDATED') return;
   const code = normalizeReferralCode(input.code);
@@ -59,8 +63,27 @@ export async function attachReferral(prof: { id: string; userId: string; created
       select: { id: true },
     });
   }
-  if (referrer) await prisma.professional.update({ where: { id: prof.id }, data: { referredById: referrer.id, referralEmail: email || null } });
-  else if (email) await prisma.professional.update({ where: { id: prof.id }, data: { referralEmail: email } });
+  if (referrer) {
+    // Kétoldalú ajánlás: ha a meghívótól (portálról vagy saját levelezőből küldött meghívó), illetve a link első
+    // megnyitásától számított 14 napon belül regisztrált, a jóváhagyáskor ő is +1 díjmentes hónapot kap.
+    let inviteId: string | null = null;
+    let eligible = false;
+    const token = String(input.invite ?? '').replace(/[^a-f0-9]/g, '').slice(0, 64);
+    const invite = code && token ? await prisma.referralInvite.findUnique({ where: { token } }) : null;
+    if (invite && invite.referrerId === referrer.id && !invite.registeredProfessionalId) {
+      inviteId = invite.id;
+      eligible = bonusEligible(invite.createdAt, prof.createdAt);
+      await prisma.referralInvite.update({ where: { id: invite.id }, data: { registeredProfessionalId: prof.id, registeredAt: prof.createdAt } });
+    } else if (code) {
+      const t = Number(input.clickedAt);
+      const clicked = Number.isFinite(t) && t > 0 ? new Date(Math.min(t, Date.now())) : null;
+      eligible = bonusEligible(clicked, prof.createdAt);
+    }
+    await prisma.professional.update({
+      where: { id: prof.id },
+      data: { referredById: referrer.id, referralEmail: email || null, referralInviteId: inviteId, inviteBonusEligible: eligible },
+    });
+  } else if (email) await prisma.professional.update({ where: { id: prof.id }, data: { referralEmail: email } });
 }
 
 
@@ -78,6 +101,12 @@ export async function creditReferral(referredId: string): Promise<boolean> {
   // Előbb lefoglaljuk a jóváírást, hogy párhuzamos jóváhagyásnál se fusson kétszer.
   const claimed = await prisma.professional.updateMany({ where: { id: referredId, referralCreditedAt: null }, data: { referralCreditedAt: new Date() } });
   if (!claimed.count) return false;
+
+  // A meghívott saját +1 díjmentes hónapja (kétoldalú ajánlás), az ajánló keretétől függetlenül.
+  await prisma.professional.updateMany({
+    where: { id: referredId, inviteBonusEligible: true, inviteBonusMonths: 0 },
+    data: { inviteBonusMonths: 1 },
+  });
 
   const referrer = await prisma.professional.findUnique({
     where: { id: referred.referredById },

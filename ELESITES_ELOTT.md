@@ -31,6 +31,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 ## Jogi
 - [ ] ÁSZF, adatvédelmi tájékoztató, impresszum: a sárga „[kitöltendő]” részek kitöltése (a cégadatokat Gábor adja meg).
 - [ ] Jogi szövegek ügyvédi átnézése. (Gábor intézi; indulás előtt ellenőrizni, kész-e.)
+- [ ] Adatvédelmi tájékoztató és ÁSZF: meghívók (a meghívott e-mail-címe 14 napig, egyetlen levél a tag nevében), kétoldalú ajánlási jutalom (14 nap), a meghívó levél szövegének ügyvédi átnézése.
 - [ ] Adatvédelmi tájékoztató: a portálon belüli kérdés-válasz üzenetek kezelése (megőrzés: a lezárt igény után 1 év), a kölcsönös névtelenség és a kapcsolatfelvétel leírása.
 - [ ] ÁSZF: döntési szakasz (30 nap, egyszer +30), kapcsolatfelvétel (egyszerre legfeljebb 3), automatikus lezárás.
 - [ ] Elérhetőség-szűrő (üzenetek, ajánlatok) gyakorlati átnézése.
