@@ -43,7 +43,7 @@ export function invitePlainText(displayName: string, link: string, message?: str
     `Ajánló: ${displayName}`,
     '',
     `A ${BRAND_NAME} ellenőrzött könyvelőket, adótanácsadókat, könyvvizsgálókat és ügyvédeket köt össze az ajánlatot kérő ügyfelekkel.`,
-    'A szakember csak azokért a hónapokért fizet, amelyekben neki szóló ajánlatkérést kap. Az alapítói helyek száma megyénként korlátozott.',
+    'A szakember csak azokért a hónapokért fizet, amelyekben neki szóló ajánlatkérést kap. Az alapítói helyek száma régiónként korlátozott.',
     `Regisztráció: ${link}`,
   ].filter((l, i) => i !== 0 || l).join('\n');
 }
@@ -56,7 +56,7 @@ export function inviteEmailHtml(displayName: string, link: string, message?: str
     ${msg}
     <p>A ${BRAND_NAME} ellenőrzött könyvelőket, adótanácsadókat, könyvvizsgálókat és ügyvédeket köt össze az ajánlatot kérő ügyfelekkel.
     A szakember csak azokért a hónapokért fizet, amelyekben neki szóló ajánlatkérést kap.</p>
-    <p>Az alapítói helyek száma megyénként és szakterületenként korlátozott: aki most csatlakozik, kedvezményes alapítói díjat fizet.</p>
+    <p>Az alapítói helyek száma régiónként és szakterületenként korlátozott: aki most csatlakozik, kedvezményes alapítói díjat fizet.</p>
     <p><a href="${esc(link)}" style="display:inline-block;background:#152324;color:#F4F5EF;padding:10px 18px;border-radius:6px;text-decoration:none;">Regisztráció</a></p>
     <p style="color:#6b7280;font-size:12px;margin-top:24px;">Ezt a levelet ${esc(displayName)} kérésére küldtük. Az Ön e-mail-címét csak az ajánlás nyomon követésére,
     legfeljebb ${INVITE_BONUS_DAYS} napig őrizzük, utána töröljük; további levelet nem küldünk Önnek.</p>

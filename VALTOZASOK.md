@@ -1,3 +1,11 @@
+# Árak, régiók, alapítói helyek – 2026. december 16.
+
+- **Új árak** (lib/pricing): listaár könyvelő 5 900, adótanácsadó 11 900, könyvvizsgáló 18 900, ügyvéd 22 900 Ft; alapítói ár 3 900 / 7 900 / 12 900 / 14 900 Ft. Az alapítói árgarancia **2 év** (korábban 3); ÁSZF, jóváhagyó levél, regisztrációs szöveg igazítva.
+- **Régiók** (lib/regions): Budapest, Pest megye, Nyugat, Dél, Kelet (vidéken 6-6 megye). Az alapítói és korai helyek régiónként, a székhely régiója szerint dőlnek el (lib/founders); összesen 152 alapítói hely. Új beállításkulcs: `launchTargetsRegions` (a régi, megyei `launchTargets` nem számít többé).
+- **Regionális nyitás:** az admin Indulás fülön régiónként látszik a létszám, a küszöb és a nyitás; a régió minden megyéje együtt nyílik, a szakterületek régiónként nyithatók/zárhatók.
+- **Beküldés előtti választás:** személyes kérésnél, ha az ügyfél megyéjében egy kért szakterületen nincs szakember, az ügyfél választ: a régióból kér ajánlatot (személyes, a régió megyéi, a távolság nem számít), vagy országos (online) ajánlatot kér. Új végpont: `/api/request-availability` (létszámot nem ad ki).
+- Szövegek: „megyénként indul” → „régiónként indul”.
+
 # Javítások – 2026. december 9.
 
 ## Telepítés előtt

@@ -102,7 +102,7 @@ export function LaunchGate({ counties, openCounties, closedCats = {} }: { counti
       <CardHeader>
         <CardTitle className="font-display text-2xl">Szakértőt keresek</CardTitle>
         <CardDescription>
-          A Provelar szolgáltatói hálózata folyamatosan épül, az ajánlatkérés fokozatosan, megyénként indul, hogy kérésére valóban
+          A Provelar szolgáltatói hálózata folyamatosan épül, az ajánlatkérés fokozatosan, régiónként indul, hogy kérésére valóban
           több ajánlat közül választhasson. Kérjük, adja meg,
           melyik megyében működik a vállalkozása, vagy ha magánszemélyként keres szakértőt, melyik megyében él.
         </CardDescription>

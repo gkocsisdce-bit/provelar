@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useEffect, createContext, useContext } from 'react';
+import { useState, useEffect, useRef, createContext, useContext } from 'react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { CityAutocomplete, isValidCity } from '@/components/city-autocomplete';
@@ -245,6 +246,10 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
     if (forceOnline && form.remoteAccepted === 'in_person') setForm((p: FormData) => ({ ...p, remoteAccepted: 'online' }));
   }, [forceOnline, form.remoteAccepted]);
   const [loading, setLoading] = useState(false);
+  // Beküldés előtti kérdés (Gábor, 2026-12-16): ha a megyében egy kért szakterületen nincs személyes szakember,
+  // az ügyfél választ: a régióból kér ajánlatot, vagy országosra (online) vált. A választás a beküldés törzsébe kerül.
+  const scopeExtra = useRef<Record<string, string>>({});
+  const [scopeAsk, setScopeAsk] = useState<{ missing: string[]; regionLabel: string | null; regionOk: boolean } | null>(null);
   const [mounted, setMounted] = useState(false);
   const { data: session } = useSession() || {};
   const isLoggedIn = !!session?.user;
@@ -580,7 +585,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
     const reqRes = await fetch('/api/service-requests', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, ...(forceOnline ? { remoteAccepted: 'online' } : {}), launchCounty, invite }),
+      body: JSON.stringify({ ...form, ...(forceOnline ? { remoteAccepted: 'online' } : {}), ...scopeExtra.current, launchCounty, invite }),
     });
     const reqData = await reqRes.json();
     if (!reqRes.ok) {
@@ -595,6 +600,33 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         body: JSON.stringify({ session: sid, step: 'submitted', idx: stepKeys.length + 1, total: stepKeys.length, mode: form.formMode || null, cats: form.categories }) });
     } catch { /* ignore */ }
     return true;
+  };
+
+  /** Személyes kérésnél előbb megnézzük, van-e a megyében szakember; ha nincs, megkérdezzük az ügyfelet. */
+  const trySubmit = async () => {
+    scopeExtra.current = {};
+    if (!forceOnline && form.remoteAccepted === 'in_person' && launchCounty && form.categories.length) {
+      try {
+        const r = await fetch(`/api/request-availability?county=${encodeURIComponent(launchCounty)}&cats=${form.categories.join(',')}`);
+        if (r.ok) {
+          const a = await r.json();
+          if (a?.missingInCounty?.length) {
+            setScopeAsk({ missing: a.missingInCounty, regionLabel: a.regionLabel ?? null, regionOk: !a.missingInRegion?.length && !!a.regionLabel });
+            return;
+          }
+        }
+      } catch {
+        /* ha nem sikerül ellenőrizni, a megszokott módon megy tovább */
+      }
+    }
+    await handleSubmit();
+  };
+
+  const chooseScope = async (choice: 'REGION' | 'NATIONAL') => {
+    scopeExtra.current = choice === 'REGION' ? { geoScopeChoice: 'REGION' } : { remoteAccepted: 'online' };
+    setScopeAsk(null);
+    if (choice === 'NATIONAL') setForm((p: FormData) => ({ ...p, remoteAccepted: 'online' }));
+    await handleSubmit();
   };
 
   const handleSubmit = async () => {
@@ -720,7 +752,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
                 Következő <ChevronRight className="ml-1 h-4 w-4" />
               </Button>
             ) : (
-              <Button onClick={handleSubmit} disabled={loading || !canNext()} loading={loading}>
+              <Button onClick={trySubmit} disabled={loading || !canNext()} loading={loading}>
                 <Send className="mr-1 h-4 w-4" /> {isLoggedIn ? 'Igény beküldése' : authMode === 'login' ? 'Belépek és beküldöm' : 'Regisztráció és beküldés'}
               </Button>
             )}
@@ -728,6 +760,43 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         </div>
       </CardContent>
     </Card>
+      <Dialog open={!!scopeAsk} onOpenChange={(o) => !o && setScopeAsk(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Az Ön megyéjében jelenleg nem érhető el: {scopeAsk?.missing.map((c) => (CATEGORY_MAP[c] ?? c).toLowerCase()).join(', ')}</DialogTitle>
+            <DialogDescription asChild>
+              <div className="space-y-2 text-sm">
+                <p>
+                  {launchCounty === 'Budapest' ? 'Budapesten' : `${launchCounty} megyében`} erre a szakterületre most nincs személyes
+                  együttműködést vállaló szakember. Hogyan küldjük el a kérését?
+                </p>
+                {!scopeAsk?.regionOk && scopeAsk?.regionLabel && (
+                  <p>A régióban ({scopeAsk.regionLabel}) sincs még ilyen szakember, ezért országosan, online együttműködéssel kérhet ajánlatot.</p>
+                )}
+              </div>
+            </DialogDescription>
+          </DialogHeader>
+          <div className="space-y-2">
+            {scopeAsk?.regionOk && (
+              <Button className="h-auto w-full justify-start whitespace-normal py-3 text-left" variant="outline" disabled={loading} onClick={() => chooseScope('REGION')}>
+                <span>
+                  <strong>a) A régióból kérek ajánlatot ({scopeAsk.regionLabel})</strong>
+                  <span className="block text-xs font-normal text-muted-foreground">Személyes együttműködés; a régió bármelyik megyéjéből jöhet ajánlat, a megadott távolságot ekkor nem vesszük figyelembe.</span>
+                </span>
+              </Button>
+            )}
+            <Button className="h-auto w-full justify-start whitespace-normal py-3 text-left" variant="outline" disabled={loading} onClick={() => chooseScope('NATIONAL')}>
+              <span>
+                <strong>{scopeAsk?.regionOk ? 'b) ' : ''}Országos ajánlatot kérek</strong>
+                <span className="block text-xs font-normal text-muted-foreground">Online együttműködés; az ország bármely részéről érkezhet ajánlat.</span>
+              </span>
+            </Button>
+          </div>
+          <DialogFooter>
+            <Button variant="ghost" onClick={() => setScopeAsk(null)}>Vissza az űrlaphoz</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </QuickModeContext.Provider>
   );
 

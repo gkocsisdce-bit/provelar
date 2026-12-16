@@ -8,6 +8,8 @@ import { sendNotificationEmail } from '@/lib/notifications';
 import { BRAND_NAME } from '@/lib/brand';
 import { creditReferral } from '@/lib/referrals';
 import { decideTier, trialMonthsFor, TRIAL_NOT_STARTED_END } from '@/lib/founders';
+import { regionAdjective, regionOf } from '@/lib/regions';
+import { FOUNDER_PRICE_YEARS } from '@/lib/pricing';
 
 export async function POST(request: Request) {
   try {
@@ -34,8 +36,8 @@ export async function POST(request: Request) {
       const existingSub = await prisma.subscription.findUnique({ where: { professionalId } });
       const tier = professional.isFounder || professional.isEarly ? null : await decideTier(professional);
       const founder = professional.isFounder
-        ? { isFounder: true, county: professional.founderCounty }
-        : { isFounder: tier?.tier === 'FOUNDER', county: tier?.county ?? null };
+        ? { isFounder: true, county: professional.founderCounty, region: regionOf(professional.founderCounty ?? null) }
+        : { isFounder: tier?.tier === 'FOUNDER', county: tier?.county ?? null, region: tier?.region ?? null };
       const isEarly = professional.isEarly || tier?.tier === 'EARLY';
 
       await prisma.professional.update({
@@ -81,7 +83,7 @@ export async function POST(request: Request) {
           <p>Engedélyeit ellenőriztük és fiókját jóváhagytuk.</p>
           ${existingSub
             ? '<p>Profilja módosításait jóváhagytuk, a fiókja ismét aktív.</p>'
-            : `${founder.isFounder ? `<p>Ön a ${founder.county === 'Budapest' ? 'budapesti' : `${founder.county} megyei`} <strong>alapító szakemberek</strong> egyike: a díjmentes időszak után 3 évig kedvezményes alapítói díjat fizet.</p>` : isEarly ? `<p>Ön a ${tier?.county === 'Budapest' ? 'budapesti' : `${tier?.county} megyei`} <strong>korai csatlakozók</strong> egyike: a díjmentes időszak után az első díjköteles hónaptól 6 hónapig alapítói díjat fizet.</p>` : ''}
+            : `${founder.isFounder ? `<p>Ön a ${founder.region ? regionAdjective(founder.region) : ''} <strong>alapító szakemberek</strong> egyike: a díjmentes időszak után ${FOUNDER_PRICE_YEARS} évig kedvezményes alapítói díjat fizet.</p>` : isEarly ? `<p>Ön a ${tier?.region ? regionAdjective(tier.region) : ''} <strong>korai csatlakozók</strong> egyike: a díjmentes időszak után az első díjköteles hónaptól 6 hónapig alapítói díjat fizet.</p>` : ''}
               <p>Díjat addig nem fizet, amíg nem kapott megkeresést: <strong>${trialMonthsFor(founder.isFounder, professional.country)} hónapos ingyenes időszaka</strong>
               az első ügyfélkéréssel indul, amelyről értesítjük.</p>
               <p>Ajánlja a portált kollégáinak: minden jóváhagyott ajánlás fél havidíjat ér, két ajánlással egy teljes havidíjat megspórol. Meghívót a vezérlőpultjáról küldhet.</p>`}

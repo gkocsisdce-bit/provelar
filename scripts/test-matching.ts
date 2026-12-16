@@ -89,19 +89,19 @@ test('Régi, megyés kérés: a székhely megyéje dönt, országos szolgáltat�
 });
 
 test('Díjak és hónap', () => {
-  // Listaár, illetve alapítói ár a díjmentes időszak kezdetétől 3 évig.
-  assert.equal(priceNetFor('ACCOUNTANT'), 4900);
-  assert.equal(priceNetFor('LAWYER'), 18900);
+  // Listaár, illetve alapítói ár a díjmentes időszak kezdetétől 2 évig (Gábor, 2026-12-16).
+  assert.equal(priceNetFor('ACCOUNTANT'), 5900);
+  assert.equal(priceNetFor('LAWYER'), 22900);
   const f = { isFounder: true, subscription: { trialStartedAt: new Date('2027-01-10T10:00:00Z') } };
-  assert.equal(priceNetFor('ACCOUNTANT', f, new Date('2029-12-31T10:00:00Z')), 2900);
-  assert.equal(priceNetFor('TAX_ADVISOR', f, new Date('2030-01-09T10:00:00Z')), 7900);
-  assert.equal(priceNetFor('TAX_ADVISOR', f, new Date('2030-01-11T10:00:00Z')), 9900);
-  assert.equal(priceNetFor('AUDITOR', { isFounder: true, subscription: { trialStartedAt: null } }), 11900);
-  assert.equal(priceNetFor('AUDITOR', { isFounder: false, subscription: null }), 14900);
+  assert.equal(priceNetFor('ACCOUNTANT', f, new Date('2028-12-31T10:00:00Z')), 3900);
+  assert.equal(priceNetFor('TAX_ADVISOR', f, new Date('2029-01-09T10:00:00Z')), 7900);
+  assert.equal(priceNetFor('TAX_ADVISOR', f, new Date('2029-01-11T10:00:00Z')), 11900);
+  assert.equal(priceNetFor('AUDITOR', { isFounder: true, subscription: { trialStartedAt: null } }), 12900);
+  assert.equal(priceNetFor('AUDITOR', { isFounder: false, subscription: null }), 18900);
   // Korai csatlakozó: a díjmentes időszak végétől 6 hónapig alapítói ár.
   const e = { isEarly: true, subscription: { trialStartedAt: new Date('2027-01-10T10:00:00Z'), trialEnd: new Date('2027-02-10T10:00:00Z') } };
   assert.equal(priceNetFor('LAWYER', e, new Date('2027-08-09T10:00:00Z')), 14900);
-  assert.equal(priceNetFor('LAWYER', e, new Date('2027-08-11T10:00:00Z')), 18900);
+  assert.equal(priceNetFor('LAWYER', e, new Date('2027-08-11T10:00:00Z')), 22900);
   // Budapesti idő szerint: dec. 31. 23:30 UTC már január.
   assert.equal(monthKey(new Date('2026-12-31T23:30:00Z')), '2027-01');
   assert.equal(monthKey(new Date('2026-12-31T22:30:00Z')), '2026-12');
@@ -255,4 +255,33 @@ test('félárú hónap: a díj fele, egész forintra', () => {
   assert.equal(halfPrice(4900), 2450);
   assert.equal(halfPrice(2900), 1450);
   assert.equal(halfPrice(14900), 7450);
+});
+
+test('Régiók, regionális célok és beküldés előtti elérhetőség', async () => {
+  const { REGIONS, REGION_COUNTIES, regionOf } = await import('../lib/regions');
+  const { HUNGARIAN_COUNTIES } = await import('../lib/constants');
+  const { DEFAULT_TARGETS, totalFounderSlots, groupOf } = await import('../lib/launch-targets');
+  const { countyAvailability } = await import('../lib/county-availability');
+  const { geoFromBody } = await import('../lib/request-geo');
+  // Minden megye pontosan egy régióban.
+  const all = REGIONS.flatMap((r) => REGION_COUNTIES[r]);
+  assert.equal(all.length, 20);
+  assert.deepEqual([...all].sort(), [...HUNGARIAN_COUNTIES].sort());
+  assert.equal(regionOf('Zala'), 'Nyugat');
+  assert.equal(regionOf('Békés'), 'Del');
+  assert.equal(groupOf('Nógrád'), 'Kelet');
+  assert.equal(totalFounderSlots(DEFAULT_TARGETS), 152);
+  // Elérhetőség: Zalában nincs ügyvéd, de a régióban (Győr) van; könyvvizsgáló a régióban sincs.
+  const profs = [{ county: 'Győr-Moson-Sopron', cats: ['LAWYER'] }, { county: 'Zala', cats: ['ACCOUNTANT'] }];
+  const a = countyAvailability('Zala', ['ACCOUNTANT', 'LAWYER', 'AUDITOR'], profs);
+  assert.equal(a.region, 'Nyugat');
+  assert.deepEqual(a.missingInCounty, ['LAWYER', 'AUDITOR']);
+  assert.deepEqual(a.missingInRegion, ['AUDITOR']);
+  // Régió választása: személyes, a régió megyéi, távolság nélkül.
+  const g = geoFromBody({ remoteAccepted: 'in_person', geoScopeChoice: 'REGION', launchCounty: 'Zala', maxDistanceKm: '20', officeLocation: 'Keszthely' });
+  assert.equal(g.geoScope, 'COUNTY');
+  assert.equal(g.maxDistanceKm, null);
+  assert.deepEqual(g.geoCounties, REGION_COUNTIES.Nyugat);
+  const n = geoFromBody({ remoteAccepted: 'in_person', maxDistanceKm: '20', officeLocation: 'Keszthely', launchCounty: 'Zala' });
+  assert.equal(n.geoScope, 'DISTANCE');
 });

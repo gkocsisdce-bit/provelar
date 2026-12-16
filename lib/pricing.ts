@@ -8,22 +8,22 @@
 // - Terhelés: az adott szakterület első ajánlata elküldése előtt, vagy ha nem adott ajánlatot, a hónap végén.
 // - A díjmentes időszakban nincs terhelés (a díjtétel FREE).
 
-// Listaár és alapítói ár szakterületenként (Gábor, 2026-12-14). Nincs nyilvános díjtábla: a szolgáltató a regisztrációban
+// Listaár és alapítói ár szakterületenként (Gábor, 2026-12-16: a megítélés miatt magasabb listaárak). Nincs nyilvános díjtábla: a szolgáltató a regisztrációban
 // a választott szakterületei mellett, és a vezérlőpulton látja a díjait.
 export const LIST_PRICE_NET: Record<string, number> = {
-  ACCOUNTANT: 4900, // Gábor, 2026-12-16 (korábban 3 900)
-  TAX_ADVISOR: 9900,
-  AUDITOR: 14900,
-  LAWYER: 18900,
+  ACCOUNTANT: 5900, // korábban 4 900
+  TAX_ADVISOR: 11900, // korábban 9 900
+  AUDITOR: 18900, // korábban 14 900
+  LAWYER: 22900, // korábban 18 900
 };
 export const FOUNDER_PRICE_NET: Record<string, number> = {
-  ACCOUNTANT: 2900,
+  ACCOUNTANT: 3900, // korábban 2 900
   TAX_ADVISOR: 7900,
-  AUDITOR: 11900,
+  AUDITOR: 12900, // korábban 11 900
   LAWYER: 14900,
 };
-/** Alapítói árgarancia: a díjmentes időszak kezdetétől (első kérés) számított 3 évig, ha a tagság közben fennáll. */
-export const FOUNDER_PRICE_YEARS = 3;
+/** Alapítói árgarancia: a díjmentes időszak kezdetétől (első kérés) számított 2 évig, ha a tagság közben fennáll (Gábor, 2026-12-16; korábban 3 év). */
+export const FOUNDER_PRICE_YEARS = 2;
 
 /** @deprecated a listaár; a tényleges díjhoz a priceNetFor kell a szolgáltatóval. */
 export const CATEGORY_PRICE_NET = LIST_PRICE_NET;
@@ -33,7 +33,7 @@ type PriceProf = { isFounder?: boolean | null; isEarly?: boolean | null; subscri
 /** Korai csatlakozó: az első díjköteles hónaptól (a díjmentes időszak végétől) ennyi hónapig alapítói díj. */
 export const EARLY_PRICE_MONTHS = 6;
 
-/** Az alapítói ár még érvényes-e (a garancia a díjmentes időszak kezdetétől 3 évig tart; ha még nem indult, érvényes). */
+/** Az alapítói ár még érvényes-e (a garancia a díjmentes időszak kezdetétől FOUNDER_PRICE_YEARS évig tart; ha még nem indult, érvényes). */
 export function founderPriceActive(prof: PriceProf, at: Date = new Date()): boolean {
   if (prof?.isEarly && !prof?.isFounder) {
     // Korai csatlakozó: a díjmentes időszak végétől 6 hónapig (ha még nem indult vagy tart, a kedvezmény még előtte van).

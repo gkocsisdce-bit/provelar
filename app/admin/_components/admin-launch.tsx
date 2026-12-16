@@ -12,23 +12,27 @@ import { toast } from 'sonner';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { TARGET_GROUP_LABEL, type LaunchTargets, type TargetGroup, type CountyTargetStatus } from '@/lib/launch-targets';
 
-type CountyRow = {
-  county: string;
+type RegionRow = {
+  region: string;
+  label: string;
+  counties: string[];
   open: boolean;
+  partlyOpen: boolean;
   openedAt: string | null;
   local: number;
   nationalOnly: number;
   byCat: Record<string, number>;
   waiting: number;
   target: CountyTargetStatus;
-  /** Nyitott megyében a zárt szakterületek; zárt megyében ami megnyitáskor zárva maradna. */
+  /** Nyitott régióban a zárt szakterületek; zárt régióban ami megnyitáskor zárva maradna. */
   closedCats: string[];
 };
 type Snapshot = {
   allOpen: boolean;
-  counties: CountyRow[];
+  regions: RegionRow[];
   inviteUrl: string;
   targets: LaunchTargets;
+  founderSlots: number;
   waitlist: { email: string; role?: string; county: string; categories: string[]; createdAt: string; notifiedAt: string | null }[];
 };
 
@@ -58,19 +62,20 @@ function TargetsEditor({ targets, busy, onSave }: { targets: LaunchTargets; busy
   const groups = Object.keys(draft) as TargetGroup[];
   return (
     <Card>
-      <CardHeader><CardTitle className="text-base">Nyitási minimum és megyei cél</CardTitle></CardHeader>
+      <CardHeader><CardTitle className="text-base">Regionális nyitási minimum és cél (alapítói helyek)</CardTitle></CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p className="text-muted-foreground">
-          Szakterületenként: könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd. A minimumtól nyitható a megye; a cél egyben az alapítói helyek száma.
-          A könyvelőknél vidéken 1, Budapesten és Pest megyében a minimum harmada betölthető online, országosan dolgozó könyvelővel.
+          Szakterületenként: könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd. A minimumtól nyitható a régió (mind a megyéje együtt); a cél
+          egyben az alapítói helyek száma, és utána ugyanennyi korai csatlakozói hely következik. A könyvelőknél a minimum harmada
+          betölthető online, országosan dolgozó könyvelővel. Alapítói helyek összesen: {Object.values(draft).reduce((s, r) => s + r.goal.reduce((a, b) => a + b, 0), 0)}.
         </p>
         <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>Terület</TableHead>
+                <TableHead>Régió</TableHead>
                 <TableHead>Nyitási minimum</TableHead>
-                <TableHead>Megyei cél</TableHead>
+                <TableHead>Cél (alapítói helyek)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -98,7 +103,7 @@ function TargetsEditor({ targets, busy, onSave }: { targets: LaunchTargets; busy
   );
 }
 
-type Pending = { action: 'open' | 'openAll' | 'close'; counties: string[] } | { action: 'cat'; counties: string[]; category: string; open: boolean } | null;
+type Pending = { action: 'open' | 'openAll' | 'close'; region: string | null } | { action: 'cat'; region: string; category: string; open: boolean } | null;
 
 const CAT_LOWER: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adótanácsadó', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
 
@@ -163,10 +168,11 @@ export function AdminLaunch() {
 
   if (!data) return <p className="p-6 text-center text-sm text-muted-foreground">Betöltés…</p>;
 
-  const openCount = data.counties.filter((c) => c.open).length;
-  const waitingTotal = data.counties.reduce((s, c) => s + c.waiting, 0);
-  const pendingRows = pending ? data.counties.filter((c) => pending.counties.includes(c.county)) : [];
+  const openCount = data.regions.filter((c) => c.open).length;
+  const waitingTotal = data.regions.reduce((s, c) => s + c.waiting, 0);
+  const pendingRows = pending ? data.regions.filter((c) => pending.action === 'openAll' || c.region === pending.region) : [];
   const pendingWaiting = pendingRows.filter((c) => !c.open).reduce((s, c) => s + c.waiting, 0);
+  const pendingLabel = pendingRows[0]?.label ?? '';
 
   // Szakterületenként külön meghívó link (Gábor, 2026-12-15): az űrlap az adott szakterülettel előre bejelölve nyílik.
   const inviteLinks = [
@@ -207,16 +213,16 @@ export function AdminLaunch() {
         <CardContent className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div className="text-sm">
             <div className="font-semibold">
-              {data.allOpen ? 'Az ajánlatkérés az egész országban nyitva van.' : `Nyitott megyék: ${openCount} / ${data.counties.length}`}
+              {data.allOpen ? 'Az ajánlatkérés az egész országban nyitva van.' : `Nyitott régiók: ${openCount} / ${data.regions.length}`}
             </div>
             <div className="text-muted-foreground">
-              Minimum megvan: {data.counties.filter((c) => c.target.level !== 'below').length} megye · Cél elérve: {data.counties.filter((c) => c.target.level === 'goal').length} megye · Értesítésre váró feliratkozók: {waitingTotal}
+              Minimum megvan: {data.regions.filter((c) => c.target.level !== 'below').length} régió · Cél elérve: {data.regions.filter((c) => c.target.level === 'goal').length} régió · Alapítói helyek: {data.founderSlots} · Értesítésre váró feliratkozók: {waitingTotal}
             </div>
           </div>
           <div className="flex flex-wrap gap-2">
             <Button variant="outline" size="sm" onClick={load} aria-label="Frissítés"><RefreshCw className="h-4 w-4" /></Button>
             {!data.allOpen && (
-              <Button size="sm" onClick={() => setPending({ action: 'openAll', counties: data.counties.filter((c) => !c.open).map((c) => c.county) })}>
+              <Button size="sm" onClick={() => setPending({ action: 'openAll', region: null })}>
                 Országos megnyitás
               </Button>
             )}
@@ -230,8 +236,8 @@ export function AdminLaunch() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Megye</TableHead>
-                  <TableHead className="text-right whitespace-nowrap">Megyei</TableHead>
+                  <TableHead>Régió</TableHead>
+                  <TableHead className="text-right whitespace-nowrap">Regionális</TableHead>
                   <TableHead className="whitespace-nowrap">Szakterületenként (van / minimum / cél)</TableHead>
                   <TableHead className="whitespace-nowrap">Küszöb</TableHead>
                   <TableHead className="text-right whitespace-nowrap">Csak országos</TableHead>
@@ -241,9 +247,12 @@ export function AdminLaunch() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {data.counties.map((c) => (
-                  <TableRow key={c.county}>
-                    <TableCell className="font-medium whitespace-nowrap">{c.county}</TableCell>
+                {data.regions.map((c) => (
+                  <TableRow key={c.region}>
+                    <TableCell className="font-medium">
+                      <div className="whitespace-nowrap">{c.label}</div>
+                      {c.counties.length > 1 && <div className="max-w-[220px] text-[11px] font-normal text-muted-foreground">{c.counties.join(', ')}</div>}
+                    </TableCell>
                     <TableCell className="text-right font-medium">{c.local}</TableCell>
                     <TableCell className="whitespace-nowrap text-xs tabular-nums">
                       <div className="grid grid-cols-2 gap-x-3 gap-y-0.5">
@@ -254,7 +263,7 @@ export function AdminLaunch() {
                               {c.open ? (
                                 <button
                                   type="button"
-                                  onClick={() => setPending({ action: 'cat', counties: [c.county], category: x.cat, open: closed })}
+                                  onClick={() => setPending({ action: 'cat', region: c.region, category: x.cat, open: closed })}
                                   className={`mr-1 rounded border px-1 text-[10px] font-semibold ${closed ? 'border-muted-foreground/40 text-muted-foreground' : 'border-emerald-600 text-emerald-700'}`}
                                   title={closed ? 'Zárva – kattintson a megnyitáshoz' : 'Nyitva – kattintson a lezáráshoz'}
                                 >
@@ -277,14 +286,14 @@ export function AdminLaunch() {
                       {c.open ? (
                         <div><Badge>Nyitva</Badge><div className="text-xs text-muted-foreground mt-0.5">{fmt(c.openedAt)}</div></div>
                       ) : (
-                        <Badge variant="secondary">Zárva</Badge>
+                        <Badge variant="secondary">{c.partlyOpen ? 'Részben nyitva' : 'Zárva'}</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right">
                       {c.open ? (
-                        <Button size="sm" variant="ghost" onClick={() => setPending({ action: 'close', counties: [c.county] })}>Visszazárás</Button>
+                        <Button size="sm" variant="ghost" onClick={() => setPending({ action: 'close', region: c.region })}>Visszazárás</Button>
                       ) : (
-                        <Button size="sm" variant="outline" onClick={() => setPending({ action: 'open', counties: [c.county] })}>Megnyitás</Button>
+                        <Button size="sm" variant="outline" onClick={() => setPending({ action: 'open', region: c.region })}>Megnyitás</Button>
                       )}
                     </TableCell>
                   </TableRow>
@@ -295,10 +304,10 @@ export function AdminLaunch() {
         </CardContent>
       </Card>
       <p className="text-xs text-muted-foreground">
-        Megyei: jóváhagyott szolgáltató, akinek a székhelye vagy megadott működési területe (megye, település) ebben a megyében van –
-        ők kapják meg a személyes, távolság szerinti kéréseket is. Csak országos: országos működésű, de más megyei székhelyű
-        szolgáltató; ő az online és a megyei szintű kéréseket kapja meg, a „20 km-en belül” típusúakat általában nem.
-        A küszöbbe a megyei szakemberek számítanak; könyvelőnél a megengedett számig a csak országos (online) könyvelők is.
+        Regionális: jóváhagyott szolgáltató, akinek a székhelye a régióban van – ők kapják meg a személyes, távolság szerinti
+        kéréseket is. Csak országos: országos (online) működésű, de más régióbeli székhelyű szolgáltató; ő az online kéréseket kapja meg.
+        A küszöbbe a régió szakemberei számítanak; könyvelőnél a megengedett számig a csak országos (online) könyvelők is.
+        A régió minden megyéje együtt nyílik; ha az ügyfél megyéjében nincs személyes szakember, beküldés előtt választhat: a régióból vagy országosan kér ajánlatot.
         Színek: piros = minimum alatt, sárga = minimum megvan, zöld = cél elérve.
       </p>
 
@@ -308,7 +317,7 @@ export function AdminLaunch() {
         <CardHeader><CardTitle className="text-base">Meghívó linkek</CardTitle></CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p className="text-muted-foreground">
-            Ezekkel a linkekkel zárt megyéből is lehet ajánlatot kérni (például saját ügyfelek, ismerősök kontrollált teszteléséhez), és az űrlap a
+            Ezekkel a linkekkel zárt régióból is lehet ajánlatot kérni (például saját ügyfelek, ismerősök kontrollált teszteléséhez), és az űrlap a
             választott szakterülettel előre bejelölve nyílik. Ne tegye ki őket nyilvánosan; ha kikerültek, készítsen újat – ekkor mind a négy régi megszűnik.
           </p>
           <div className="space-y-2">
@@ -368,26 +377,26 @@ export function AdminLaunch() {
           <DialogHeader>
             <DialogTitle>
               {pending?.action === 'cat'
-                ? `${pending.open ? 'Megnyitás' : 'Lezárás'}: ${pending.counties[0]} – ${CAT_LOWER[pending.category]}`
-                : pending?.action === 'close' ? `Visszazárás: ${pending.counties[0]}` : pending?.action === 'openAll' ? 'Országos megnyitás' : `Megnyitás: ${pending?.counties[0]}`}
+                ? `${pending.open ? 'Megnyitás' : 'Lezárás'}: ${pendingLabel} – ${CAT_LOWER[pending.category]}`
+                : pending?.action === 'close' ? `Visszazárás: ${pendingLabel}` : pending?.action === 'openAll' ? 'Országos megnyitás' : `Megnyitás: ${pendingLabel}`}
             </DialogTitle>
             <DialogDescription asChild>
               <div className="space-y-2 text-sm">
                 {pending?.action === 'cat' ? (
                   pending.open ? (
                     <>
-                      <p>Ebben a megyében mostantól {CAT_LOWER[pending.category]} szakterületre is lehet személyesen ajánlatot kérni.</p>
+                      <p>Ebben a régióban mostantól {CAT_LOWER[pending.category]} szakterületre is lehet személyesen ajánlatot kérni.</p>
                       <p>Értesítést kapnak az itt feliratkozottak, akik ezt a szakterületet jelölték, és az érintett jóváhagyott szolgáltatók. A levelek nem vonhatók vissza.</p>
                     </>
                   ) : (
-                    <p>Ebben a megyében az új ügyfelek erre a szakterületre ismét csak feliratkozhatnak (online kérés akkor mehet, ha máshol nyitva van). A már feladott kérések futnak tovább. Értesítést nem küldünk.</p>
+                    <p>Ebben a régióban az új ügyfelek erre a szakterületre ismét csak feliratkozhatnak (online kérés akkor mehet, ha máshol nyitva van). A már feladott kérések futnak tovább. Értesítést nem küldünk.</p>
                   )
                 ) : pending?.action === 'close' ? (
                   <p>Az új ügyfelek itt ismét csak feliratkozhatnak. A már feladott kérések futnak tovább. Értesítést nem küldünk.</p>
                 ) : (
                   <>
                     <p>
-                      Az ügyfelek {pending?.action === 'openAll' ? 'az összes még zárt megyében, minden szakterületen' : 'ebben a megyében'} azonnal kérhetnek ajánlatot.
+                      Az ügyfelek {pending?.action === 'openAll' ? 'az összes még zárt régióban, minden szakterületen' : 'a régió minden megyéjében'} azonnal kérhetnek ajánlatot.
                     </p>
                     {pending?.action === 'open' && pendingRows[0]?.closedCats.length > 0 && (
                       <p>
@@ -412,8 +421,8 @@ export function AdminLaunch() {
               onClick={() =>
                 pending &&
                 run(pending.action === 'cat'
-                  ? { action: 'setCategory', county: pending.counties[0], category: pending.category, open: pending.open }
-                  : { action: pending.action, counties: pending.counties })
+                  ? { action: 'setCategory', region: pending.region, category: pending.category, open: pending.open }
+                  : { action: pending.action, region: pending.region })
               }
             >
               {pending?.action === 'close' || (pending?.action === 'cat' && !pending.open) ? 'Lezárás' : 'Megnyitás és értesítés'}

@@ -28,7 +28,7 @@ export function PortalStatus({ openCount, allCount, className = '' }: { openCoun
       </div>
       <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
         <span>Szolgáltatói regisztráció</span>
-        <span className="text-center">Megyénkénti indulás · {openCount} / {allCount} megye</span>
+        <span className="text-center">Regionális indulás · {openCount} / {allCount} megye nyitva</span>
         <span className="text-right">Országos lefedettség</span>
       </div>
     </section>

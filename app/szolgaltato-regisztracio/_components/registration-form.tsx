@@ -1,4 +1,5 @@
 'use client';
+import { FOUNDER_PRICE_YEARS } from '@/lib/pricing';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
@@ -44,8 +45,8 @@ function FounderSlotsInfo({
 }: {
   city: string;
   categories: string[];
-  data: { county: string | null; slots: { cat: string; goal: number; remaining: number; earlyRemaining?: number }[] } | null;
-  onData: (d: { county: string | null; slots: { cat: string; goal: number; remaining: number; earlyRemaining?: number }[] } | null) => void;
+  data: { county: string | null; regionLabel?: string | null; slots: { cat: string; goal: number; remaining: number; earlyRemaining?: number }[] } | null;
+  onData: (d: { county: string | null; regionLabel?: string | null; slots: { cat: string; goal: number; remaining: number; earlyRemaining?: number }[] } | null) => void;
 }) {
   const key = `${city}|${[...categories].sort().join(',')}`;
   useEffect(() => {
@@ -61,13 +62,13 @@ function FounderSlotsInfo({
     return () => clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [key]);
-  const place = data?.county ? countyLabel(data.county) : null;
+  const place = data?.regionLabel ?? (data?.county ? countyLabel(data.county) : null);
   return (
     <div className="rounded-lg border border-gold/50 bg-gold/10 p-3 text-sm">
       <p>
-        <strong>Alapítói kedvezmény:</strong> megyénként és szakterületenként az első 5 könyvelő, 3 adótanácsadó, 2 könyvvizsgáló és 5 ügyvéd
-        alapító lesz (Budapesten és Pest megyében több hely van). Az alapítók 3 hónapig, a többiek 1 hónapig használják díj nélkül a portált (ez az időszak csak az első
-        megkereséssel indul), és az alapítók ezután 3 évig kedvezményes alapítói díjat fizetnek. Az alapítók után
+        <strong>Alapítói kedvezmény:</strong> országosan 152 alapítói hely van, régiónként (Budapest, Pest megye, Nyugat, Dél, Kelet) és
+        szakterületenként elosztva; a székhely régiója számít. Az alapítók 3 hónapig, a többiek 1 hónapig használják díj nélkül a portált (ez az időszak csak az első
+        megkereséssel indul), és az alapítók ezután {FOUNDER_PRICE_YEARS} évig kedvezményes alapítói díjat fizetnek. Az alapítók után
         ugyanennyi korai csatlakozó az első díjköteles hónaptól 6 hónapig szintén alapítói díjat fizet.
       </p>
       {place && data?.slots.length ? (
@@ -499,7 +500,7 @@ export function ProfessionalRegistrationForm() {
         {step === 1 && referrerInfo && (
           <div className="mt-3 rounded border border-[#C0923E]/40 bg-[#C0923E]/10 p-3 text-sm">
             <p><strong>Ajánló: {referrerInfo.displayName}</strong></p>
-            <p className="mt-1">Az alapítói helyek száma megyénként és szakterületenként korlátozott; a szabad helyeket a székhely és a szakterület megadása után mutatjuk.</p>
+            <p className="mt-1">Az alapítói helyek száma régiónként és szakterületenként korlátozott; a szabad helyeket a székhely és a szakterület megadása után mutatjuk.</p>
           </div>
         )}
         {step === 1 && (

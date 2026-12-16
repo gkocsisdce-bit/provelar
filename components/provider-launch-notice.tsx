@@ -7,8 +7,8 @@ import { countyLabel } from '@/lib/county-label';
  */
 const STEPS = [
   { title: 'Ön regisztrál', text: 'Profilját ellenőrizzük és aktiváljuk. Díjat nem fizet.' },
-  { title: 'További szakemberek csatlakoznak', text: 'Megvárjuk, hogy a megyében minden szakterületen elég szakember legyen.' },
-  { title: 'Megnyílik a megyéje', text: 'E-mailben értesítjük, amikor ott megnyílik a portál az ügyfelek előtt.' },
+  { title: 'További szakemberek csatlakoznak', text: 'Megvárjuk, hogy a régióban minden szakterületen elég szakember legyen.' },
+  { title: 'Megnyílik a régiója', text: 'E-mailben értesítjük, amikor ott megnyílik a portál az ügyfelek előtt.' },
   { title: 'Megérkeznek a megkeresések', text: 'Díjat addig nem fizet, amíg nem kapott megkeresést.' },
 ];
 
@@ -40,7 +40,7 @@ export function ProviderLaunchNotice({
     <section className="mb-6 rounded border border-gold/50 bg-gold/10 p-4 text-sm sm:p-5" aria-labelledby="launch-timeline-title">
       <h2 id="launch-timeline-title" className="font-semibold text-base">Így jutnak el Önhöz az első megkeresések</h2>
       <p className="mt-1 text-muted-foreground">
-        A portált megyénként nyitjuk meg az ügyfelek előtt, amikor ott minden szakterületen elég szakember csatlakozott.
+        A portált régiónként (Budapest, Pest megye, Nyugat, Dél, Kelet) nyitjuk meg az ügyfelek előtt, amikor ott minden szakterületen elég szakember csatlakozott.
         Így az ügyfelek több ajánlat közül választhatnak, elégedettebbek, visszatérnek és továbbajánlják a portált: ezért Önhöz is több megkeresés érkezik.
       </p>
 

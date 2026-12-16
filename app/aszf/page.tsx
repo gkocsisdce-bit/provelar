@@ -129,7 +129,7 @@ export default function TermsPage() {
           az adott szakterületen legalább egy, a Szolgáltató saját beállításainak megfelelő ajánlatkérésről értesítette. Az
           ajánlatkérés nélküli hónap díjmentes. Egy szakterület díja havonta legfeljebb egyszer jár, a díj független attól, hogy a
           Szolgáltató tett-e ajánlatot, illetve kapott-e megbízást. A szakterületenkénti díjakat a Platform a regisztráció során, a választott szakterületekre, valamint a Szolgáltató felületén közli.
-          Az alapító Szolgáltató a díjmentes időszaka kezdetétől számított 3 évig a csatlakozásakor érvényes alapítói díjat fizeti,
+          Az alapító Szolgáltató a díjmentes időszaka kezdetétől számított 2 évig a csatlakozásakor érvényes alapítói díjat fizeti,
           ha tagsága ezalatt megszakítás nélkül fennáll (alapítói árgarancia); ezt követően a mindenkori díj érvényes. A korai
           csatlakozó Szolgáltató az első díjköteles hónaptól számított 6 hónapig fizeti az alapítói díjat.
         </li>
@@ -138,10 +138,13 @@ export default function TermsPage() {
           ajánlatkéréssel kezdődik, amelyről a Platform értesíti. A díjmentes időszak 1 hónap; az alapító Szolgáltatóknak 3 hónap.
         </li>
         <li>
-          Alapító az a Szolgáltató, aki székhelye megyéjében, valamelyik szakterületén a Platformon közzétett megyei
-          célszámon belül regisztrált (a sorrendet a regisztráció időpontja határozza meg). Az alapítói jogállás a
-          jóváhagyáskor dől el, és utólag nem szűnik meg. Korai csatlakozó az a Szolgáltató, aki ugyanilyen módon az alapítók
-          után, a megyei célszámmal azonos számú helyen belül regisztrált.
+          Alapító az a Szolgáltató, aki székhelye régiójában (Budapest; Pest megye; Nyugat régió: Győr-Moson-Sopron, Vas, Zala,
+          Veszprém, Komárom-Esztergom és Fejér megye; Dél régió: Baranya, Somogy, Tolna, Bács-Kiskun, Csongrád-Csanád és Békés
+          megye; Kelet régió: Borsod-Abaúj-Zemplén, Heves, Nógrád, Hajdú-Bihar, Szabolcs-Szatmár-Bereg és Jász-Nagykun-Szolnok
+          megye), valamelyik szakterületén a Platformon közzétett regionális célszámon belül regisztrált (a sorrendet a
+          regisztráció időpontja határozza meg). Az alapítói jogállás a jóváhagyáskor dől el, és utólag nem szűnik meg. Korai
+          csatlakozó az a Szolgáltató, aki ugyanilyen módon az alapítók után, a regionális célszámmal azonos számú helyen belül
+          regisztrált.
         </li>
         <li>
           Ajánlás: minden olyan ajánlásért, amelynek alapján az ajánlott Szolgáltatót jóváhagyjuk, az ajánló Szolgáltató egy
