@@ -1,7 +1,7 @@
 // Meghívók (Gábor, 2026-12-16): szövegek és szabályok, adatbázis nélkül (tesztelhető).
 import { BRAND_NAME } from '@/lib/brand';
 
-export const INVITE_BONUS_DAYS = 14; // ennyi napon belül regisztrálva a meghívott is +1 díjmentes hónapot kap
+export const INVITE_BONUS_DAYS = 14; // ennyi napon belül kell regisztrálnia a meghívottnak, hogy az ajánló jutalmat kapjon
 export const INVITE_REMINDER_DAY = 7; // a meghívó ennyi nap után egy levelet kap a még nem regisztrált meghívottakról
 export const INVITE_DAILY_LIMIT = 10; // portálról küldhető meghívók naponta, tagonként
 const DAY = 864e5;
@@ -23,7 +23,7 @@ export function inviteLink(base: string, code: string, token?: string | null): s
   return `${root}/szolgaltato-regisztracio?ajanlo=${encodeURIComponent(code)}${token ? `&m=${encodeURIComponent(token)}` : ''}`;
 }
 
-/** A meghívott jogosult-e a +1 díjmentes hónapra: a meghívótól (vagy a link első megnyitásától) számított 14 napon belül regisztrált. */
+/** Jár-e az ajánlónak jutalom: a meghívott a meghívótól (vagy a link első megnyitásától) számított 14 napon belül regisztrált. */
 export function bonusEligible(startedAt: Date | null | undefined, registeredAt: Date): boolean {
   if (!startedAt) return false;
   const diff = registeredAt.getTime() - startedAt.getTime();
@@ -43,8 +43,8 @@ export function invitePlainText(displayName: string, link: string, message?: str
     `Ajánló: ${displayName}`,
     '',
     `A ${BRAND_NAME} ellenőrzött könyvelőket, adótanácsadókat, könyvvizsgálókat és ügyvédeket köt össze az ajánlatot kérő ügyfelekkel.`,
-    `Ha ${INVITE_BONUS_DAYS} napon belül regisztrál ezzel a linkkel, a jóváhagyás után Ön is +1 díjmentes hónapot kap:`,
-    link,
+    'A szakember csak azokért a hónapokért fizet, amelyekben neki szóló ajánlatkérést kap. Az alapítói helyek száma megyénként korlátozott.',
+    `Regisztráció: ${link}`,
   ].filter((l, i) => i !== 0 || l).join('\n');
 }
 
@@ -55,8 +55,8 @@ export function inviteEmailHtml(displayName: string, link: string, message?: str
     <p><strong>Ajánló: ${esc(displayName)}</strong></p>
     ${msg}
     <p>A ${BRAND_NAME} ellenőrzött könyvelőket, adótanácsadókat, könyvvizsgálókat és ügyvédeket köt össze az ajánlatot kérő ügyfelekkel.
-    A szakember csak azokért az ajánlatkérésekért fizet, amelyek neki szólnak.</p>
-    <p>Ha <strong>${INVITE_BONUS_DAYS} napon belül</strong> regisztrál ezzel a linkkel, a jóváhagyás után Ön is <strong>+1 díjmentes hónapot</strong> kap.</p>
+    A szakember csak azokért a hónapokért fizet, amelyekben neki szóló ajánlatkérést kap.</p>
+    <p>Az alapítói helyek száma megyénként és szakterületenként korlátozott: aki most csatlakozik, kedvezményes alapítói díjat fizet.</p>
     <p><a href="${esc(link)}" style="display:inline-block;background:#152324;color:#F4F5EF;padding:10px 18px;border-radius:6px;text-decoration:none;">Regisztráció</a></p>
     <p style="color:#6b7280;font-size:12px;margin-top:24px;">Ezt a levelet ${esc(displayName)} kérésére küldtük. Az Ön e-mail-címét csak az ajánlás nyomon követésére,
     legfeljebb ${INVITE_BONUS_DAYS} napig őrizzük, utána töröljük; további levelet nem küldünk Önnek.</p>

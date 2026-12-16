@@ -333,3 +333,10 @@
 - Emlékeztető: 7 nap után a meghívó egy levelet kap a még nem regisztrált meghívottjairól, mindegyikhez „Emlékeztető írása a saját levelezőjéből” linkkel. A meghívottnak mi nem küldünk második levelet.
 - Adatvédelem: a meghívott e-mail-címét 14 nap után töröljük (csak a statisztika marad).
 - Telepítéskor: `npx prisma db push` (az update.sh elvégzi).
+
+## 2026-12-16 – Végleges jutalmazási szabály (Gábor)
+- Díjmentes alap időszak az első ajánlatkéréstől: alapítónak 3, másoknak 1 hónap – mindenkinek egyformán.
+- Ajánlás: jóváhagyott kollégánként 1 hónap 50% kedvezménnyel (minden szakterületre abban a hónapban), összesen legfeljebb 12. Feltétel: a kolléga a meghívótól (sima linknél az első megnyitástól) számított 14 napon belül regisztrál, és jóváhagyjuk. Kommunikáció: „minden jóváhagyott ajánlás fél havidíjat ér – két ajánlással egy teljes havidíjat spórol meg”.
+- Cikk: cikkenként 2 félárú hónap (articleMonths +2), legfeljebb évi 3 cikk – a cikkbeküldés még építendő.
+- A meghívott a csatlakozásért külön jutalmat nem kap (a korábbi kétoldalú +1 hónap kivezetve). A meghívó levélben és a fogadóoldalon helyette: az alapítói helyek korlátozott száma.
+- Kód: MonthlyCharge.freeReason = 'HALF' (a priceNet már a felezett díj), Professional.halfMonths a felhasznált félárú hónapok. ÁSZF ajánlási pontja frissítve.

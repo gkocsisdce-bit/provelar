@@ -35,7 +35,7 @@ export function AdminReferral({ professionalId }: { professionalId: string }) {
       const r = await fetch('/api/admin/referrals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ professionalId, referrerId }) });
       const d = await r.json();
       if (!r.ok) toast.error(d?.error || 'Hiba');
-      else toast.success(d.credited ? 'Ajánló rögzítve, a +1 hónap jóváírva.' : 'Ajánló rögzítve; a +1 hónap a jóváhagyáskor íródik jóvá.');
+      else toast.success(d.credited ? 'Ajánló rögzítve, a félárú hónap jóváírva.' : 'Ajánló rögzítve; a félárú hónap a jóváhagyáskor íródik jóvá.');
       await load();
     } finally {
       setBusy(false);
@@ -48,7 +48,7 @@ export function AdminReferral({ professionalId }: { professionalId: string }) {
       {info.referrer ? (
         <p className="mt-1">
           {info.referrer.companyName || info.referrer.name} ({info.referrer.email})
-          <span className="text-muted-foreground"> · {info.creditedAt ? `+1 hónap jóváírva: ${fmt(info.creditedAt)}` : 'a +1 hónap a jóváhagyáskor íródik jóvá'}</span>
+          <span className="text-muted-foreground"> · {info.creditedAt ? `félárú hónap jóváírva: ${fmt(info.creditedAt)}` : 'a félárú hónap a jóváhagyáskor íródik jóvá (ha 14 napon belül regisztrált)'}</span>
         </p>
       ) : (
         <>

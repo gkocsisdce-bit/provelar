@@ -144,13 +144,15 @@ export default function TermsPage() {
           után, a megyei célszámmal azonos számú helyen belül regisztrált.
         </li>
         <li>
-          Ajánlás: minden olyan ajánlásért, amelynek alapján az ajánlott Szolgáltatót jóváhagyjuk, az ajánló Szolgáltató +1
-          díjmentes hónapot kap, összesen legfeljebb 12-t. Díjmentes hónap: olyan naptári hónap, amelyben a Szolgáltató egyébként
-          díjat fizetne, de egyik szakterületéért sem fizet. A jóváírt díjmentes hónapok a díjmentes időszak után, a díjköteles
-          hónapokban, sorban használódnak fel. Ajánló csak az ajánlottnál korábban regisztrált Szolgáltató lehet.
+          Ajánlás: minden olyan ajánlásért, amelynek alapján az ajánlott Szolgáltatót jóváhagyjuk, az ajánló Szolgáltató egy
+          félárú hónapot kap, összesen legfeljebb 12-t; feltétel, hogy az ajánlott Szolgáltató a meghívótól (meghívó link esetén
+          a link első megnyitásától) számított 14 napon belül regisztráljon. Félárú hónap: olyan naptári hónap, amelyben a
+          Szolgáltató egyébként díjat fizetne, és amelyben minden szakterületéért a díj 50%-át fizeti. A jóváírt félárú hónapok a
+          díjmentes időszak után, a díjköteles hónapokban, sorban használódnak fel. Ajánló csak az ajánlottnál korábban
+          regisztrált Szolgáltató lehet. Az ajánlott Szolgáltató a csatlakozásért külön kedvezményt nem kap.
         </li>
         <li>
-          Díjfizetési kötelezettség a díjmentes időszak és a díjmentes hónapok után, a fizetési mód megadásával (megrendelés)
+          Díjfizetési kötelezettség a díjmentes időszak után, a fizetési mód megadásával (megrendelés)
           keletkezik. A díjat a Platform a megadott fizetési módra terheli: az adott szakterület hónapon belüli első ajánlatának
           elküldése előtt, egyébként a hónapot követő első napon. A Platform a hónap lezárulta után összesítőt küld a hónap
           ajánlatkéréseiről és díjairól. A díjak [kitöltendő: az üzemeltető adózási státusza – alanyi adómentesség esetén ÁFA

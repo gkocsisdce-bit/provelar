@@ -43,7 +43,7 @@ export async function POST(request: Request) {
   if (!p || !r || p.id === r.id) return NextResponse.json({ error: 'Érvénytelen párosítás' }, { status: 400 });
   if (p.referredById) return NextResponse.json({ error: 'Ennek a szolgáltatónak már van ajánlója' }, { status: 400 });
   if (r.createdAt >= p.createdAt) return NextResponse.json({ error: 'Ajánló csak korábban regisztrált szolgáltató lehet' }, { status: 400 });
-  await prisma.professional.update({ where: { id: p.id }, data: { referredById: r.id } });
+  await prisma.professional.update({ where: { id: p.id }, data: { referredById: r.id, inviteBonusEligible: true } });
   const credited = await creditReferral(p.id);
   await logAudit({ action: 'REFERRAL_MATCHED', entityType: 'Professional', entityId: p.id, userId: a.id, details: `referrer=${r.id} credited=${credited}` });
   return NextResponse.json({ ok: true, credited });

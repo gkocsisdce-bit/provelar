@@ -249,3 +249,10 @@ test('meghívó: 14 napos jutalomhatár, link, szövegek', () => {
   assert.ok(mailtoHref('a@b.hu', 'Tárgy', 'Szöveg & link').startsWith('mailto:a%40b.hu?subject='));
   assert.equal(cleanDisplayName('  Kovács   Anna '), 'Kovács Anna');
 });
+
+import { halfPrice } from '../lib/pricing';
+test('félárú hónap: a díj fele, egész forintra', () => {
+  assert.equal(halfPrice(4900), 2450);
+  assert.equal(halfPrice(2900), 1450);
+  assert.equal(halfPrice(14900), 7450);
+});

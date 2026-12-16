@@ -4,8 +4,10 @@ import { BRAND_NAME } from '@/lib/brand';
 import { marketUrl } from '@/lib/markets';
 import { bonusEligible } from '@/lib/referral-invite-text';
 
-// Ajánlási rendszer: jóváhagyott ajánlásonként +1 díjmentes hónap az ajánlónak, összesen legfeljebb 12. A díjmentes hónap
-// egy olyan hónap, amelyben egyébként fizetne: abban egyik szakterületéért sem fizet (lib/matching useFreeMonthCredit).
+// Ajánlási rendszer (Gábor, 2026-12-16): jóváhagyott ajánlásonként 1 hónap 50% kedvezménnyel az ajánlónak, összesen
+// legfeljebb 12 („két ajánlással egy teljes havidíjat spórol meg”). Feltétel: a kolléga a meghívótól számított 14 napon belül
+// regisztrált, és jóváhagytuk. A félárú hónap egy olyan hónap, amelyben egyébként fizetne (lib/matching useHalfMonthCredit).
+// A meghívott a csatlakozásért külön jutalmat nem kap (mindenki egyformán indul).
 export const REFERRAL_MAX_MONTHS = 12;
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // összetéveszthető karakterek nélkül
 
@@ -64,8 +66,8 @@ export async function attachReferral(
     });
   }
   if (referrer) {
-    // Kétoldalú ajánlás: ha a meghívótól (portálról vagy saját levelezőből küldött meghívó), illetve a link első
-    // megnyitásától számított 14 napon belül regisztrált, a jóváhagyáskor ő is +1 díjmentes hónapot kap.
+    // Az ajánló jutalma csak akkor jár, ha a kolléga a meghívótól (sima linknél az első megnyitásától) számított 14 napon
+    // belül regisztrált. Ha a kolléga maga adta meg az ajánló e-mail-címét (link nélkül), nincs időpont: ilyenkor jár.
     let inviteId: string | null = null;
     let eligible = false;
     const token = String(input.invite ?? '').replace(/[^a-f0-9]/g, '').slice(0, 64);
@@ -78,6 +80,8 @@ export async function attachReferral(
       const t = Number(input.clickedAt);
       const clicked = Number.isFinite(t) && t > 0 ? new Date(Math.min(t, Date.now())) : null;
       eligible = bonusEligible(clicked, prof.createdAt);
+    } else {
+      eligible = true;
     }
     await prisma.professional.update({
       where: { id: prof.id },
@@ -94,19 +98,15 @@ export async function attachReferral(
 export async function creditReferral(referredId: string): Promise<boolean> {
   const referred = await prisma.professional.findUnique({
     where: { id: referredId },
-    select: { id: true, status: true, referredById: true, referralCreditedAt: true, companyName: true, user: { select: { name: true } } },
+    select: { id: true, status: true, referredById: true, referralCreditedAt: true, inviteBonusEligible: true, companyName: true, user: { select: { name: true } } },
   });
   if (!referred?.referredById || referred.referralCreditedAt || referred.status !== 'VALIDATED') return false;
+  // A 14 napon túl regisztrált kolléga után nem jár jutalom (az admin kézzel rögzített ajánlásnál az admin dönt: ott a jelző igaz).
+  if (!referred.inviteBonusEligible) return false;
 
   // Előbb lefoglaljuk a jóváírást, hogy párhuzamos jóváhagyásnál se fusson kétszer.
   const claimed = await prisma.professional.updateMany({ where: { id: referredId, referralCreditedAt: null }, data: { referralCreditedAt: new Date() } });
   if (!claimed.count) return false;
-
-  // A meghívott saját +1 díjmentes hónapja (kétoldalú ajánlás), az ajánló keretétől függetlenül.
-  await prisma.professional.updateMany({
-    where: { id: referredId, inviteBonusEligible: true, inviteBonusMonths: 0 },
-    data: { inviteBonusMonths: 1 },
-  });
 
   const referrer = await prisma.professional.findUnique({
     where: { id: referred.referredById },
@@ -127,7 +127,7 @@ export async function creditReferral(referredId: string): Promise<boolean> {
       body: `
         <p>Kedves ${referrer.user.name || 'Szolgáltató'}!</p>
         <p>Az Ön ajánlására csatlakozott kollégáját jóváhagytuk. Köszönjük, hogy ajánlotta a ${BRAND_NAME}-t.</p>
-        <p>Önnek <strong>+1 díjmentes hónapot</strong> írtunk jóvá: egy olyan hónapban, amelyben egyébként fizetne, egyik szakterületéért sem számítunk fel díjat. A jóváírt hónapok a díjmentes időszak után, sorban használódnak fel. Eddig összesen ${months} díjmentes hónapot kapott ajánlásaiért${left > 0 ? `, további ${left} érhető el` : ', ezzel elérte a 12 hónapot'}.</p>
+        <p>Önnek <strong>egy hónapra 50% kedvezményt</strong> írtunk jóvá: egy olyan hónapban, amelyben egyébként fizetne, minden szakterületéért a díj felét fizeti. Két ajánlással így egy teljes havidíjat spórol meg. A jóváírások a díjmentes időszak után, sorban használódnak fel. Eddig összesen ${months} ilyen hónapot kapott ajánlásaiért${left > 0 ? `, további ${left} érhető el` : `, ezzel elérte a ${REFERRAL_MAX_MONTHS}-t`}.</p>
         <p>A részleteket a vezérlőpulton látja: <a href="${link}">${link}</a></p>
         <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
       `,

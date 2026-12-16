@@ -243,7 +243,7 @@ async function providerOutcomeReminders(now: Date) {
   return sent;
 }
 
-// Díjmentes időszak vége előtt 14 nappal: mikor esedékes az első díj, és az ajánlási lehetőség (+1 hónap ajánlásonként).
+// Díjmentes időszak vége előtt 14 nappal: mikor esedékes az első díj, és az ajánlási lehetőség (félárú hónap ajánlásonként).
 async function trialEndNotices(now: Date): Promise<number> {
   const subs = await prisma.subscription.findMany({
     where: { status: 'TRIAL', trialEndNoticeAt: null, trialEnd: { gt: now, lte: new Date(now.getTime() + 14 * DAY) } },
@@ -267,7 +267,7 @@ async function trialEndNotices(now: Date): Promise<number> {
     await mailProvider(prof, 'Hamarosan lejár a díjmentes időszaka', [
       `Díjmentes időszaka hamarosan lejár. Utolsó díjmentes nap: ${end}. Ezután díjat csak azokban a hónapokban fizet, amelyekben ajánlatkérést kap, és csak azokért a szakterületeiért, amelyekre kérést kapott. A díjtáblát és a havi összesítőt a vezérlőpulton látja: ${link(market, '/szolgaltato')}`,
       left > 0
-        ? `Ha ajánlja a portált kollégáinak, minden jóváhagyott ajánlásáért +1 díjmentes hónapot írunk jóvá (még ${left} érhető el).${code ? ` Meghívó linkje: ${marketUrl(market, `/szolgaltato-regisztracio?ajanlo=${code}`)}` : ''}`
+        ? `Ha ajánlja a portált kollégáinak, minden jóváhagyott ajánlás fél havidíjat ér: két ajánlással egy teljes havidíjat spórol meg (még ${left} ilyen hónap érhető el).${code ? ` Meghívó linkje: ${marketUrl(market, `/szolgaltato-regisztracio?ajanlo=${code}`)}` : ''}`
         : 'Köszönjük, hogy ajánlásaival már a teljes 12 hónapot megszerezte.',
     ]).catch((e) => console.error('trial end notice failed:', e));
     n++;
@@ -305,6 +305,9 @@ async function monthlySummaries(now: Date): Promise<number> {
     const lines = list.map((c) => {
       const area = CATEGORY_MAP[c.category] ?? c.category;
       if (c.status === 'FREE') return `• ${area}: kapott ajánlatkérést – ${c.freeReason === 'CREDIT' ? 'jóváírt díjmentes hónap' : 'díjmentes időszakban'}, nem fizet.`;
+      const halfNote = c.freeReason === 'HALF' ? ' (50% kedvezmény ajánlásért)' : '';
+      if (c.status === 'PAID') return `• ${area}: kapott ajánlatkérést – ${priceText(c.priceNet)}${halfNote}, már kifizetve (ajánlatadáskor).`;
+      if (c.freeReason === 'HALF') return `• ${area}: kapott ajánlatkérést – ${priceText(c.priceNet)}${halfNote}.`;
       if (c.status === 'PAID') return `• ${area}: kapott ajánlatkérést – ${priceText(c.priceNet)}, már kifizetve (ajánlatadáskor).`;
       return `• ${area}: kapott ajánlatkérést – ${priceText(c.priceNet)}.`;
     });

@@ -110,3 +110,8 @@ export function monthLabel(month: string): string {
 
 /** Be van-e kötve a tényleges terhelés (Stripe). Addig a díjtételek csak nyilvántartásban vannak. */
 export const BILLING_LIVE = false;
+
+/** Félárú hónap (ajánlás, cikk): a díj fele, egész forintra kerekítve. */
+export function halfPrice(net: number): number {
+  return Math.round(net / 2);
+}

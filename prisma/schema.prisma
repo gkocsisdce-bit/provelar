@@ -227,6 +227,9 @@ model Professional {
   // hónapban a szolgáltató egyik szakterületéért sem fizet. Jóváírás: ajánlás (max. 12), később szakmai cikk (max. 3/év).
   freeMonths          String[]            @default([])
   articleMonths       Int                 @default(0)
+  // Félárú hónapok (Gábor, 2026-12-16): jóváhagyott ajánlásonként 1, cikkenként 2 hónap 50% kedvezménnyel
+  // (referralMonths, articleMonths = jóváírások). A felhasznált hónapok (ÉÉÉÉ-HH) itt; a freeMonths már nem használt.
+  halfMonths          String[]            @default([])
   // Kétoldalú ajánlás (Gábor, 2026-12-16): a meghívott is +1 díjmentes hónapot kap, ha a meghívótól számított 14 napon
   // belül regisztrál (jóváhagyáskor írjuk jóvá). Melyik meghívóból jött, és a meghívó linkjének megnyitásai.
   inviteBonusEligible Boolean             @default(false)
@@ -706,7 +709,7 @@ model MonthlyCharge {
   category        String
   priceNet        Int
   status          String       @default("DUE")
-  freeReason      String?      // TRIAL: díjmentes időszak | CREDIT: jóváírt díjmentes hónap (ajánlás, cikk)
+  freeReason      String?      // TRIAL: díjmentes időszak (FREE) | CREDIT: régi díjmentes hónap | HALF: 50% kedvezmény (ajánlás, cikk), a priceNet már a felezett díj
   firstDeliveryAt DateTime
   paidAt          DateTime?
   createdAt       DateTime     @default(now())

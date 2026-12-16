@@ -93,9 +93,9 @@ export function ReferralCard() {
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
         <p>
-          Minden jóváhagyott ajánlásáért <strong>+1 díjmentes hónapot</strong> írunk jóvá Önnek, összesen legfeljebb {max}-t. Ha kollégája a
-          meghívótól számított {days} napon belül regisztrál, a jóváhagyás után <strong>ő is +1 díjmentes hónapot</strong> kap. Díjmentes hónap:
-          egy olyan hónap, amelyben egyébként fizetne, de egyik szakterületéért sem számítunk fel díjat.
+          Minden jóváhagyott ajánlás <strong>fél havidíjat ér</strong>: két ajánlással egy teljes havidíjat spórol meg. Ajánlásonként egy
+          hónapban, amelyben egyébként fizetne, minden szakterületéért a díj felét fizeti; összesen legfeljebb {max} ilyen hónap. Feltétel, hogy
+          kollégája a meghívótól számított {days} napon belül regisztráljon, és jóváhagyjuk.
         </p>
 
         <div className="space-y-3 rounded border p-3">
@@ -132,7 +132,7 @@ export function ReferralCard() {
 
         {s && (
           <p className="text-muted-foreground">
-            Eddig: {s.sent} meghívó, {s.linkOpens} linkmegnyitás, {s.registered} regisztráció, {s.approved} jóváhagyott ajánlás; {earned} díjmentes hónap jóváírva
+            Eddig: {s.sent} meghívó, {s.linkOpens} linkmegnyitás, {s.registered} regisztráció, {s.approved} jóváhagyott ajánlás; {earned} félárú hónap jóváírva
             {earned < max ? `, további ${max - earned} érhető el.` : `: elérte a ${max}-t. Köszönjük!`}
           </p>
         )}

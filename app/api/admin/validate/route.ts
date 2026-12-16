@@ -68,9 +68,8 @@ export async function POST(request: Request) {
         });
       }
 
-      // Ajánlás: +1 hónap az ajánlónak (egyszer, a jóváhagyáskor).
+      // Ajánlás: egy félárú hónap az ajánlónak (egyszer, a jóváhagyáskor, ha 14 napon belül regisztrált).
       await creditReferral(professionalId).catch((e) => console.error('referral credit failed:', e));
-      const inviteBonus = ((await prisma.professional.findUnique({ where: { id: professionalId }, select: { inviteBonusMonths: true } }))?.inviteBonusMonths ?? 0) > 0;
 
       // Send notification
       await sendNotificationEmail({
@@ -85,8 +84,7 @@ export async function POST(request: Request) {
             : `${founder.isFounder ? `<p>Ön a ${founder.county === 'Budapest' ? 'budapesti' : `${founder.county} megyei`} <strong>alapító szakemberek</strong> egyike: a díjmentes időszak után 3 évig kedvezményes alapítói díjat fizet.</p>` : isEarly ? `<p>Ön a ${tier?.county === 'Budapest' ? 'budapesti' : `${tier?.county} megyei`} <strong>korai csatlakozók</strong> egyike: a díjmentes időszak után az első díjköteles hónaptól 6 hónapig alapítói díjat fizet.</p>` : ''}
               <p>Díjat addig nem fizet, amíg nem kapott megkeresést: <strong>${trialMonthsFor(founder.isFounder, professional.country)} hónapos ingyenes időszaka</strong>
               az első ügyfélkéréssel indul, amelyről értesítjük.</p>
-              ${inviteBonus ? '<p>Mivel kollégája meghívására csatlakozott, Ön is <strong>+1 díjmentes hónapot</strong> kapott.</p>' : ''}
-              <p>Ajánlja a portált kollégáinak: minden jóváhagyott ajánlásáért +1 díjmentes hónapot kap, és ha kollégája 14 napon belül regisztrál, ő is. Meghívót a vezérlőpultjáról küldhet.</p>`}
+              <p>Ajánlja a portált kollégáinak: minden jóváhagyott ajánlás fél havidíjat ér, két ajánlással egy teljes havidíjat spórol meg. Meghívót a vezérlőpultjáról küldhet.</p>`}
         </div>`,
         recipientEmail: professional?.user?.email ?? '',
       });

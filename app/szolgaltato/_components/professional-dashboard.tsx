@@ -356,7 +356,7 @@ export function ProfessionalDashboard() {
                 {(profile.monthlyCharges as any[]).map((c) => (
                   <li key={c.category}>
                     {CATEGORY_MAP[c.category] ?? c.category}: kapott ajánlatkérést –{' '}
-                    {c.status === 'FREE' ? (c.freeReason === 'CREDIT' ? 'jóváírt díjmentes hónap, nem fizet' : 'díjmentes időszak, nem fizet') : c.status === 'PAID' ? `${priceText(c.priceNet)}, kifizetve` : priceText(c.priceNet)}
+                    {c.status === 'FREE' ? (c.freeReason === 'CREDIT' ? 'jóváírt díjmentes hónap, nem fizet' : 'díjmentes időszak, nem fizet') : `${priceText(c.priceNet)}${c.freeReason === 'HALF' ? ' (50% kedvezmény ajánlásért)' : ''}${c.status === 'PAID' ? ', kifizetve' : ''}`}
                   </li>
                 ))}
               </ul>

@@ -132,7 +132,7 @@ export async function inviteReminders(now: Date): Promise<number> {
         const link = inviteLink(marketUrl(market, ''), ref.referralCode!, i.token);
         const href = mailtoHref(i.email!, INVITE_SUBJECT, invitePlainText(i.displayName, link));
         const until = bonusDeadline(i.createdAt).toLocaleDateString('hu-HU');
-        return `<li>${i.email!.replace(/[<>&"]/g, '')} – a díjmentes hónap ${until}-ig jár neki. <a href="${href}">Emlékeztető írása a saját levelezőjéből</a></li>`;
+        return `<li>${i.email!.replace(/[<>&"]/g, '')} – ${until}-ig regisztrálhat úgy, hogy Önnek jutalom járjon. <a href="${href}">Emlékeztető írása a saját levelezőjéből</a></li>`;
       }).join('');
       await sendNotificationEmail({
         recipientEmail: ref.user.email,
@@ -142,7 +142,7 @@ export async function inviteReminders(now: Date): Promise<number> {
           <p>Kedves ${ref.user.name || 'Szolgáltató'}!</p>
           <p>Az alábbi meghívottjai még nem regisztráltak. Nekik mi nem küldünk emlékeztetőt, de Ön egy rövid levéllel szólhat nekik:</p>
           <ul>${items}</ul>
-          <p>Ha ${INVITE_BONUS_DAYS} napon belül regisztrálnak, a jóváhagyás után ők is, Ön is +1 díjmentes hónapot kap.</p>
+          <p>Ha a meghívótól számított ${INVITE_BONUS_DAYS} napon belül regisztrálnak, és jóváhagyjuk őket, minden ajánlás fél havidíjat ér Önnek: két ajánlással egy teljes havidíjat spórol meg.</p>
           <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
         `,
       }).catch((e) => console.error('invite reminder failed:', e));

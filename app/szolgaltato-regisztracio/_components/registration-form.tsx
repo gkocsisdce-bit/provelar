@@ -499,11 +499,7 @@ export function ProfessionalRegistrationForm() {
         {step === 1 && referrerInfo && (
           <div className="mt-3 rounded border border-[#C0923E]/40 bg-[#C0923E]/10 p-3 text-sm">
             <p><strong>Ajánló: {referrerInfo.displayName}</strong></p>
-            {new Date(referrerInfo.deadline) > new Date() && (
-              <p className="mt-1">
-                Ha {new Date(referrerInfo.deadline).toLocaleDateString('hu-HU')}-ig regisztrál, a jóváhagyás után Ön is <strong>+1 díjmentes hónapot</strong> kap.
-              </p>
-            )}
+            <p className="mt-1">Az alapítói helyek száma megyénként és szakterületenként korlátozott; a szabad helyeket a székhely és a szakterület megadása után mutatjuk.</p>
           </div>
         )}
         {step === 1 && (
@@ -721,7 +717,7 @@ export function ProfessionalRegistrationForm() {
                 ) : (
                   <>
                     <Input type="email" value={referralEmail} onChange={(e: any) => setReferralEmail(e.target.value)} placeholder="kolléga e-mail-címe" autoComplete="off" />
-                    <p className="text-xs text-muted-foreground mt-1">Ha egy kolléga ajánlotta a portált, adja meg az e-mail-címét: jóváhagyása után kollégája díjmentes hónapot kap.</p>
+                    <p className="text-xs text-muted-foreground mt-1">Ha egy kolléga ajánlotta a portált, adja meg az e-mail-címét: az Ön jóváhagyása után kollégája kedvezményt kap.</p>
                   </>
                 )}
               </div>
