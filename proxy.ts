@@ -44,7 +44,7 @@ function loginPage(next: string, error: boolean): NextResponse {
   const label = process.env.APP_ENV === 'staging' ? 'Tesztkörnyezet' : 'Fejlesztés alatt';
   const html = `<!doctype html><html lang="hu"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
-<title>Provelar – ${label}</title><link rel="icon" href="/favicon-v4.svg" type="image/svg+xml"><link rel="icon" href="/favicon-v4-32.png" sizes="32x32">
+<title>Provelar – ${label}</title><link rel="icon" href="/favicon-v5.svg" type="image/svg+xml"><link rel="icon" href="/favicon-v5-32.png" sizes="32x32">
 <style>
 *{box-sizing:border-box}body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;
 background:#F4F5EF;color:#152324;font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px}
@@ -73,7 +73,7 @@ function safeNext(raw: unknown): string {
 }
 
 // A jelvényt a szakemberek honlapjai töltik be, ezért jelszó nélkül is elérhető.
-const PUBLIC_ASSETS = new Set(['/jelveny-vilagos.svg', '/jelveny-sotet.svg', '/email-logo-mark.png', '/favicon.ico', '/favicon-v4.svg', '/favicon-v4-32.png', '/apple-touch-icon-v3.png']);
+const PUBLIC_ASSETS = new Set(['/jelveny-vilagos.svg', '/jelveny-sotet.svg', '/email-logo-mark.png', '/favicon.ico', '/favicon-v5.svg', '/favicon-v5-32.png', '/apple-touch-icon-v4.png']);
 
 export async function proxy(request: NextRequest) {
   const password = process.env.PREVIEW_PASSWORD;

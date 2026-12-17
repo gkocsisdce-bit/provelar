@@ -1,6 +1,7 @@
 # Vastagabb gyűrűs logó mindenhol – 2026. december 17.
 
 - A logó vékony gyűrűje a sötét háttéren alig látszott (Gábor): mindenhol a vastagabb gyűrűs változat (főoldal, szakterületi oldalak, űrlap, belépés, regisztráció, lábléc; a fejlécben már az volt).
+- **Böngészőfül-ikon** (`favicon-v5.svg`): a böngésző témájához igazodik – világos fülön sötétzöld csempe arany gyűrűvel, sötét fülön fehér csempe. Ahol ez nem működik (PNG, Apple kezdőképernyő: `favicon-v5-32.png`, `apple-touch-icon-v4.png`), a sötét változat az alap.
 
 # Cikkek az élesen is – 2026. december 17.
 
