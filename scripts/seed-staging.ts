@@ -18,7 +18,7 @@ type Account = {
   email: string;
   name: string;
   password?: string;
-  /** A jelszó a szerver környezeti változójából (a kódtárba nem kerül); ha nincs beállítva, a fiók kimarad. */
+  /** A jelszó a szerver környezeti változójából (a kódtárba nem kerül); ha nincs beállítva, a fájlbeli jelszó, ha az sincs, a fiók kimarad. */
   passwordEnv?: string;
   phone?: string;
   status?: 'VALIDATED' | 'PENDING_VALIDATION';
@@ -44,7 +44,8 @@ async function main() {
 
   for (const a of accounts) {
     const email = a.email.toLowerCase();
-    const password = a.passwordEnv ? process.env[a.passwordEnv] : a.password;
+    // Környezeti változóból (ha be van állítva), különben a fájlban lévő jelszó (Gábor, 2026-12-17: közös tesztelői jelszó).
+    const password = (a.passwordEnv && process.env[a.passwordEnv]) || a.password;
     if (!password) {
       console.log(`Kihagyva: ${a.email} (nincs beállítva: ${a.passwordEnv ?? 'password'})`);
       continue;
