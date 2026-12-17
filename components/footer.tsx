@@ -43,7 +43,7 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 md:grid-cols-[auto_1fr] md:gap-16">
           <Link href="/" className="block justify-self-center md:justify-self-start" aria-label={`${BRAND_NAME} – ${t('brand.tagline')}`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-light.svg" alt={`${BRAND_NAME} – ${t('brand.tagline')}`} className="h-40 w-auto md:h-44" />
+            <img src="/logo-light-bold.svg" alt={`${BRAND_NAME} – ${t('brand.tagline')}`} className="h-40 w-auto md:h-44" />
           </Link>
 
           <div className="grid grid-cols-1 gap-8 text-center sm:grid-cols-3 sm:text-left md:pt-2">

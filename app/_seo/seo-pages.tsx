@@ -243,7 +243,7 @@ export async function SeoProfessionHub({ profSlug }: { profSlug: string }) {
       <section className="section-dark">
         <div className="mx-auto max-w-[900px] px-4 py-16 text-center md:py-24">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/logo-mark-light.svg" alt="" aria-hidden="true" className="mx-auto mb-7 h-16 w-auto md:h-20" />
+          <img src="/logo-mark-light-bold.svg" alt="" aria-hidden="true" className="mx-auto mb-7 h-16 w-auto md:h-20" />
           <h1 className="font-display text-4xl font-semibold leading-tight [hyphens:manual] sm:text-5xl md:text-6xl">
             Találja meg <span className="text-[#C79F57]">{prof.possAcc}</span>
           </h1>

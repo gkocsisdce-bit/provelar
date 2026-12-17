@@ -716,7 +716,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         {step === 1 && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-mark.svg" alt="" aria-hidden="true" className="mx-auto mb-3 h-16 w-auto" />
+            <img src="/logo-mark-bold.svg" alt="" aria-hidden="true" className="mx-auto mb-3 h-16 w-auto" />
           </>
         )}
         <CardTitle className="font-display text-xl">

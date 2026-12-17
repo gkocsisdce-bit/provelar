@@ -1,3 +1,7 @@
+# Vastagabb gyűrűs logó mindenhol – 2026. december 17.
+
+- A logó vékony gyűrűje a sötét háttéren alig látszott (Gábor): mindenhol a vastagabb gyűrűs változat (főoldal, szakterületi oldalak, űrlap, belépés, regisztráció, lábléc; a fejlécben már az volt).
+
 # Cikkek az élesen is – 2026. december 17.
 
 - A tervezet státuszú cikkek az élesen is látszanak, amíg a nyilvános oldalak ki vannak kapcsolva (az egész oldal jelszóval védett), „tervezet” jelöléssel, keresőknek tiltva. A nyilvános mód bekapcsolásakor maguktól eltűnnek; onnan csak a validált cikkek látszanak. A sitemapbe tervezet nem kerül.
