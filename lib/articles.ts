@@ -20,11 +20,17 @@ export type Article = {
   minutes: number;
 };
 
+import { publicPagesOn } from '@/lib/public-pages';
+
 const DIR = path.join(process.cwd(), 'content', 'cikkek');
 
-/** A tervezetek csak a tesztkörnyezetben és fejlesztéskor látszanak. */
+/**
+ * A tervezetek a tesztkörnyezetben, fejlesztéskor, és az élesen addig látszanak, amíg a nyilvános oldalak ki vannak
+ * kapcsolva, vagyis az egész oldal jelszóval védett (Gábor, 2026-12-17). A nyilvános mód bekapcsolásakor maguktól eltűnnek,
+ * és csak a validált cikkek maradnak; a sitemapbe és a keresőkbe tervezet soha nem kerül.
+ */
 export function showDrafts(): boolean {
-  return process.env.APP_ENV === 'staging' || process.env.NODE_ENV !== 'production';
+  return process.env.APP_ENV === 'staging' || process.env.NODE_ENV !== 'production' || !publicPagesOn();
 }
 
 function parse(file: string): Article | null {

@@ -1,3 +1,7 @@
+# Cikkek az élesen is – 2026. december 17.
+
+- A tervezet státuszú cikkek az élesen is látszanak, amíg a nyilvános oldalak ki vannak kapcsolva (az egész oldal jelszóval védett), „tervezet” jelöléssel, keresőknek tiltva. A nyilvános mód bekapcsolásakor maguktól eltűnnek; onnan csak a validált cikkek látszanak. A sitemapbe tervezet nem kerül.
+
 # Jelszó nélküli ajánlatkérés – 2026. december 16.
 
 - **Telepítés előtt:** adatbázis-bővítés (`User.passwordSet`, új `LoginToken` tábla); az update.sh `prisma db push`-sal elvégzi. Opcionális új környezeti változó: `NOTIF_ID_BELEPOLINK`.
