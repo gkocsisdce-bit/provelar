@@ -312,7 +312,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                 {[
                   ['Valódi esély minden ajánlattal', 'Egy ajánlatkérést csak néhány, a kéréshez leginkább illő szakember kap meg. Nem több száz társával versenyez. Az Ön ajánlata így nem vész el a tömegben: nem számít, ki válaszolt elsőként, nincsenek megvásárolt kiemelt helyek.'],
                   ['Nem vagyunk közvetítő', 'Az ügyfél Önnel szerződik, az ügyfélkapcsolat az Öné. A munkáját nem adjuk tovább drágábban, és a megbízásaiból nem vonunk le jutalékot.'],
-                  ['Csak akkor fizet, ha kap kérést', 'Díj csak azokban a hónapokban jár, amelyekben ajánlatkérést kap, és csak azokért a szakterületeiért, amelyekre kérést kapott.'],
+                  ['Csak akkor fizet, ha kap kérést', 'Havidíj csak azokban a hónapokban jár, amelyekben ajánlatkérést kap, és csak azokért a szakterületeiért, amelyekre kérést kapott.'],
                   ['A saját árán ajánl', 'Nincs rá felár, ezért nem kell lejjebb mennie, hogy versenyképes maradjon.'],
                 ].map(([t, d]) => (
                   <li key={t}>
