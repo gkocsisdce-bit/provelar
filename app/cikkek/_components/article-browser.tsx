@@ -64,7 +64,7 @@ function Chips({ areas, area, count, total, search }: { areas: ArticleArea[]; ar
 }
 
 /**
- * A cikklista (Gábor, 2026-12-18): nyitáskor a kis témakör-gombsor és alatta a négy sötét csempe (név + darabszám) látszik, cikk nem, így görgetés nélkül
+ * A cikklista (Gábor, 2026-12-18): nyitáskor a kis témakör-gombsor és alatta a négy világos csempe (név + darabszám) látszik, cikk nem, így görgetés nélkül
  * kiderül, mi van. Csempére kattintva (/cikkek?temakor=…) az adott témakör cikkei jönnek, és bárhol jár az olvasó,
  * egy lebegő gombbal visszaléphet a csempékhez. A keresés mindig az összes cikkben keres.
  */
@@ -111,10 +111,10 @@ export function ArticleBrowser({ articles, areas, area }: { articles: ArticleCar
               <li key={ar.slug}>
                 <Link
                   href={`/cikkek?temakor=${ar.slug}`}
-                  className="flex aspect-[4/3] flex-col items-center justify-center gap-4 rounded-xl border-2 border-[#152324] bg-[#152324] p-4 text-center text-[#F4F5EF] transition hover:-translate-y-1 hover:border-[#C79F57] hover:shadow-lg"
+                  className="group flex aspect-[4/3] flex-col items-center justify-center gap-4 rounded-xl border border-border bg-white p-4 text-center transition hover:-translate-y-1 hover:border-[#C79F57] hover:shadow-lg"
                 >
-                  <span className="font-display text-xl font-semibold sm:text-2xl">{ar.label}</span>
-                  <span className="text-lg italic text-[#C79F57]">{n} cikk</span>
+                  <span className="font-display text-xl font-semibold group-hover:text-gold-text sm:text-2xl">{ar.label}</span>
+                  <span className="text-lg italic text-muted-foreground">{n} cikk</span>
                 </Link>
               </li>
             );
