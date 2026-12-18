@@ -83,7 +83,7 @@ const TRUST = [
     desc: 'Minden szolgáltatót egyenként ellenőrzünk: tevékenységi engedély, nyilvántartási szám és felelős személy alapján, mielőtt ajánlatot adhatna.',
   },
   {
-    title: 'Az Ön adatai védettek',
+    title: 'Kéretlen hívások nélkül',
     desc: 'Nincs nyilvános adatlap. Elérhetőségét csak az a legfeljebb három szakember kapja meg, akivel Ön maga lép kapcsolatba.',
   },
   {
@@ -256,7 +256,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
             <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
               {[
                 ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
-                ['Nem árasztják el megkeresésekkel', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
+                ['Csak néhány szakemberhez jut el', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
                 ['Közvetlenül a szakemberrel szerződik', 'Nem vagyunk közvetítő: a díjban és a feltételekben a szakemberrel közvetlenül állapodik meg, mi nem teszünk rá felárat.'],
                 ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás, csak az ajánlat számít.'],
               ].map(([t, d]) => (
