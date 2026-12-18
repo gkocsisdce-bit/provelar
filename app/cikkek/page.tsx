@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { SeoShell } from '@/app/_seo/seo-pages';
 import { seoAlternates } from '@/lib/seo';
 import { SEO_PROFESSIONS } from '@/lib/seo-pages';
-import { visibleArticles } from '@/lib/articles';
+import { ARTICLE_AREA_LABEL, visibleArticles } from '@/lib/articles';
+import { ArticleBrowser } from './_components/article-browser';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,7 @@ export const metadata = {
   alternates: seoAlternates('/cikkek'),
 };
 
-// Cikkek listája szakterületenként, a nyitókép sorrendjében.
+// Cikkek témakörönként (Könyvvizsgálat, Adózás, Jogi ügyek, Könyvelés), szűrővel, kereséssel, kártyákon.
 export default function Page() {
   const all = visibleArticles();
   return (
@@ -25,29 +26,23 @@ export default function Page() {
           </p>
         </div>
       </section>
-      <section className="py-12 md:py-16">
-        <div className="mx-auto max-w-[1000px] space-y-12 px-4">
-          {all.length === 0 && <p className="text-center text-muted-foreground">Hamarosan.</p>}
-          {SEO_PROFESSIONS.map((p) => {
-            const list = all.filter((a) => a.profession === p.slug);
-            if (!list.length) return null;
-            return (
-              <div key={p.slug}>
-                <h2 className="font-display text-2xl font-semibold">{p.name}</h2>
-                <ul className="mt-4 divide-y divide-border border-y border-border">
-                  {list.map((a) => (
-                    <li key={a.slug} className="py-4">
-                      <Link href={`/cikkek/${a.slug}`} className="font-medium hover:text-gold-text">
-                        {a.title}
-                        {a.status === 'tervezet' && <span className="ml-2 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-amber-700">tervezet</span>}
-                      </Link>
-                      {a.description && <p className="mt-1 text-sm text-muted-foreground">{a.description}</p>}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            );
-          })}
+      <section className="pb-16">
+        <div className="mx-auto max-w-[1100px] px-4">
+          {all.length === 0 ? (
+            <p className="py-12 text-center text-muted-foreground">Hamarosan.</p>
+          ) : (
+            <ArticleBrowser
+              areas={SEO_PROFESSIONS.map((p) => ({ slug: p.slug, label: ARTICLE_AREA_LABEL[p.slug] ?? p.name }))}
+              articles={all.map((a) => ({
+                slug: a.slug,
+                title: a.title,
+                description: a.description,
+                profession: a.profession,
+                minutes: a.minutes,
+                draft: a.status === 'tervezet',
+              }))}
+            />
+          )}
         </div>
       </section>
     </SeoShell>

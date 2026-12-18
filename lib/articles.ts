@@ -90,3 +90,11 @@ export function articlesFor(profession: string, limit = 3, exceptSlug?: string):
 }
 
 export const AUTHOR_DEFAULT = 'Provelar szerkesztőség';
+
+/** A cikkek témakörének neve a listaoldalon (Gábor, 2026-12-18): a tevékenység, nem a szakember neve. */
+export const ARTICLE_AREA_LABEL: Record<string, string> = {
+  konyvvizsgalo: 'Könyvvizsgálat',
+  adotanacsado: 'Adózás',
+  ugyved: 'Jogi ügyek',
+  konyvelo: 'Könyvelés',
+};
