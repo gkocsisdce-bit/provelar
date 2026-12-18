@@ -241,7 +241,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
       {/* Bizalom */}
       <section className="border-t border-border bg-card py-16 md:py-24">
         <div className="mx-auto max-w-[1100px] px-4">
-          <SectionTitle title="Miért megbízható?" />
+          <SectionTitle title="Amire számíthat" />
           <div className="grid grid-cols-1 gap-10 md:grid-cols-3 md:gap-8">
             {TRUST.map((t) => (
               <div key={t.title} className="border-t border-border pt-5">
