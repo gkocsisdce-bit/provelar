@@ -291,7 +291,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                   desc: 'Nincs kiemelés, előrébb sorolás pénzért nem vehető. Az ajánlatok semleges sorrendben jelennek meg: az Ön ajánlata dönt, nem a hirdetési keret.',
                 },
                 {
-                  title: 'Csak az Önhöz illő igények',
+                  title: 'Célzott megkeresések, tömeges verseny nélkül',
                   desc: 'Csak a beállításainak (szakterület, ügyfélkör, online vagy személyes munka, távolság) megfelelő, előszűrt, strukturált igényekről kap értesítést, és ajánlat előtt kérdezhet. Az ügyfél igényenként legfeljebb három ajánlattevővel léphet kapcsolatba: ha Önnel lép kapcsolatba, Ön a legjobb három között van.',
                 },
                 {
