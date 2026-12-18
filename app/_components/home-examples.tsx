@@ -15,46 +15,8 @@ type Example = {
   offer: { alias: string; price: string; provider: any; content: any };
 };
 
+// Sorrend itt: Adózás, Jog, Könyvvizsgálat, Könyvelés (Gábor, 2026-12-18).
 const EXAMPLES: Example[] = [
-  {
-    key: 'audit',
-    tab: 'Könyvvizsgálat',
-    request: {
-      title: 'Pénzügyi átvilágítás cégvásárlás előtt',
-      rows: [
-        ['Ügyfél', 'vállalkozás (Kft., működő)'],
-        ['Megbízás', 'eseti, projektdíj'],
-        ['Szolgáltatás', 'due diligence (átvilágítás)'],
-        ['Célcég árbevétele', '1–3 milliárd Ft'],
-        ['Célcég létszáma', '45 fő'],
-        ['Számviteli rend', 'magyar számviteli törvény'],
-        ['Jelentés határideje', '6 héten belül'],
-        ['Együttműködés', 'személyes és online'],
-      ],
-      more: 14,
-    },
-    offer: {
-      alias: 'Ajánlattevő 2KQ8',
-      price: '2 400 000 Ft nettó, egyszeri',
-      provider: {
-        verified: true,
-        city: 'Győr',
-        credentials: ['Magyar Könyvvizsgálói Kamarai tag'],
-        yearsInPractice: 22,
-        teamSize: '6–20 fős csapat',
-        focusAreas: ['Pénzügyi átvilágítás', 'Átalakulás és apport'],
-        clientSegments: ['Kis- és középvállalkozások', 'Nagyvállalatok'],
-        industries: ['Gyártás', 'Kereskedelem'],
-        insurance: { perClaim: 200000000, annual: 400000000 },
-      },
-      content: {
-        scopeIncluded: 'Az utolsó két lezárt év beszámolójának és a folyó év főkönyvének átvilágítása, készletek, követelések és függő kötelezettségek vizsgálata, vezetői interjúk.',
-        deliverable: 'Írásos átvilágítási jelentés, kockázati összefoglalóval',
-        deliveryTime: 'Az adatszoba megnyitásától 5 hét',
-        priceAssumptions: 'Legfeljebb egy telephely; a dokumentumok elektronikusan rendelkezésre állnak.',
-      },
-    },
-  },
   {
     key: 'tax',
     tab: 'Adózás',
@@ -130,6 +92,45 @@ const EXAMPLES: Example[] = [
         deliverable: 'Ellenjegyzett szerződés, cégbírósági bejegyzés',
         deliveryTime: 'Az aláírásig 6 hét, bejegyzés ezt követően',
         priceAssumptions: 'Legfeljebb három tárgyalási kör.',
+      },
+    },
+  },
+  {
+    key: 'audit',
+    tab: 'Könyvvizsgálat',
+    request: {
+      title: 'Pénzügyi átvilágítás cégvásárlás előtt',
+      rows: [
+        ['Ügyfél', 'vállalkozás (Kft., működő)'],
+        ['Megbízás', 'eseti, projektdíj'],
+        ['Szolgáltatás', 'due diligence (átvilágítás)'],
+        ['Célcég árbevétele', '1–3 milliárd Ft'],
+        ['Célcég létszáma', '45 fő'],
+        ['Számviteli rend', 'magyar számviteli törvény'],
+        ['Jelentés határideje', '6 héten belül'],
+        ['Együttműködés', 'személyes és online'],
+      ],
+      more: 14,
+    },
+    offer: {
+      alias: 'Ajánlattevő 2KQ8',
+      price: '2 400 000 Ft nettó, egyszeri',
+      provider: {
+        verified: true,
+        city: 'Győr',
+        credentials: ['Magyar Könyvvizsgálói Kamarai tag'],
+        yearsInPractice: 22,
+        teamSize: '6–20 fős csapat',
+        focusAreas: ['Pénzügyi átvilágítás', 'Átalakulás és apport'],
+        clientSegments: ['Kis- és középvállalkozások', 'Nagyvállalatok'],
+        industries: ['Gyártás', 'Kereskedelem'],
+        insurance: { perClaim: 200000000, annual: 400000000 },
+      },
+      content: {
+        scopeIncluded: 'Az utolsó két lezárt év beszámolójának és a folyó év főkönyvének átvilágítása, készletek, követelések és függő kötelezettségek vizsgálata, vezetői interjúk.',
+        deliverable: 'Írásos átvilágítási jelentés, kockázati összefoglalóval',
+        deliveryTime: 'Az adatszoba megnyitásától 5 hét',
+        priceAssumptions: 'Legfeljebb egy telephely; a dokumentumok elektronikusan rendelkezésre állnak.',
       },
     },
   },
