@@ -7,7 +7,7 @@ import { SeoShell } from '@/app/_seo/seo-pages';
 import { MarkdownLite } from '@/components/markdown-lite';
 import { seoAlternates } from '@/lib/seo';
 import { seoProfession } from '@/lib/seo-pages';
-import { AUTHOR_DEFAULT, articleBySlug, articlesFor } from '@/lib/articles';
+import { ARTICLE_AREA_LABEL, AUTHOR_DEFAULT, articleBySlug, articlesFor } from '@/lib/articles';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,10 +52,16 @@ export default async function Page({ params }: Props) {
           Tervezet – validálásra vár. Élesben csak a validálás után jelenik meg.
         </div>
       )}
+      <Link
+        href="/cikkek"
+        className="fixed bottom-5 right-5 z-40 rounded-full bg-[#152324] px-5 py-3 text-sm font-medium text-[#F4F5EF] shadow-lg transition hover:bg-[#1f3334]"
+      >
+        ← Témakörök
+      </Link>
       <article className="mx-auto max-w-[760px] px-4 py-12 md:py-16">
         <p className="text-sm text-muted-foreground">
           <Link href="/cikkek" className="hover:text-gold-text">Cikkek</Link>
-          {prof && <> · <Link href={`/${prof.slug}`} className="hover:text-gold-text">{prof.name}</Link></>}
+          {ARTICLE_AREA_LABEL[a.profession] && <> · <Link href={`/cikkek?temakor=${a.profession}`} className="hover:text-gold-text">{ARTICLE_AREA_LABEL[a.profession]}</Link></>}
         </p>
         <h1 className="mt-3 font-display text-3xl font-semibold leading-tight [hyphens:manual] sm:text-4xl">{a.title}</h1>
         <p className="mt-3 text-sm text-muted-foreground">

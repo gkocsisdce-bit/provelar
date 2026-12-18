@@ -14,7 +14,8 @@ export const metadata = {
 };
 
 // Cikkek témakörönként (Könyvvizsgálat, Adózás, Jogi ügyek, Könyvelés), szűrővel, kereséssel, kártyákon.
-export default function Page() {
+export default async function Page({ searchParams }: { searchParams: Promise<{ temakor?: string }> }) {
+  const { temakor } = await searchParams;
   const all = visibleArticles();
   return (
     <SeoShell>
@@ -32,6 +33,8 @@ export default function Page() {
             <p className="py-12 text-center text-muted-foreground">Hamarosan.</p>
           ) : (
             <ArticleBrowser
+              key={temakor ?? 'osszes'}
+              area={temakor && ARTICLE_AREA_LABEL[temakor] ? temakor : null}
               areas={SEO_PROFESSIONS.map((p) => ({ slug: p.slug, label: ARTICLE_AREA_LABEL[p.slug] ?? p.name }))}
               articles={all.map((a) => ({
                 slug: a.slug,
