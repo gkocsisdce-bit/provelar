@@ -98,3 +98,6 @@ export const ARTICLE_AREA_LABEL: Record<string, string> = {
   ugyved: 'Jogi ügyek',
   konyvelo: 'Könyvelés',
 };
+
+/** A témakörök sorrendje a cikkek oldalán (Gábor, 2026-12-18). */
+export const ARTICLE_AREA_ORDER = ['adotanacsado', 'konyvvizsgalo', 'ugyved', 'konyvelo'];

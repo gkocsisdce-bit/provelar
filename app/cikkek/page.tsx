@@ -1,8 +1,7 @@
 import Link from 'next/link';
 import { SeoShell } from '@/app/_seo/seo-pages';
 import { seoAlternates } from '@/lib/seo';
-import { SEO_PROFESSIONS } from '@/lib/seo-pages';
-import { ARTICLE_AREA_LABEL, visibleArticles } from '@/lib/articles';
+import { ARTICLE_AREA_LABEL, ARTICLE_AREA_ORDER, visibleArticles } from '@/lib/articles';
 import { ArticleBrowser } from './_components/article-browser';
 
 export const dynamic = 'force-dynamic';
@@ -13,7 +12,7 @@ export const metadata = {
   alternates: seoAlternates('/cikkek'),
 };
 
-// Cikkek témakörönként (Könyvvizsgálat, Adózás, Jogi ügyek, Könyvelés), szűrővel, kereséssel, kártyákon.
+// Cikkek témakörönként (Adózás, Könyvvizsgálat, Jogi ügyek, Könyvelés), szűrővel, kereséssel, kártyákon.
 export default async function Page({ searchParams }: { searchParams: Promise<{ temakor?: string }> }) {
   const { temakor } = await searchParams;
   const all = visibleArticles();
@@ -35,7 +34,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
             <ArticleBrowser
               key={temakor ?? 'osszes'}
               area={temakor && ARTICLE_AREA_LABEL[temakor] ? temakor : null}
-              areas={SEO_PROFESSIONS.map((p) => ({ slug: p.slug, label: ARTICLE_AREA_LABEL[p.slug] ?? p.name }))}
+              areas={ARTICLE_AREA_ORDER.map((slug) => ({ slug, label: ARTICLE_AREA_LABEL[slug] }))}
               articles={all.map((a) => ({
                 slug: a.slug,
                 title: a.title,
