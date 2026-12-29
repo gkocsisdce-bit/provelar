@@ -30,7 +30,7 @@ export function AdminDeliveryCaps() {
       <CardHeader><CardTitle className="text-base">Címzettkorlát kérésenként</CardTitle></CardHeader>
       <CardContent className="space-y-3 text-sm">
         <p className="text-muted-foreground">
-          Egy kérés legfeljebb ennyi illeszkedő szolgáltatóhoz jut el. Sorrend: közelség, pontos illeszkedés, forgó elosztás, aktivitás.
+          Egy kérés legfeljebb ennyi illeszkedő szolgáltatóhoz jut el (legfeljebb 12, az ÁSZF szerint). Sorrend: közelség, pontos illeszkedés, forgó elosztás, aktivitás.
           Ha 48 órán belül 3-nál kevesebb ajánlat érkezik, a következő ugyanennyi szolgáltató is megkapja (egyszer).
         </p>
         {caps && (
@@ -38,7 +38,7 @@ export function AdminDeliveryCaps() {
             {CATS.map((c) => (
               <label key={c} className="space-y-1">
                 <span className="block text-xs text-muted-foreground">{CATEGORY_MAP[c] ?? c}</span>
-                <Input type="number" min={1} max={500} value={caps[c] ?? 12} onChange={(e) => setCaps({ ...caps, [c]: parseInt(e.target.value, 10) || 1 })} />
+                <Input type="number" min={1} max={12} value={caps[c] ?? 12} onChange={(e) => setCaps({ ...caps, [c]: parseInt(e.target.value, 10) || 1 })} />
               </label>
             ))}
           </div>

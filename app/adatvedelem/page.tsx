@@ -83,6 +83,21 @@ export default function PrivacyPage() {
             <td>2 év</td>
           </tr>
           <tr>
+            <td>Betekintési napló: ki, mikor és milyen okból (a szolgáltató kérése, az ügyfél bejelentése vagy jogszabályi
+            kötelezettség) nyitott meg egy ajánlatot; a kérés vagy bejelentés szövege</td>
+            <td>annak ellenőrizhetősége, hogy az ajánlatokhoz csak a Függetlenségi szabályzatban meghatározott esetekben
+            férnek hozzá; panaszok kivizsgálása</td>
+            <td>jogos érdek (GDPR 6. cikk (1) f)</td>
+            <td>a hozzáférés lezárásától számított 2 év</td>
+          </tr>
+          <tr>
+            <td>Tiltólista: azok adószáma, adóazonosító jele vagy e-mail-címe, akik a Függetlenségi szabályzat szerint nem
+            lehetnek szolgáltatók (az üzemeltető tulajdonosa, közeli hozzátartozói és a hozzájuk kapcsolódó vállalkozások)</td>
+            <td>a kizárás ellenőrzése a regisztrációnál</td>
+            <td>jogos érdek (GDPR 6. cikk (1) f) – a platform semlegessége</td>
+            <td>amíg a kizárás fennáll</td>
+          </tr>
+          <tr>
             <td>Webszerver-napló (IP-cím, időpont, megnyitott cím, böngésző típusa)</td>
             <td>biztonság, támadások kivédése, hibakeresés</td>
             <td>jogos érdek (GDPR 6. cikk (1) f)</td>

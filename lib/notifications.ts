@@ -165,6 +165,10 @@ export async function processOutbox(limit = 50): Promise<{ sent: number; pending
   await prisma.auditLog.deleteMany({
     where: { createdAt: { lt: new Date(Date.now() - 2 * 365 * 24 * 60 * 60 * 1000) } },
   });
+  // A betekintési napló (függetlenségi szabályzat): a lezárt hozzáférések a lezárástól számított 2 év után törlődnek.
+  await prisma.offerAccess.deleteMany({
+    where: { closedAt: { lt: new Date(Date.now() - 2 * 365 * 24 * 60 * 60 * 1000) } },
+  });
   const [pending, failed] = await Promise.all([
     prisma.emailOutbox.count({ where: { status: 'PENDING' } }),
     prisma.emailOutbox.count({ where: { status: 'FAILED' } }),

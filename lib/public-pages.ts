@@ -5,7 +5,7 @@ export function publicPagesOn(): boolean {
   return process.env.PUBLIC_PAGES === 'on';
 }
 
-const PUBLIC_EXACT = new Set(['/', '/cikkek', '/szakertok', '/aszf', '/adatvedelem', '/impresszum', '/hamarosan', '/leiratkozas']);
+const PUBLIC_EXACT = new Set(['/', '/cikkek', '/szakertok', '/aszf', '/adatvedelem', '/impresszum', '/fuggetlenseg', '/hamarosan', '/leiratkozas']);
 const PUBLIC_PREFIXES = ['/cikkek/', '/konyvelo', '/adotanacsado', '/ugyved', '/konyvvizsgalo', '/_next/'];
 const PUBLIC_API = new Set(['/api/waitlist', '/api/waitlist/unsubscribe', '/api/auth/session', '/api/track/visit']);
 

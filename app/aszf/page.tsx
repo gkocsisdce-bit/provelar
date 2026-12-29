@@ -42,7 +42,8 @@ export default function TermsPage() {
         </li>
         <li>
           A Platform semleges: a Szolgáltatók között nem tesz különbséget, az ajánlatok sorrendje nem fizetett
-          kiemelésen alapul.
+          kiemelésen alapul. A részletes szabályokat a <a href="/fuggetlenseg">Függetlenségi szabályzat</a> tartalmazza,
+          amely jelen ÁSZF része.
         </li>
       </ul>
 
@@ -92,6 +93,12 @@ export default function TermsPage() {
           módosul. Szakterület vagy engedély módosítása esetén a profil újbóli ellenőrzésre kerül.
         </li>
         <li>Az Üzemeltető az engedélyek érvényességét időszakosan újraellenőrizheti.</li>
+        <li>
+          Az Üzemeltető tulajdonosa, annak közeli hozzátartozói, valamint a hozzájuk kapcsolódó vállalkozások nem
+          regisztrálhatnak Szolgáltatóként, és nem tehetnek ajánlatot a Platformon. A kizártakat az Üzemeltető a
+          regisztrációnál tiltólistával ellenőrzi. <mark className="bg-amber-200 px-1 rounded">[kitöltendő: a „közeli hozzátartozó” és a
+          „kapcsolódó vállalkozás” pontos meghatározása – ügyvéd]</mark>
+        </li>
       </ul>
       <h3>5.2. Ajánlattétel</h3>
       <ul>
@@ -101,10 +108,12 @@ export default function TermsPage() {
           csak olyan ajánlatkérésre tehet ajánlatot, amelyet a Platform neki megküldött.
         </li>
         <li>
-          Egy ajánlatkérés legfeljebb a Platform által meghatározott számú illeszkedő Szolgáltatóhoz jut el. Ha ennél többen
+          Egy ajánlatkérés egyszerre legfeljebb 12 illeszkedő Szolgáltatóhoz jut el (ezt a számot az Üzemeltető
+          szakterületenként csökkentheti, de nem emelheti). Ha ennél többen
           illeszkednek, a sorrendet a közelség, a beállítások pontos illeszkedése, a korábbi kiküldések szerinti forgó elosztás és
           az ajánlattételi aktivitás határozza meg; a sorrend díj ellenében nem befolyásolható. Ha az ajánlatkérésre 48 órán belül
-          kevés ajánlat érkezik, a Platform a sorban következő Szolgáltatóknak is megküldheti.
+          háromnál kevesebb ajánlat érkezik, a Platform egy alkalommal a sorban következő, legfeljebb 12 Szolgáltatónak is
+          megküldheti.
         </li>
         <li>
           Az ajánlat tartalmáért (díj, teljesítési feltételek) a Szolgáltató felel. Az ajánlat pénzneme a
@@ -116,13 +125,31 @@ export default function TermsPage() {
           felel.
         </li>
       </ul>
-      <h3>5.3. Szolgáltatók egymás közötti ajánlatkérése</h3>
+      <h3>5.3. Az ajánlatok és az üzenetek láthatósága</h3>
+      <ul>
+        <li>
+          Az ajánlat tartalmát és díját, valamint a Szolgáltató és az Ügyfél között a Platformon váltott üzeneteket csak az
+          az Ügyfél látja, akinek szólnak. Az Üzemeltető munkatársai ezekhez alapértelmezetten nem férnek hozzá.
+        </li>
+        <li>
+          Az Üzemeltető egy ajánlat teljes tartalmát kizárólag a következő esetekben nyithatja meg: (a) ha a Szolgáltató az
+          adott ajánlattal kapcsolatos ügyfélszolgálati kérésében ehhez kifejezetten hozzájárul (a hozzájárulás az ügy
+          lezárásáig szól és bármikor visszavonható); (b) ha a címzett Ügyfél az ajánlatot panasz vagy visszaélés miatt
+          bejelenti; (c) ha erre jogszabály kötelezi.
+        </li>
+        <li>
+          Minden megnyitás naplózásra kerül. A Szolgáltató a megnyitásokat a fiókjában látja, és az első megnyitásról
+          e-mailben is értesítést kap, kivéve, ha ezt jogszabály vagy hatósági döntés tiltja. A naplót az Üzemeltető a
+          hozzáférés lezárásától számított két évig őrzi.
+        </li>
+      </ul>
+      <h3>5.4. Szolgáltatók egymás közötti ajánlatkérése</h3>
       <p>
         A Szolgáltató a Platformon más Szolgáltatótól is kérhet ajánlatot, saját szakterületén kívül is. Ilyenkor a
         kérésben megosztott, harmadik személyre (pl. saját ügyfelére) vonatkozó adatokért és azok jogszerű
         megosztásáért a kérést feladó Szolgáltató felel; csak az ajánlattételhez szükséges mértékű adatot ossza meg.
       </p>
-      <h3>5.4. Díjak, díjmentes időszak</h3>
+      <h3>5.5. Díjak, díjmentes időszak</h3>
       <ul>
         <li>
           Díj szakterületenként: a Szolgáltató egy adott szakterületéért abban a naptári hónapban fizet díjat, amelyben a Platform

@@ -27,7 +27,8 @@ export function parseCaps(raw: string | null | undefined): CapSettings {
     const j = raw ? JSON.parse(raw) : null;
     for (const k of Object.keys(out)) {
       const n = Number(j?.[k]);
-      if (Number.isInteger(n) && n >= 1 && n <= 500) out[k] = n;
+      // Az ÁSZF legfeljebb 12 címzettet ígér (Gábor, 2026-12-29): az admin csökkentheti, de 12 fölé nem emelheti.
+      if (Number.isInteger(n) && n >= 1) out[k] = Math.min(n, DEFAULT_CAP);
     }
   } catch {
     /* alapértékek */
