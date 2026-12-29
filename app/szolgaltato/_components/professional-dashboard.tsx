@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { FileText, Send, Clock, AlertCircle, CheckCircle, ShieldCheck, Search, Briefcase, Plus, Eye, MessageSquare, Pencil, XCircle, RefreshCw } from 'lucide-react';
 import {
@@ -97,7 +97,11 @@ export function ProfessionalDashboard({
   const [offerPriceTax, setOfferPriceTax] = useState('');
   const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [mode, setMode] = useState<'offer' | 'seek'>('offer');
+  // Csempés navigáció (Gábor, 2026-12-29): Ügyféligények · Ajánlataim · Saját kereséseim · Profilom.
+  const [section, setSection] = useState<'requests' | 'offers' | 'seek' | 'profile'>('requests');
+  const [sectionChosen, setSectionChosen] = useState(false);
+  const [mine, setMine] = useState<any[]>([]);
+  const mode: 'offer' | 'seek' = section === 'seek' ? 'seek' : 'offer';
   const [editorOpen, setEditorOpen] = useState(false);
   const [selectedMyOffer, setSelectedMyOffer] = useState<any>(null);
   const [threadReq, setThreadReq] = useState<any>(null);
@@ -142,10 +146,12 @@ export function ProfessionalDashboard({
     Promise.all([
       fetch('/api/professional/profile').then((r) => r.json()),
       fetch('/api/service-requests').then((r) => r.json()),
+      fetch('/api/service-requests?mine=1').then((r) => (r.ok ? r.json() : [])).catch(() => []),
     ])
-      .then(([prof, reqs]) => {
+      .then(([prof, reqs, own]) => {
         setProfile(prof);
         setRequests(Array.isArray(reqs) ? reqs : []);
+        setMine(Array.isArray(own) ? own : []);
         if (prof?.status === 'VALIDATED') fetch('/api/professional/coverage').then((r) => (r.ok ? r.json() : null)).then(setCoverage).catch(() => {});
         if (prof?.status === 'REJECTED') loadMessages();
       })
@@ -203,6 +209,15 @@ export function ProfessionalDashboard({
   useEffect(() => {
     loadAll();
   }, []);
+
+  // Belépéskor az a rész nyílik meg, ahol a legsürgősebb a teendő (amíg a felhasználó maga nem választ).
+  useEffect(() => {
+    if (loading || sectionChosen) return;
+    const hasNew = requests.some((r: any) => !(r?.offers ?? [])[0] && r?.status !== 'EXPIRED' && r?.status !== 'CLOSED');
+    const hasWaiting = requests.some((r: any) => ['SENT', 'READ', 'CONTACTED'].includes((r?.offers ?? [])[0]?.status));
+    const hasMineNew = mine.some((r: any) => (r?.offers ?? []).some((o: any) => o?.status === 'SENT'));
+    setSection(hasNew ? 'requests' : hasWaiting ? 'offers' : hasMineNew ? 'seek' : 'requests');
+  }, [loading, sectionChosen, requests, mine]);
 
   const isJointRequest = (req: any) =>
     (req?.categories ?? []).includes('ACCOUNTANT') && (req?.categories ?? []).includes('TAX_ADVISOR');
@@ -276,12 +291,79 @@ export function ProfessionalDashboard({
     }
   };
 
-  const switchMode = (m: 'offer' | 'seek') => setMode(m);
 
   if (loading) return <div className="text-center py-12 text-muted-foreground">Betöltés...</div>;
 
   const isActive = profile?.status === 'VALIDATED' &&
     (profile?.subscription?.status === 'ACTIVE' || profile?.subscription?.status === 'TRIAL');
+
+  // Profil-teendők (a csempe számához és a Profilom részhez).
+  const todos: { key: string; title: string; text: string; strong?: boolean }[] = (() => {
+    const out: { key: string; title: string; text: string; strong?: boolean }[] = [];
+    if (!profile) return out;
+    const cats = (profile?.categories ?? []).map((c: any) => c.category);
+    const missing = profileExtrasError(extrasFromDb(profile), cats);
+    const exp = profile?.insuranceExpiry ? new Date(profile.insuranceExpiry) : null;
+    const daysLeft = exp ? Math.ceil((exp.getTime() - Date.now()) / 86400000) : null;
+    if (missing) out.push({ key: 'profile', strong: true, title: 'Töltse ki a szakmai profilját', text: `Az ügyfél név nélkül, a szakmai profilja alapján választ ajánlattevőt – enélkül nem adhat ajánlatot. ${missing}` });
+    if (profile?.hasInsurance && daysLeft != null && daysLeft <= 30) out.push({ key: 'ins', strong: true, title: daysLeft <= 0 ? 'Lejárt a felelősségbiztosítása' : `${daysLeft} nap múlva lejár a felelősségbiztosítása`, text: 'Kérjük, a megújítás után frissítse a kötvény adatait.' });
+    if (profile.status === 'VALIDATED' && !profile.reachConfirmedAt) {
+      out.push({
+        key: 'reach',
+        title: 'Ellenőrizze, hogyan vállal munkát',
+        text: `Online kérést országosan ${profile.acceptsOnline !== false ? 'megkap' : 'nem kap'}; személyes kérést ${profile.inPersonRadiusKm > 0 ? (profile.inPersonRadiusKm >= 999 ? 'az ország bármely részéből' : `a székhelyétől ${profile.inPersonRadiusKm} km-ig (légvonal)`) : 'nem kap'}. Állítsa be azt is, mely szakterületeire vár ajánlatkérést.`,
+      });
+    }
+    if (cats.includes('LAWYER') && (profile?.lawyerSubAreas ?? []).length === 0) {
+      out.push({ key: 'lawyer', title: 'Állítsa be, milyen ügyeket vállal', text: 'Most minden ügyvédi kérést megkap. Ha megjelöli a vállalt ügytípusokat (pl. cégalapítás, munkaügyi per), csak az ezekbe eső kérésekről értesítjük.' });
+    }
+    return out;
+  })();
+
+  // A csempék számai.
+  const now = Date.now();
+  const openNew = requests.filter((r: any) => !(r?.offers ?? [])[0] && r?.status !== 'EXPIRED' && r?.status !== 'CLOSED');
+  const dueSoon = openNew.filter((r: any) => {
+    const d = r?.extendedDeadline || r?.deadline;
+    return d && new Date(d).getTime() - now < 24 * 3600 * 1000;
+  }).length;
+  const myOfferList = requests.map((r: any) => (r?.offers ?? [])[0]).filter(Boolean);
+  const waiting = myOfferList.filter((o: any) => ['SENT', 'READ', 'CONTACTED'].includes(o?.status)).length;
+  const won = myOfferList.filter((o: any) => o?.status === 'ACCEPTED').length;
+  const mineOpen = mine.filter((r: any) => r?.status !== 'CLOSED' && r?.status !== 'EXPIRED');
+  const mineNewOffers = mine.reduce((n: number, r: any) => n + (r?.offers ?? []).filter((o: any) => o?.status === 'SENT').length, 0);
+  const tiles: { key: 'requests' | 'offers' | 'seek' | 'profile'; title: string; count: number; summary: string; urgent?: boolean }[] = [
+    {
+      key: 'requests',
+      title: 'Ügyféligények',
+      count: openNew.length,
+      urgent: dueSoon > 0,
+      summary: openNew.length
+        ? `${openNew.length} új kérés${dueSoon ? `, ${dueSoon} 24 órán belül lejár` : ''}`
+        : requests.length ? 'Nincs megválaszolatlan kérés' : regionOpen ? 'Még nincs kérés' : 'Régiója még nem nyílt meg',
+    },
+    {
+      key: 'offers',
+      title: 'Ajánlataim',
+      count: waiting,
+      summary: myOfferList.length
+        ? [waiting ? `${waiting} vár az ügyfél döntésére` : null, won ? `${won} megbízás` : null].filter(Boolean).join(', ') || `${myOfferList.length} lezárt ajánlat`
+        : 'Még nem küldött ajánlatot',
+    },
+    {
+      key: 'seek',
+      title: 'Saját kereséseim',
+      count: mineNewOffers,
+      summary: mineNewOffers ? `${mineNewOffers} új ajánlat érkezett` : mineOpen.length ? `${mineOpen.length} folyamatban lévő keresés` : 'Szakértőt keres? Indítson keresést',
+    },
+    {
+      key: 'profile',
+      title: 'Profilom',
+      count: todos.length,
+      urgent: todos.some((t) => t.strong),
+      summary: todos.length ? `${todos.length} teendő a beállításokban` : 'Minden beállítás kész',
+    },
+  ];
 
   return (
     <FadeIn>
@@ -305,69 +387,32 @@ export function ProfessionalDashboard({
               </button>
             </div>
           </div>
-          <div className="inline-flex w-fit rounded-lg border bg-card p-1 text-sm" role="tablist" aria-label="Mód">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'offer'}
-              onClick={() => switchMode('offer')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${mode === 'offer' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              <Briefcase className="h-4 w-4" /> Ajánlatot adok
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === 'seek'}
-              onClick={() => switchMode('seek')}
-              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${mode === 'seek' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
-            >
-              <Search className="h-4 w-4" /> Szolgáltatót keresek
-            </button>
-          </div>
         </div>
 
         <ProfileEditor profile={profile} open={editorOpen} onOpenChange={setEditorOpen} onSaved={loadAll} />
 
-        {/* Teendők: a hiányzó beállítások egy sávban; ha minden kész, nem jelenik meg. */}
-        {(() => {
-          const cats = (profile?.categories ?? []).map((c: any) => c.category);
-          const missing = profileExtrasError(extrasFromDb(profile), cats);
-          const exp = profile?.insuranceExpiry ? new Date(profile.insuranceExpiry) : null;
-          const daysLeft = exp ? Math.ceil((exp.getTime() - Date.now()) / 86400000) : null;
-          const insWarn = profile?.hasInsurance && daysLeft != null && daysLeft <= 30;
-          const items: { key: string; title: string; text: string; strong?: boolean }[] = [];
-          if (missing) items.push({ key: 'profile', strong: true, title: 'Töltse ki a szakmai profilját', text: `Az ügyfél név nélkül, a szakmai profilja alapján választ ajánlattevőt – enélkül nem adhat ajánlatot. ${missing}` });
-          if (insWarn) items.push({ key: 'ins', strong: true, title: daysLeft! <= 0 ? 'Lejárt a felelősségbiztosítása' : `${daysLeft} nap múlva lejár a felelősségbiztosítása`, text: 'Kérjük, a megújítás után frissítse a kötvény adatait.' });
-          if (profile && profile.status === 'VALIDATED' && !profile.reachConfirmedAt) {
-            items.push({
-              key: 'reach',
-              title: 'Ellenőrizze, hogyan vállal munkát',
-              text: `Online kérést országosan ${profile.acceptsOnline !== false ? 'megkap' : 'nem kap'}; személyes kérést ${profile.inPersonRadiusKm > 0 ? (profile.inPersonRadiusKm >= 999 ? 'az ország bármely részéből' : `a székhelyétől ${profile.inPersonRadiusKm} km-ig (légvonal)`) : 'nem kap'}. Állítsa be azt is, mely szakterületeire vár ajánlatkérést.`,
-            });
-          }
-          if (cats.includes('LAWYER') && (profile?.lawyerSubAreas ?? []).length === 0) {
-            items.push({ key: 'lawyer', title: 'Állítsa be, milyen ügyeket vállal', text: 'Most minden ügyvédi kérést megkap. Ha megjelöli a vállalt ügytípusokat (pl. cégalapítás, munkaügyi per), csak az ezekbe eső kérésekről értesítjük.' });
-          }
-          if (!items.length) return null;
-          const strong = items.some((i) => i.strong);
-          return (
-            <div className={`rounded border p-4 text-sm ${strong ? 'border-gold/60 bg-gold/10' : 'border-amber-300 bg-amber-50'}`}>
-              <p className="font-semibold">{items.length === 1 ? 'Egy teendő a pontosabb megkeresésekhez' : `${items.length} teendő a pontosabb megkeresésekhez`}</p>
-              <ul className="mt-2 divide-y divide-border/60">
-                {items.map((i) => (
-                  <li key={i.key} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                      <p className="font-medium">{i.title}</p>
-                      <p className="text-muted-foreground">{i.text}</p>
-                    </div>
-                    <Button size="sm" variant={i.strong ? 'default' : 'outline'} className="shrink-0" onClick={() => setEditorOpen(true)}>Beállítom</Button>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          );
-        })()}
+        {/* Csempék: mindegyiken látszik, hány és milyen teendő van alatta; kattintásra az a rész nyílik meg. */}
+        <nav aria-label="Vezérlőpult részei" className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
+          {tiles.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              aria-pressed={section === t.key}
+              onClick={() => { setSection(t.key); setSectionChosen(true); }}
+              className={`flex min-h-[76px] flex-col items-start justify-between rounded-lg border p-3 text-left transition-colors ${
+                section === t.key ? 'border-primary bg-primary/5 ring-1 ring-primary' : 'bg-card hover:border-primary/40'
+              }`}
+            >
+              <span className="flex w-full items-center justify-between gap-2">
+                <span className="text-sm font-semibold leading-tight">{t.title}</span>
+                {t.count > 0 && (
+                  <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-semibold ${t.urgent ? 'bg-gold text-gold-foreground' : 'bg-primary text-primary-foreground'}`}>{t.count}</span>
+                )}
+              </span>
+              <span className={`mt-1 text-[13px] leading-snug ${t.urgent ? 'font-medium text-foreground' : 'text-muted-foreground'}`}>{t.summary}</span>
+            </button>
+          ))}
+        </nav>
 
         {/* Amíg nem kapott kérést: az indulás magyarázata nyitva, és a kollégaajánló a fő teendő (régió még zárva). */}
         {mode === 'offer' && profile?.status === 'VALIDATED' && requests.length === 0 && launchNotice && (
@@ -500,12 +545,8 @@ export function ProfessionalDashboard({
           </Card>
         )}
 
-        {mode === 'offer' && (
-        <Tabs defaultValue="requests">
-          <TabsList>
-            <TabsTrigger value="requests">Ügyféligények</TabsTrigger>
-            <TabsTrigger value="offers">Ajánlataim</TabsTrigger>
-          </TabsList>
+        {(section === 'requests' || section === 'offers') && (
+        <Tabs value={section} onValueChange={(v) => setSection(v as any)}>
 
           <TabsContent value="requests" className="mt-4">
             {requests.length === 0 ? (
@@ -751,8 +792,35 @@ export function ProfessionalDashboard({
         </Tabs>
         )}
 
+        {/* Profilom: teendők, számok, engedélyek */}
+        {section === 'profile' && (
+          <div className="space-y-4">
+            {todos.length > 0 ? (
+              <div className={`rounded border p-4 text-sm ${todos.some((i) => i.strong) ? 'border-gold/60 bg-gold/10' : 'border-amber-300 bg-amber-50'}`}>
+                <p className="font-semibold">{todos.length === 1 ? 'Egy teendő a pontosabb megkeresésekhez' : `${todos.length} teendő a pontosabb megkeresésekhez`}</p>
+                <ul className="mt-2 divide-y divide-border/60">
+                  {todos.map((i) => (
+                    <li key={i.key} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
+                      <div>
+                        <p className="font-medium">{i.title}</p>
+                        <p className="text-muted-foreground">{i.text}</p>
+                      </div>
+                      <Button size="sm" variant={i.strong ? 'default' : 'outline'} className="shrink-0" onClick={() => setEditorOpen(true)}>Beállítom</Button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2 rounded border bg-card p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
+                <p>Minden beállítás kész. Ha változik a működési köre, itt módosíthatja.</p>
+                <Button size="sm" variant="outline" onClick={() => setEditorOpen(true)}><Pencil className="mr-1 h-4 w-4" /> Profil szerkesztése</Button>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Számok: ebben a hónapban + az elmúlt 30 nap (a bontás lenyitható) */}
-        {mode === 'offer' && profile?.status === 'VALIDATED' && (
+        {section === 'profile' && profile?.status === 'VALIDATED' && (
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="rounded border bg-card p-4 text-sm">
               <p className="font-semibold">Ebben a hónapban</p>
@@ -798,7 +866,7 @@ export function ProfessionalDashboard({
         )}
 
         {/* Engedélyek és felelős személyek – alapból összecsukva, hogy telefonon ne tolja le az ügyféligényeket */}
-        {mode === 'offer' && (profile?.licenses ?? []).length > 0 && (
+        {section === 'profile' && (profile?.licenses ?? []).length > 0 && (
           <Card>
             <details className="group">
               <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-4 sm:p-6">
