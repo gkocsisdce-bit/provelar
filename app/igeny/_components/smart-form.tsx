@@ -433,6 +433,29 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
     return (
       <div className="space-y-5">
         <Label className="text-base font-semibold">Ellenőrzés beküldés előtt</Label>
+        {/* Gyors ajánlatkérésnél beküldés előtt felkínáljuk a részletes kérdéseket (Gábor, 2026-12-29). */}
+        {form.formMode === 'quick' && (
+          <div className="rounded-lg border border-gold/60 bg-gold/10 p-4 text-sm">
+            <p>
+              Ha válaszol még néhány kérdésre (kb. 3 perc), pontosabb ajánlatokat kap, kevesebb visszakérdezéssel, és hamarabb megtalálja a
+              megfelelő szakembert. A már megadott válaszai megmaradnak.
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => {
+                  update('formMode', 'full');
+                  const i = stepKeys.indexOf('category');
+                  setStep(i >= 0 ? i + 2 : 1);
+                }}
+              >
+                Kiegészítem
+              </Button>
+              <span className="self-center text-muted-foreground">vagy küldje be így, a lenti gombbal.</span>
+            </div>
+          </div>
+        )}
         <p className="text-sm text-muted-foreground">
           Pontosan így látják kérését a szakemberek. {groups.length > 1 ? 'Minden szakterület csak a neki szóló adatokat kapja meg.' : ''} Ha valamit módosítana, a „Módosítás” gombbal visszaléphet.
         </p>
@@ -921,7 +944,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 { id: 'quick', label: 'Gyors ajánlatkérés', time: 'kb. 3 perc', desc: 'Csak az ajánlathoz szükséges kérdések. A szakemberek ebből is tudnak árajánlatot adni.' },
-                { id: 'full', label: 'Részletes ajánlatkérés', time: 'kb. 6 perc', desc: 'Néhány további kérdés is: pontosabb, személyre szabottabb ajánlatot kap.' },
+                { id: 'full', label: 'Részletes ajánlatkérés', time: 'kb. 6 perc', desc: 'Néhány további kérdés: pontosabb ajánlatokat kap, kevesebb visszakérdezéssel, így hamarabb megtalálja a megfelelő szakembert.' },
               ].map((m) => (
                 <div
                   key={m.id}
