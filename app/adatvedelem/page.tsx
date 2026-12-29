@@ -83,6 +83,12 @@ export default function PrivacyPage() {
             <td>2 év</td>
           </tr>
           <tr>
+            <td>Kollégameghívó: a meghívott kolléga e-mail-címe (ha a szakember megadja), a meghívó ideje és állapota (megnyitotta, regisztrált)</td>
+            <td>az ajánlás nyomon követése és a kedvezmény jóváírása a meghívó szakembernek</td>
+            <td>jogos érdek (GDPR 6. cikk (1) f); a meghívót a szakember a saját levelezőjéből küldi, a portál a kollégának nem ír</td>
+            <td>14 nap, utána az e-mail-cím törlődik</td>
+          </tr>
+          <tr>
             <td>Betekintési napló: ki, mikor és milyen okból (a szolgáltató kérése, az ügyfél bejelentése vagy jogszabályi
             kötelezettség) nyitott meg egy ajánlatot; a kérés vagy bejelentés szövege</td>
             <td>annak ellenőrizhetősége, hogy az ajánlatokhoz csak a Függetlenségi szabályzatban meghatározott esetekben
