@@ -30,15 +30,23 @@ export default async function ProfessionalPage() {
       select: { acceptsOnline: true, inPersonRadiusKm: true, city: true },
     }),
   ]);
+  const covered = prof ? countiesCoveredBy(prof) : undefined;
+  const regionOpen = !covered || covered.some((c) => launch.openCounties.includes(c));
   return (
     <div className="flex min-h-screen flex-col">
       <Header />
       <main className="flex-1 py-8">
         <div className="mx-auto max-w-[1200px] px-4">
-          <PortalStatus openCount={activeCountyCount(launch)} allCount={ALL_COUNTIES.length} className="mb-4" />
-          <ProviderLaunchNotice openCounties={launch.openCounties} covered={prof ? countiesCoveredBy(prof) : undefined} allCount={ALL_COUNTIES.length} />
-          <ProfessionalDashboard />
-          <ReferralCard />
+          <ProfessionalDashboard
+            regionOpen={regionOpen}
+            launchNotice={
+              launch.openCounties.length >= ALL_COUNTIES.length ? undefined : <div>
+                <PortalStatus openCount={activeCountyCount(launch)} allCount={ALL_COUNTIES.length} className="mb-3" />
+                <ProviderLaunchNotice openCounties={launch.openCounties} covered={covered} allCount={ALL_COUNTIES.length} />
+              </div>
+            }
+            referral={<ReferralCard />}
+          />
           {/* A „Megtalál a Provelaron” jelvény kártyája (components/badge-card.tsx) Gábor kérésére rejtve, 2026-12-15. */}
         </div>
       </main>

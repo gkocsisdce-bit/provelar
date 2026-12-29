@@ -1,7 +1,7 @@
 'use client';
 
 import { OfferPreview } from '@/components/offer-preview';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -74,7 +74,18 @@ function clientLabel(req: any): string {
   return req?.entityType === 'ORG' ? 'Vállalkozás' : req?.entityType === 'INDIVIDUAL' ? 'Magánszemély' : 'Ügyfél';
 }
 
-export function ProfessionalDashboard() {
+export function ProfessionalDashboard({
+  launchNotice,
+  referral,
+  regionOpen = true,
+}: {
+  /** „Így jutnak el Önhöz az első megkeresések” + az indulás állapota (szerveroldalon számolva). */
+  launchNotice?: ReactNode;
+  /** Kollégaajánló kártya. */
+  referral?: ReactNode;
+  /** Megnyílt-e már legalább egy megye a szolgáltató működési területén. */
+  regionOpen?: boolean;
+} = {}) {
   const [profile, setProfile] = useState<any>(null);
   const [requests, setRequests] = useState<any[]>([]);
   const [selectedRequest, setSelectedRequest] = useState<any>(null);
@@ -275,225 +286,99 @@ export function ProfessionalDashboard() {
   return (
     <FadeIn>
       <div className="space-y-6">
-        <div>
-          <h1 className="font-display text-2xl font-bold tracking-tight">Szolgáltatói vezérlőpult</h1>
-          <p className="text-muted-foreground">Kezelje profilját és ajánlatait</p>
-        </div>
-
-        {/* Mód-kapcsoló */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => switchMode('offer')}
-            className={`flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-all ${
-              mode === 'offer' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
-            }`}
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-background text-primary shadow-sm">
-              <Briefcase className="h-5 w-5" />
+        {/* Fejléc: cím, mód-váltó, kompakt állapotsáv (Gábor, 2026-12-29: feladatközpontú vezérlőpult) */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h1 className="font-display text-2xl font-bold tracking-tight">Szolgáltatói vezérlőpult</h1>
+            <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+              <span className="font-medium text-foreground">{profile?.user?.name}</span>
+              <Badge variant={profile?.status === 'VALIDATED' ? 'default' : 'secondary'}>
+                {PROF_STATUS_LABELS[profile?.status] ?? profile?.status}
+              </Badge>
+              {profile?.subscription && (
+                <Badge variant={profile?.subscription?.status === 'ACTIVE' || profile?.subscription?.status === 'TRIAL' ? 'outline' : 'destructive'}>
+                  {profile?.subscription?.status === 'TRIAL' ? (profile?.subscription?.trialStartedAt || profile?.subscription?.trialEnd ? 'Ingyenes időszak' : 'Ingyenes időszak: az első megkereséssel indul') : profile?.subscription?.status === 'ACTIVE' ? 'Előfizetés aktív' : 'Előfizetés lejárt'}
+                </Badge>
+              )}
+              <button type="button" onClick={() => setEditorOpen(true)} className="inline-flex items-center gap-1 text-primary hover:underline">
+                <Pencil className="h-3.5 w-3.5" /> Profil szerkesztése
+              </button>
             </div>
-            <div>
-              <p className="font-semibold">Ajánlatot adok</p>
-              <p className="text-xs text-muted-foreground">Ügyféligények és ajánlataim</p>
-            </div>
-          </button>
-          <button
-            type="button"
-            onClick={() => switchMode('seek')}
-            className={`flex items-center gap-3 rounded-lg border-2 p-4 text-left transition-all ${
-              mode === 'seek' ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
-            }`}
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-background text-gold-text">
-              <Search className="h-5 w-5" />
-            </div>
-            <div>
-              <p className="font-semibold">Szolgáltatót keresek</p>
-              <p className="text-xs text-muted-foreground">Saját kereséseim és a kapott ajánlatok</p>
-            </div>
-          </button>
-        </div>
-
-        {/* Status card */}
-        <Card>
-          <CardContent className="pt-4 sm:pt-6">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <ShieldCheck className="h-8 w-8 text-primary" />
-                <div>
-                  <p className="font-medium">{profile?.user?.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    Státusz: <Badge variant={profile?.status === 'VALIDATED' ? 'default' : 'secondary'}>
-                      {PROF_STATUS_LABELS[profile?.status] ?? profile?.status}
-                    </Badge>
-                  </p>
-                </div>
-              </div>
-              <div className="flex flex-wrap items-center gap-4">
-                {profile?.subscription && (
-                  <div className="text-right">
-                    <p className="text-sm text-muted-foreground">Előfizetés</p>
-                    <Badge variant={profile?.subscription?.status === 'ACTIVE' || profile?.subscription?.status === 'TRIAL' ? 'default' : 'destructive'}>
-                      {profile?.subscription?.status === 'TRIAL' ? (profile?.subscription?.trialStartedAt || profile?.subscription?.trialEnd ? 'Ingyenes időszak' : 'Ingyenes időszak: az első megkereséssel indul') : profile?.subscription?.status === 'ACTIVE' ? 'Aktív' : 'Lejárt'}
-                    </Badge>
-                  </div>
-                )}
-                <Button variant="outline" size="sm" onClick={() => setEditorOpen(true)}>
-                  <Pencil className="mr-1 h-4 w-4" /> Profil szerkesztése
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* E havi díjtételek: csak az a szakterület, amelyre ebben a hónapban kérés érkezett (lib/pricing). */}
-        {profile?.status === 'VALIDATED' && (
-          <div className="rounded border bg-card p-4 text-sm">
-            <p className="font-semibold">Ebben a hónapban</p>
-            {(profile?.monthlyCharges ?? []).length === 0 ? (
-              <p className="mt-1 text-muted-foreground">Még nem kapott ajánlatkérést, ezért ebben a hónapban nem fizet díjat.</p>
-            ) : (
-              <ul className="mt-1 space-y-0.5 text-muted-foreground">
-                {(profile.monthlyCharges as any[]).map((c) => (
-                  <li key={c.category}>
-                    {CATEGORY_MAP[c.category] ?? c.category}: kapott ajánlatkérést –{' '}
-                    {c.status === 'FREE' ? (c.freeReason === 'CREDIT' ? 'jóváírt díjmentes hónap, nem fizet' : 'díjmentes időszak, nem fizet') : `${priceText(c.priceNet)}${c.freeReason === 'HALF' ? ' (50% kedvezmény ajánlásért)' : ''}${c.status === 'PAID' ? ', kifizetve' : ''}`}
-                  </li>
-                ))}
-              </ul>
-            )}
-            <p className="mt-1 text-xs text-muted-foreground">Díjat szakterületenként csak abban a hónapban fizet, amelyben arra a szakterületre ajánlatkérést kapott.</p>
           </div>
-        )}
-
-        {/* Lefedettségjelző: mennyi kérés érkezett a környékéről, ebből mennyi jutott el hozzá, és ami nem, az miért. */}
-        {coverage && (
-          <div className="rounded border bg-card p-4 text-sm">
-            <p className="font-semibold">Az elmúlt {coverage.days} napban</p>
-            <p className="mt-1 text-muted-foreground">
-              Az Ön szakterületein <strong className="text-foreground">{coverage.nearby}</strong> kérés érkezett, amely online volt, vagy személyes
-              {coverage.nearKm ? ` a székhelyétől legfeljebb ${coverage.nearKm} km-re` : ' bárhonnan az országból'}. Ebből{' '}
-              <strong className="text-foreground">{coverage.received}</strong> jutott el Önhöz.
-            </p>
-            {(coverage.missed ?? []).length > 0 && (
-              <ul className="mt-1 space-y-0.5 text-muted-foreground">
-                {coverage.missed.map((m: any) => (
-                  <li key={m.reason}>{m.count} kérés nem jutott el Önhöz: {m.label}.</li>
-                ))}
-              </ul>
-            )}
-            <button type="button" onClick={() => setEditorOpen(true)} className="mt-2 text-sm text-primary underline">Beállítások módosítása</button>
+          <div className="inline-flex w-fit rounded-lg border bg-card p-1 text-sm" role="tablist" aria-label="Mód">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'offer'}
+              onClick={() => switchMode('offer')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${mode === 'offer' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              <Briefcase className="h-4 w-4" /> Ajánlatot adok
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === 'seek'}
+              onClick={() => switchMode('seek')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 transition-colors ${mode === 'seek' ? 'bg-primary text-primary-foreground' : 'text-muted-foreground hover:text-foreground'}`}
+            >
+              <Search className="h-4 w-4" /> Szolgáltatót keresek
+            </button>
           </div>
-        )}
-
-        {/* Engedélyek és felelős személyek – alapból összecsukva, hogy telefonon ne tolja le az ügyféligényeket */}
-        {(profile?.licenses ?? []).length > 0 && (
-          <Card>
-            <details className="group">
-              <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-4 sm:p-6">
-                <div className="min-w-0">
-                  <p className="flex items-center gap-2 font-semibold">
-                    <ShieldCheck className="h-4 w-4 shrink-0 text-primary" /> Engedélyeim és felelős személyek
-                  </p>
-                  <p className="mt-1 text-sm text-muted-foreground break-words">
-                    {[...(profile?.licenses ?? [])]
-                      .sort((a: any, b: any) => (b?.isPrimary ? 1 : 0) - (a?.isPrimary ? 1 : 0))
-                      .map((lic: any) => LICENSE_LABELS[lic?.licenseType] ?? lic?.licenseType)
-                      .join(', ')}
-                  </p>
-                </div>
-                <span className="mt-0.5 shrink-0 text-sm text-primary group-open:hidden">Részletek ▾</span>
-                <span className="mt-0.5 hidden shrink-0 text-sm text-primary group-open:inline">Bezárás ▴</span>
-              </summary>
-              <CardContent className="pt-0">
-                <p className="mb-3 text-sm text-muted-foreground">
-                  A regisztráció során megadott tevékenységi engedélyek, nyilvántartási számok és az egyes engedélyekhez megadott felelős személyek. Módosításhoz használja a „Profil szerkesztése” gombot.
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {[...(profile?.licenses ?? [])]
-                    .sort((a: any, b: any) => (b?.isPrimary ? 1 : 0) - (a?.isPrimary ? 1 : 0))
-                    .map((lic: any) => (
-                      <div key={lic?.id} className="rounded-lg border bg-muted/30 p-3">
-                        <div className="flex items-center justify-between gap-2">
-                          <p className="font-medium text-sm">{LICENSE_LABELS[lic?.licenseType] ?? lic?.licenseType}</p>
-                          {lic?.isPrimary && <Badge variant="secondary">Elsődleges</Badge>}
-                        </div>
-                        <dl className="mt-2 space-y-1 text-sm">
-                          <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
-                            <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Nyilvántartási szám:</dt>
-                            <dd className="font-medium">{lic?.licenseNumber || '—'}</dd>
-                          </div>
-                          <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
-                            <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Felelős személy:</dt>
-                            <dd className="font-medium">{lic?.responsiblePerson || '—'}</dd>
-                          </div>
-                        </dl>
-                      </div>
-                    ))}
-                </div>
-              </CardContent>
-            </details>
-          </Card>
-        )}
+        </div>
 
         <ProfileEditor profile={profile} open={editorOpen} onOpenChange={setEditorOpen} onSaved={loadAll} />
 
-        {/* Hiányos szakmai profil vagy lejárt/lejáró biztosítás */}
+        {/* Teendők: a hiányzó beállítások egy sávban; ha minden kész, nem jelenik meg. */}
         {(() => {
           const cats = (profile?.categories ?? []).map((c: any) => c.category);
           const missing = profileExtrasError(extrasFromDb(profile), cats);
           const exp = profile?.insuranceExpiry ? new Date(profile.insuranceExpiry) : null;
           const daysLeft = exp ? Math.ceil((exp.getTime() - Date.now()) / 86400000) : null;
           const insWarn = profile?.hasInsurance && daysLeft != null && daysLeft <= 30;
-          if (!missing && !insWarn) return null;
+          const items: { key: string; title: string; text: string; strong?: boolean }[] = [];
+          if (missing) items.push({ key: 'profile', strong: true, title: 'Töltse ki a szakmai profilját', text: `Az ügyfél név nélkül, a szakmai profilja alapján választ ajánlattevőt – enélkül nem adhat ajánlatot. ${missing}` });
+          if (insWarn) items.push({ key: 'ins', strong: true, title: daysLeft! <= 0 ? 'Lejárt a felelősségbiztosítása' : `${daysLeft} nap múlva lejár a felelősségbiztosítása`, text: 'Kérjük, a megújítás után frissítse a kötvény adatait.' });
+          if (profile && profile.status === 'VALIDATED' && !profile.reachConfirmedAt) {
+            items.push({
+              key: 'reach',
+              title: 'Ellenőrizze, hogyan vállal munkát',
+              text: `Online kérést országosan ${profile.acceptsOnline !== false ? 'megkap' : 'nem kap'}; személyes kérést ${profile.inPersonRadiusKm > 0 ? (profile.inPersonRadiusKm >= 999 ? 'az ország bármely részéből' : `a székhelyétől ${profile.inPersonRadiusKm} km-ig (légvonal)`) : 'nem kap'}. Állítsa be azt is, mely szakterületeire vár ajánlatkérést.`,
+            });
+          }
+          if (cats.includes('LAWYER') && (profile?.lawyerSubAreas ?? []).length === 0) {
+            items.push({ key: 'lawyer', title: 'Állítsa be, milyen ügyeket vállal', text: 'Most minden ügyvédi kérést megkap. Ha megjelöli a vállalt ügytípusokat (pl. cégalapítás, munkaügyi per), csak az ezekbe eső kérésekről értesítjük.' });
+          }
+          if (!items.length) return null;
+          const strong = items.some((i) => i.strong);
           return (
-            <div className="flex flex-col gap-3 rounded border border-gold/60 bg-gold/10 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-semibold">
-                  {missing ? 'Töltse ki a szakmai profilját' : daysLeft! <= 0 ? 'Lejárt a felelősségbiztosítása' : `${daysLeft} nap múlva lejár a felelősségbiztosítása`}
-                </p>
-                <p className="mt-1 text-muted-foreground">
-                  {missing
-                    ? `Az ügyfél név nélkül, a szakmai profilja alapján választ ajánlattevőt – enélkül nem adhat ajánlatot. ${missing}`
-                    : 'Kérjük, a megújítás után frissítse a kötvény adatait.'}
-                </p>
-              </div>
-              <Button size="sm" onClick={() => setEditorOpen(true)}>Profil szerkesztése</Button>
+            <div className={`rounded border p-4 text-sm ${strong ? 'border-gold/60 bg-gold/10' : 'border-amber-300 bg-amber-50'}`}>
+              <p className="font-semibold">{items.length === 1 ? 'Egy teendő a pontosabb megkeresésekhez' : `${items.length} teendő a pontosabb megkeresésekhez`}</p>
+              <ul className="mt-2 divide-y divide-border/60">
+                {items.map((i) => (
+                  <li key={i.key} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
+                    <div>
+                      <p className="font-medium">{i.title}</p>
+                      <p className="text-muted-foreground">{i.text}</p>
+                    </div>
+                    <Button size="sm" variant={i.strong ? 'default' : 'outline'} className="shrink-0" onClick={() => setEditorOpen(true)}>Beállítom</Button>
+                  </li>
+                ))}
+              </ul>
             </div>
           );
         })()}
 
-        {/* Elérés: a régi működési terület helyett online / személyes (km) beállítás; amíg nem erősítette meg, jelezzük. */}
-        {profile && profile.status === 'VALIDATED' && !profile.reachConfirmedAt && (
-          <div className="flex flex-col gap-3 rounded border border-amber-300 bg-amber-50 p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-semibold">Ellenőrizze, hogyan vállal munkát</p>
-              <p className="mt-1 text-muted-foreground">
-                Online kérést országosan {profile.acceptsOnline !== false ? 'megkap' : 'nem kap'}; személyes kérést{' '}
-                {profile.inPersonRadiusKm > 0 ? (profile.inPersonRadiusKm >= 999 ? 'az ország bármely részéből' : `a székhelyétől ${profile.inPersonRadiusKm} km-ig (légvonal)`) : 'nem kap'}.
-                Állítsa be azt is, mely szakterületeire vár ajánlatkérést.
-              </p>
-            </div>
-            <Button size="sm" variant="outline" onClick={() => setEditorOpen(true)}>Beállítom</Button>
+        {/* Amíg nem kapott kérést: az indulás magyarázata nyitva, és a kollégaajánló a fő teendő (régió még zárva). */}
+        {mode === 'offer' && profile?.status === 'VALIDATED' && requests.length === 0 && launchNotice && (
+          <LaunchSection defaultOpen>{launchNotice}</LaunchSection>
+        )}
+        {mode === 'offer' && profile?.status === 'VALIDATED' && requests.length === 0 && !regionOpen && referral && (
+          <div className="space-y-2">
+            <p className="font-semibold">Hívja meg kollégáit: minél többen csatlakoznak, annál hamarabb megnyílik a régiója.</p>
+            {referral}
           </div>
         )}
-
-        {/* Ügyvéd: még nem állította be, milyen ügytípusokat vállal (ekkor minden ügyvédi kérést megkap). */}
-        {(() => {
-          const cats = (profile?.categories ?? []).map((c: any) => c.category);
-          if (!cats.includes('LAWYER') || (profile?.lawyerSubAreas ?? []).length > 0) return null;
-          return (
-            <div className="flex flex-col gap-3 rounded border border-border bg-card p-4 text-sm sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="font-semibold">Állítsa be, milyen ügyeket vállal</p>
-                <p className="mt-1 text-muted-foreground">
-                  Most minden ügyvédi kérést megkap. Ha megjelöli a vállalt ügytípusokat (pl. cégalapítás, munkaügyi per), csak az ezekbe eső kérésekről értesítjük.
-                </p>
-              </div>
-              <Button size="sm" variant="outline" onClick={() => setEditorOpen(true)}>Beállítom</Button>
-            </div>
-          );
-        })()}
 
         {/* Elutasítás kezelése: indok + teendők + kommunikáció */}
         {profile?.status === 'REJECTED' && (
@@ -627,8 +512,10 @@ export function ProfessionalDashboard() {
               <Card>
                 <CardContent className="py-12 text-center">
                   <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                  <p className="text-lg font-medium">Nincs elérhető igény</p>
-                  <p className="text-muted-foreground">Ha új igény érkezik, értesítjük emailben.</p>
+                  <p className="text-lg font-medium">{regionOpen ? 'Nincs elérhető igény' : 'Régiója még nem nyílt meg'}</p>
+                  <p className="text-muted-foreground">
+                    {regionOpen ? 'Ha új igény érkezik, értesítjük emailben.' : 'Amint megnyílik, e-mailben értesítjük, és itt jelennek meg az ügyféligények.'}
+                  </p>
                 </CardContent>
               </Card>
             ) : (
@@ -864,6 +751,119 @@ export function ProfessionalDashboard() {
         </Tabs>
         )}
 
+        {/* Számok: ebben a hónapban + az elmúlt 30 nap (a bontás lenyitható) */}
+        {mode === 'offer' && profile?.status === 'VALIDATED' && (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="rounded border bg-card p-4 text-sm">
+              <p className="font-semibold">Ebben a hónapban</p>
+              {(profile?.monthlyCharges ?? []).length === 0 ? (
+                <p className="mt-1 text-muted-foreground">Még nem kapott ajánlatkérést, ezért ebben a hónapban nem fizet díjat.</p>
+              ) : (
+                <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                  {(profile.monthlyCharges as any[]).map((c) => (
+                    <li key={c.category}>
+                      {CATEGORY_MAP[c.category] ?? c.category}: kapott ajánlatkérést –{' '}
+                      {c.status === 'FREE' ? (c.freeReason === 'CREDIT' ? 'jóváírt díjmentes hónap, nem fizet' : 'díjmentes időszak, nem fizet') : `${priceText(c.priceNet)}${c.freeReason === 'HALF' ? ' (50% kedvezmény ajánlásért)' : ''}${c.status === 'PAID' ? ', kifizetve' : ''}`}
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <p className="mt-1 text-xs text-muted-foreground">Díjat szakterületenként csak abban a hónapban fizet, amelyben arra a szakterületre ajánlatkérést kapott.</p>
+            </div>
+            {coverage && (
+              <div className="rounded border bg-card p-4 text-sm">
+                <p className="font-semibold">Az elmúlt {coverage.days} napban</p>
+                <p className="mt-1">
+                  <strong className="text-lg">{coverage.received}</strong> kérés jutott el Önhöz
+                  <span className="text-muted-foreground">
+                    {' '}· a szakterületein {coverage.nearby} kérés érkezett (online, vagy személyes{coverage.nearKm ? ` legfeljebb ${coverage.nearKm} km-re` : ' bárhonnan'})
+                  </span>
+                </p>
+                {(coverage.missed ?? []).length > 0 && (
+                  <details className="mt-1 group">
+                    <summary className="cursor-pointer list-none text-primary hover:underline">
+                      <span className="inline-block transition-transform group-open:rotate-90">▸</span> Miért nem több?
+                    </summary>
+                    <ul className="mt-1 space-y-0.5 text-muted-foreground">
+                      {coverage.missed.map((m: any) => (
+                        <li key={m.reason}>{m.count} kérés nem jutott el Önhöz: {m.label}.</li>
+                      ))}
+                    </ul>
+                    <button type="button" onClick={() => setEditorOpen(true)} className="mt-1 text-primary underline">Beállítások módosítása</button>
+                  </details>
+                )}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Engedélyek és felelős személyek – alapból összecsukva, hogy telefonon ne tolja le az ügyféligényeket */}
+        {mode === 'offer' && (profile?.licenses ?? []).length > 0 && (
+          <Card>
+            <details className="group">
+              <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-4 sm:p-6">
+                <div className="min-w-0">
+                  <p className="flex items-center gap-2 font-semibold">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-primary" /> Engedélyeim és felelős személyek
+                  </p>
+                  <p className="mt-1 text-sm text-muted-foreground break-words">
+                    {[...(profile?.licenses ?? [])]
+                      .sort((a: any, b: any) => (b?.isPrimary ? 1 : 0) - (a?.isPrimary ? 1 : 0))
+                      .map((lic: any) => LICENSE_LABELS[lic?.licenseType] ?? lic?.licenseType)
+                      .join(', ')}
+                  </p>
+                </div>
+                <span className="mt-0.5 shrink-0 text-sm text-primary group-open:hidden">Részletek ▾</span>
+                <span className="mt-0.5 hidden shrink-0 text-sm text-primary group-open:inline">Bezárás ▴</span>
+              </summary>
+              <CardContent className="pt-0">
+                <p className="mb-3 text-sm text-muted-foreground">
+                  A regisztráció során megadott tevékenységi engedélyek, nyilvántartási számok és az egyes engedélyekhez megadott felelős személyek. Módosításhoz használja a „Profil szerkesztése” gombot.
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {[...(profile?.licenses ?? [])]
+                    .sort((a: any, b: any) => (b?.isPrimary ? 1 : 0) - (a?.isPrimary ? 1 : 0))
+                    .map((lic: any) => (
+                      <div key={lic?.id} className="rounded-lg border bg-muted/30 p-3">
+                        <div className="flex items-center justify-between gap-2">
+                          <p className="font-medium text-sm">{LICENSE_LABELS[lic?.licenseType] ?? lic?.licenseType}</p>
+                          {lic?.isPrimary && <Badge variant="secondary">Elsődleges</Badge>}
+                        </div>
+                        <dl className="mt-2 space-y-1 text-sm">
+                          <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
+                            <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Nyilvántartási szám:</dt>
+                            <dd className="font-medium">{lic?.licenseNumber || '—'}</dd>
+                          </div>
+                          <div className="flex flex-col min-[400px]:flex-row min-[400px]:gap-2">
+                            <dt className="text-muted-foreground min-[400px]:min-w-[130px]">Felelős személy:</dt>
+                            <dd className="font-medium">{lic?.responsiblePerson || '—'}</dd>
+                          </div>
+                        </dl>
+                      </div>
+                    ))}
+                </div>
+              </CardContent>
+            </details>
+          </Card>
+        )}
+
+
+        {/* Ha már kap kéréseket: az indulás magyarázata és a kollégaajánló összecsukva, lent. */}
+        {mode === 'offer' && requests.length > 0 && launchNotice && <LaunchSection>{launchNotice}</LaunchSection>}
+        {mode === 'offer' && !(profile?.status === 'VALIDATED' && requests.length === 0 && !regionOpen) && referral && (
+          <details className="group rounded border bg-card">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 p-4 text-sm">
+              <span>
+                <span className="font-semibold">Ajánlja kollégáinak</span>
+                <span className="text-muted-foreground"> – minden jóváhagyott ajánlás fél havidíjat ér</span>
+              </span>
+              <span className="shrink-0 text-primary group-open:hidden">Kolléga meghívása ▾</span>
+              <span className="hidden shrink-0 text-primary group-open:inline">Bezárás ▴</span>
+            </summary>
+            <div className="px-2 pb-2">{referral}</div>
+          </details>
+        )}
+
         {/* Szolgáltatót keresek mód: ugyanaz a felület, mint az ügyfeleknek */}
         {mode === 'seek' && (
           <div className="space-y-4">
@@ -1089,5 +1089,43 @@ export function ProfessionalDashboard() {
         </Dialog>
       </div>
     </FadeIn>
+  );
+}
+
+// Az indulás magyarázata: amíg nem kapott kérést, nyitva; utána összecsukva. Bezárható, és ezt a böngésző megjegyzi.
+const LAUNCH_CLOSED_KEY = 'provelar.launchNotice.closed';
+function LaunchSection({ children, defaultOpen = false }: { children: ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  useEffect(() => {
+    if (!defaultOpen) return;
+    try {
+      if (window.localStorage.getItem(LAUNCH_CLOSED_KEY) === '1') setOpen(false);
+    } catch {
+      /* nincs tárhely: marad nyitva */
+    }
+  }, [defaultOpen]);
+  const toggle = (v: boolean) => {
+    setOpen(v);
+    try {
+      window.localStorage.setItem(LAUNCH_CLOSED_KEY, v ? '0' : '1');
+    } catch {
+      /* nincs tárhely */
+    }
+  };
+  if (!open) {
+    return (
+      <button type="button" onClick={() => toggle(true)} className="flex w-full items-center justify-between rounded border bg-card p-4 text-left text-sm hover:bg-muted/40">
+        <span className="font-semibold">Hogyan működik a portál?</span>
+        <span className="text-primary">Megnyitás ▾</span>
+      </button>
+    );
+  }
+  return (
+    <div className="relative">
+      <button type="button" onClick={() => toggle(false)} className="absolute right-3 top-3 z-10 text-sm text-primary hover:underline">
+        Bezárás ▴
+      </button>
+      {children}
+    </div>
   );
 }
