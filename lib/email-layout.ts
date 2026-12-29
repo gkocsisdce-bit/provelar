@@ -1,5 +1,6 @@
 import { BRAND_NAME } from '@/lib/brand';
 import { marketUrl } from '@/lib/markets';
+import { OPERATOR, TODO } from '@/lib/legal';
 
 // Egységes levélkeret: sötét fejléc a logóval, arany vonal, fehér levéltörzs, halvány lábléc.
 // A logó PNG, mert sok levelezőprogram nem jeleníti meg az SVG-t.
@@ -17,8 +18,12 @@ function styleLinks(html: string): string {
 export function emailLayout(inner: string, opts: { market?: string | null; footer?: string } = {}): string {
   if (inner.includes(MARKER)) return inner;
   const base = marketUrl(opts.market, '').replace(/\/$/, '');
+  // Lábléc (Gábor, 2026-12-29): az üzemeltető cégneve és az info-cím; amíg a cég nincs bejegyezve, a régi lábléc marad.
   const footer =
-    opts.footer ?? `Ezt a levelet a(z) ${BRAND_NAME} küldte (${base.replace(/^https?:\/\//, '')}).`;
+    opts.footer ??
+    (OPERATOR.name !== TODO
+      ? `Ezt a levelet a(z) ${OPERATOR.name} (${OPERATOR.email}) küldte.`
+      : `Ezt a levelet a(z) ${BRAND_NAME} küldte (${base.replace(/^https?:\/\//, '')}).`);
   return `<div ${MARKER}="1" style="background:#E9EAE4;padding:28px 12px;font-family:Arial,Helvetica,sans-serif;">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;">
     <tr><td align="center">

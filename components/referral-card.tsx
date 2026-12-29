@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Copy, Mail, Send } from 'lucide-react';
+import { Copy, Mail } from 'lucide-react';
 import { toast } from 'sonner';
 import { INVITE_SUBJECT, invitePlainText, mailtoHref } from '@/lib/referral-invite-text';
 
@@ -51,9 +51,8 @@ export function ReferralCard() {
   const earned = d.monthsEarned ?? 0;
   const days = d.bonusDays ?? 14;
 
-  const send = async (channel: 'portal' | 'mailto') => {
-    if (channel === 'portal' && !email.trim()) { toast.error('Kérjük, adja meg kollégája e-mail-címét.'); return; }
-    setBusy(true);
+  const send = async (channel: 'mailto') => {
+        setBusy(true);
     try {
       const r = await fetch('/api/professional/referral/invite', {
         method: 'POST',
@@ -62,8 +61,7 @@ export function ReferralCard() {
       });
       const x = await r.json().catch(() => null);
       if (!r.ok) { toast.error(x?.error || 'Nem sikerült. Kérjük, próbálja újra.'); return; }
-      if (channel === 'mailto' && x?.mailto) window.location.href = x.mailto;
-      else toast.success('A meghívót elküldtük.');
+      if (x?.mailto) window.location.href = x.mailto;
       setEmail('');
       setMessage('');
       load();
@@ -100,7 +98,7 @@ export function ReferralCard() {
 
         <div className="space-y-3 rounded border p-3">
           <div>
-            <Label htmlFor="inv-email">Kollégája e-mail-címe</Label>
+            <Label htmlFor="inv-email">Kollégája e-mail-címe <span className="font-normal text-muted-foreground">(nem kötelező)</span></Label>
             <Input id="inv-email" type="email" value={email} onChange={(e: any) => setEmail(e.target.value)} placeholder="kollega@pelda.hu" className="mt-1" autoComplete="off" />
           </div>
           <div>
@@ -113,12 +111,11 @@ export function ReferralCard() {
               placeholder="pl. Szia, én is itt vagyok, érdemes megnézni." />
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" onClick={() => send('portal')} disabled={busy}><Send className="mr-1 h-4 w-4" />Meghívó küldése</Button>
-            <Button size="sm" variant="outline" onClick={() => send('mailto')} disabled={busy}><Mail className="mr-1 h-4 w-4" />Megnyitás a saját levelezőmben</Button>
+            <Button size="sm" onClick={() => send('mailto')} disabled={busy}><Mail className="mr-1 h-4 w-4" />Megírom a saját levelezőmben</Button>
           </div>
           <p className="text-xs text-muted-foreground">
-            A portálról küldött levél az Ön nevében megy ki, a válasz Önhöz érkezik. Kollégájának egyetlen levelet küldünk; e-mail-címét
-            csak az ajánlás nyomon követésére, {days} napig őrizzük. Naponta legfeljebb {d.dailyLimit ?? 10} meghívót küldhet a portálról.
+            A gomb megnyitja a saját levelezőjét a kész meghívóval, Ön küldi el. Kollégája e-mail-címét csak az ajánlás nyomon
+            követésére, {days} napig őrizzük.
           </p>
         </div>
 

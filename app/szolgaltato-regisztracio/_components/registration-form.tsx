@@ -512,7 +512,7 @@ export function ProfessionalRegistrationForm() {
         {step === 1 && (
           <ul className="mx-auto mt-3 max-w-md space-y-1 text-left text-sm text-muted-foreground">
             <li>• <strong className="text-foreground">Valódi esély minden ajánlattal:</strong> egy ajánlatkérést csak néhány, a kéréshez leginkább illő szakember kap meg, nem több száz.</li>
-            <li>• <strong className="text-foreground">Nem vagyunk közvetítő:</strong> az ügyfél Önnel szerződik, nincs jutalék, nincs felár.</li>
+            <li>• <strong className="text-foreground">Közvetlen szerződés:</strong> az ügyfél Önnel szerződik, nincs jutalék, nincs felár.</li>
             <li>• <strong className="text-foreground">Csak akkor fizet, ha kap kérést</strong> – és csak arra a szakterületére.</li>
           </ul>
         )}
@@ -693,7 +693,8 @@ export function ProfessionalRegistrationForm() {
               <div className="flex items-start space-x-3 p-4 bg-muted/50 rounded-lg">
                 <Checkbox checked={form.declaration} onCheckedChange={(v: any) => update('declaration', !!v)} id="declaration" />
                 <Label htmlFor="declaration" className="text-sm leading-relaxed cursor-pointer">
-                  Büntetőjogi felelősségem tudatában kijelentem, hogy a megadott adatok a valóságnak megfelelnek.
+                  Kijelentem, hogy a megadott adatok a valóságnak megfelelnek. Tudomásul veszem, hogy valótlan adat esetén a fiókomat
+                  törlik, és a valótlan adat miatt okozott kárért teljes körűen felelek.
                   Elfogadom az <a href="/aszf" target="_blank" rel="noopener noreferrer" className="text-primary underline">ÁSZF</a>-et,
                   és megismertem az <a href="/adatvedelem" target="_blank" rel="noopener noreferrer" className="text-primary underline">adatvédelmi tájékoztatót</a>.
                   Tudomásul veszem, hogy az ajánlatkérőt a választása előtt a portálon kívül nem kereshetem meg (akkor sem, ha megosztotta

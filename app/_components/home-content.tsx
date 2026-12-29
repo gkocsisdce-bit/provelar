@@ -257,7 +257,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
               {[
                 ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
                 ['Csak néhány szakemberhez jut el', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
-                ['Közvetlenül a szakemberrel szerződik', 'Nem vagyunk közvetítő: a díjban és a feltételekben a szakemberrel közvetlenül állapodik meg, mi nem teszünk rá felárat.'],
+                ['Közvetlenül a szakemberrel szerződik', 'A díjban és a feltételekben a szakemberrel közvetlenül állapodik meg, mi nem teszünk rá felárat.'],
                 ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás, csak az ajánlat számít.'],
               ].map(([t, d]) => (
                 <li key={t}>
@@ -311,7 +311,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
               <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
                 {[
                   ['Valódi esély minden ajánlattal', 'Egy ajánlatkérést csak néhány, a kéréshez leginkább illő szakember kap meg. Nem több száz társával versenyez. Az Ön ajánlata így nem vész el a tömegben: nem számít, ki válaszolt elsőként, nincsenek megvásárolt kiemelt helyek.'],
-                  ['Nem vagyunk közvetítő', 'Az ügyfél Önnel szerződik, az ügyfélkapcsolat az Öné. A munkáját nem adjuk tovább drágábban, és a megbízásaiból nem vonunk le jutalékot.'],
+                  ['Nincs jutalék, nincs felár', 'Az ügyfél Önnel szerződik, az ügyfélkapcsolat az Öné. A munkáját nem adjuk tovább drágábban, és a megbízásaiból nem vonunk le jutalékot.'],
                   ['Csak akkor fizet, ha kap kérést', 'Havidíj csak azokban a hónapokban jár, amelyekben ajánlatkérést kap, és csak azokért a szakterületeiért, amelyekre kérést kapott.'],
                   ['A saját árán ajánl', 'Nincs rá felár, ezért nem kell lejjebb mennie, hogy versenyképes maradjon.'],
                 ].map(([t, d]) => (

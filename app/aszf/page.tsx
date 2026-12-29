@@ -27,9 +27,10 @@ export default function TermsPage() {
       <h2>2. A Platform szerepe</h2>
       <ul>
         <li>
-          A Platform közvetítő felület: lehetővé teszi, hogy az Ügyfél leírja igényét, és azt a Platform az igény
-          szakterülete, célországa, nyelve és területi köre alapján illeszkedő Szolgáltatóknak továbbítsa, akik
-          ajánlatot tehetnek rá.
+          A Platform az elektronikus kereskedelmi szolgáltatásokról szóló 2001. évi CVIII. törvény szerinti, információs
+          társadalommal összefüggő szolgáltatás: online felület, amelyen az Ügyfél ajánlatot kérhet, az igény
+          szakterülete, célországa, nyelve és területi köre alapján illeszkedő Szolgáltatók ajánlatot tehetnek, és a felek
+          kapcsolatba léphetnek egymással. Az Üzemeltető technikai keretet biztosít, a felek közötti szerződésnek nem része.
         </li>
         <li>
           Az Üzemeltető maga nem nyújt könyvelési, adótanácsadási, könyvvizsgálói vagy jogi szolgáltatást, a
