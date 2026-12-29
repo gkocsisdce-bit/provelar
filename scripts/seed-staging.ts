@@ -31,6 +31,8 @@ type Account = {
   operatingArea?: string;
   categories?: string[];
   isVatPayer?: boolean;
+  acceptsOnline?: boolean;
+  inPersonRadiusKm?: number;
   licenses?: Lic[];
   profile?: Record<string, any>;
 };
@@ -91,6 +93,9 @@ async function main() {
         coverageAnnual: a.profile?.coverageAnnual ?? null,
         insuranceExpiry: a.profile?.insuranceExpiry ? new Date(a.profile.insuranceExpiry) : null,
         insuranceReminderStage: 0,
+        // Elérés (opcionális a json-ban): pl. a „még nem kapott kérést” tesztfiókhoz csak személyes munka.
+        ...(typeof a.acceptsOnline === 'boolean' ? { acceptsOnline: a.acceptsOnline } : {}),
+        ...(typeof a.inPersonRadiusKm === 'number' ? { inPersonRadiusKm: a.inPersonRadiusKm, reachConfirmedAt: new Date() } : {}),
       };
       const prof = await prisma.professional.upsert({
         where: { userId: user.id },

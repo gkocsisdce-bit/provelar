@@ -575,6 +575,59 @@
         "insuranceExpiry": "2027-06-30"
       },
       "passwordEnv": "STAGING_TESTER_PASSWORD"
+    },
+    {
+      "key": "tesztelo_uj_szakember",
+      "role": "PROFESSIONAL",
+      "status": "VALIDATED",
+      "email": "tesztelo-uj-szakember@staging.provelar.hu",
+      "name": "Tesztelő Új Könyvelő",
+      "_megjegyzes": "Még nem kapott kérést, a régiója (Kelet) zárva: csak személyes munka Debrecen 30 km-es körzetében, online nem. A vezérlőpult 'még nem kapott kérést' állapotának teszteléséhez (Gábor, 2026-12-29).",
+      "companyName": "Tesztelő Új Könyvelő Kft.",
+      "taxNumber": "93456789-2-09",
+      "zipCode": "4024",
+      "city": "Debrecen",
+      "streetName": "Tesztelő sor",
+      "houseNumber": "9",
+      "operatingArea": "NATIONAL",
+      "categories": [
+        "ACCOUNTANT"
+      ],
+      "isVatPayer": true,
+      "acceptsOnline": false,
+      "inPersonRadiusKm": 30,
+      "licenses": [
+        {
+          "licenseType": "MERLEG",
+          "licenseNumber": "TESZT-100009-T9",
+          "isPrimary": true
+        }
+      ],
+      "profile": {
+        "yearsInPractice": 14,
+        "teamSize": "2-5",
+        "focusAreas": [
+          "Tranzakciós adózás",
+          "ÁFA",
+          "Kettős könyvvitel"
+        ],
+        "industries": [
+          "Ingatlan",
+          "IT és szoftver"
+        ],
+        "clientSegments": [
+          "MICRO",
+          "SME"
+        ],
+        "introText": "Új csatlakozó könyvelőiroda Debrecenben. (Tesztprofil.)",
+        "hasInsurance": true,
+        "insurer": "Teszt Biztosító Zrt.",
+        "policyNumber": "TESZT-KOTV-1001",
+        "coveragePerClaim": 50000000,
+        "coverageAnnual": 100000000,
+        "insuranceExpiry": "2027-09-30"
+      },
+      "passwordEnv": "STAGING_TESTER_PASSWORD"
     }
   ],
   "_megjegyzes_tesztelo": "A tesztelo_* fiókok egy külső tesztelőnek szólnak (Gábor ismerőse). A jelszavakat Gábor adja át neki személyesen."
