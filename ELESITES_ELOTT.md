@@ -85,7 +85,8 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 - [ ] A tesztoldal változásainak élesítése (update.sh).
 - [ ] Előnézeti jelszó kikapcsolása az éles oldalon (deploy/preview.sh off).
 - [x] SSH: kulcsos belépés, jelszavas belépés tiltva (2026-12-29; /etc/ssh/sshd_config.d/00-provelar.conf, root csak kulccsal; tartalék: Hetzner böngészős konzol root jelszóval). Rendszerfrissítés és újraindítás kész. Hetzner napi mentés (7 nap) bekapcsolva.
-- [ ] DMARC szigorítása (quarantine), nem küldő domainek SPF/DMARC védelme.
+- [x] DMARC: p=quarantine (2026-12-29); SPF, DKIM (Rackhost, smtp20261209) és DMARC PASS egy Gmailre küldött próbalevélen.
+- [x] Figyelés: UptimeRobot 5 percenként figyeli a https://provelar.hu/api/health címet (alkalmazás + adatbázis), riasztás Gábor Gmail-címére.
 
 ## Toborzás (a tanulmány alapján)
 - [ ] Meghívó link a szolgáltatóknak (ajánlási rendszer), alapító jelölés.
