@@ -305,15 +305,15 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                 </div>
               ))}
             </div>
-            {/* Miben más: név nélkül, csak igaz állításokkal (Gábor, 2026-12-15). */}
+            {/* Mit kap szolgáltatóként: név nélkül, csak igaz állításokkal (Gábor, 2026-12-15, szöveg: 2026-12-29). */}
             <div className="mt-14 rounded-lg border border-white/15 p-6 md:p-8">
-              <h3 className="font-display text-2xl font-semibold">Miben más a Provelar?</h3>
+              <h3 className="font-display text-2xl font-semibold">Mit kap szolgáltatóként?</h3>
               <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
                 {[
-                  ['Valódi esély minden ajánlattal', 'Egy ajánlatkérést csak néhány, a kéréshez leginkább illő szakember kap meg. Nem több száz társával versenyez. Az Ön ajánlata így nem vész el a tömegben: nem számít, ki válaszolt elsőként, nincsenek megvásárolt kiemelt helyek.'],
-                  ['Nincs jutalék, nincs felár', 'Az ügyfél Önnel szerződik, az ügyfélkapcsolat az Öné. A munkáját nem adjuk tovább drágábban, és a megbízásaiból nem vonunk le jutalékot.'],
-                  ['Csak akkor fizet, ha kap kérést', 'Havidíj csak azokban a hónapokban jár, amelyekben ajánlatkérést kap, és csak azokért a szakterületeiért, amelyekre kérést kapott.'],
-                  ['A saját árán ajánl', 'Nincs rá felár, ezért nem kell lejjebb mennie, hogy versenyképes maradjon.'],
+                  ['Csak akkor fizet, ha ajánlatkérést kap', 'Nincs éves előfizetés egy esélyért. Havidíj csak abban a hónapban és csak arra a szakterületre jár, amelyben valódi ajánlatkérést kapott.'],
+                  ['Egy kérés legfeljebb 12 szolgáltatóhoz jut el', 'Nem küldjük szét százaknak. Az ajánlata nem vész el a tömegben, és nem az nyer, aki elsőként válaszol.'],
+                  ['Nincs jutalék, és pénzért sem lehet előrébb kerülni', 'A megbízásaiból nem vonunk le semmit, és a sorrendet sem lehet megvenni: csak az ajánlat tartalma számít.'],
+                  ['Az ügyfél az Öné', 'Közvetlenül Önnel szerződik, és pontosan az Ön ajánlati árát látja. Mi nem teszünk rá felárat, miattunk nem lesz drágább a szolgáltatása.'],
                 ].map(([t, d]) => (
                   <li key={t}>
                     <p className="font-semibold text-[#C79F57]">{t}</p>
