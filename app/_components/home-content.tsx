@@ -54,7 +54,7 @@ function useHeroArea() {
 
 const AREAS = [
   { title: 'Könyvvizsgálók', slug: 'konyvvizsgalo', desc: 'Kötelező és önkéntes könyvvizsgálat, pénzügyi átvilágítás, apportértékelés.' },
-  { title: 'Adózási szakértők', slug: 'adotanacsado', desc: 'Adótervezés, NAV előtti képviselet, szakértői állásfoglalások, tranzakciók adózása.' },
+  { title: 'Adószakemberek', slug: 'adotanacsado', desc: 'Adótervezés, NAV előtti képviselet, szakértői állásfoglalások, tranzakciók adózása.' },
   { title: 'Ügyvédek', slug: 'ugyved', desc: 'Cégalapítás, szerződések, ingatlanjog, munkajog, peres és nemperes képviselet.' },
   { title: 'Könyvelők', slug: 'konyvelo', desc: 'Egyszeres és kettős könyvvitel, bérszámfejtés, bevallások, beszámolókészítés.' },
 ];
@@ -115,12 +115,12 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
           className="pointer-events-none absolute inset-0"
           style={{ background: 'radial-gradient(80% 60% at 50% 0%, rgba(199,159,87,0.10), transparent 70%)' }}
         />
-        <div className="relative mx-auto max-w-[1200px] px-4 py-16 text-center sm:py-20 md:py-28">
+        <div className="relative mx-auto max-w-[1200px] px-4 py-9 text-center sm:py-20 md:py-28">
           <FadeIn>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-mark-light-bold.svg" alt="" aria-hidden="true" className="mx-auto mb-7 h-20 w-auto md:h-28" />
+            <img src="/logo-mark-light-bold.svg" alt="" aria-hidden="true" className="mx-auto mb-4 h-14 w-auto sm:mb-7 sm:h-20 md:h-28" />
             <h1 className="font-display text-4xl font-semibold leading-tight [hyphens:manual] sm:text-5xl md:text-6xl">
-              <span className="sr-only">Találja meg a legjobb szakértőt: könyvvizsgálót, adótanácsadót, ügyvédet vagy könyvelőt</span>
+              <span className="sr-only">Találja meg a legmegfelelőbb szakértőt: könyvvizsgálót, adótanácsadót, ügyvédet vagy könyvelőt</span>
               <span aria-hidden="true">
                 Találja meg{' '}
                 <span className={`inline-block text-[#C79F57] transition-opacity duration-200 ${hero.fade ? 'opacity-0' : 'opacity-100'}`}>
@@ -143,7 +143,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
               ))}
             </div>
             <p className="mx-auto mt-5 max-w-xl text-base text-[#F4F5EF]/80 sm:text-lg [hyphens:manual]">
-              Egy helyen, ellenőrzött minőségben.
+              Egy helyen, ellenőrzött tevékenységi engedéllyel rendelkező szolgáltatóktól.
             </p>
           </FadeIn>
 
@@ -292,7 +292,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
                 },
                 {
                   title: 'Célzott megkeresések, tömeges verseny nélkül',
-                  desc: 'Csak a beállításainak (szakterület, ügyfélkör, online vagy személyes munka, távolság) megfelelő, előszűrt, strukturált igényekről kap értesítést, és ajánlat előtt kérdezhet. Az ügyfél igényenként legfeljebb három ajánlattevővel léphet kapcsolatba: ha Önnel lép kapcsolatba, Ön a legjobb három között van.',
+                  desc: 'Csak a beállításainak (szakterület, ügyfélkör, online vagy személyes munka, távolság) megfelelő, előszűrt, strukturált igényekről kap értesítést, és ajánlat előtt kérdezhet. Az ügyfél igényenként legfeljebb három ajánlattevővel léphet kapcsolatba: ha Önnel lép kapcsolatba, Ön a kiválasztott három között van.',
                 },
                 {
                   title: 'A kamarai szabályokhoz igazodva',

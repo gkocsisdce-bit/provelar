@@ -24,6 +24,8 @@ export type MarketConfig = {
   timeZone: string;
   /** Rövid magyarázó alcím a márkanév mellé (fejléc, címek, e-mailek). */
   tagline: string;
+  /** A teljes logó a lábléchez (a magyar piacon magyar alcímmel; angol: /logo-light-bold.svg). */
+  fullLogo: string;
   /** Az ebben a piacban elérhető szakterületek. */
   categories: string[];
   /** Próbaidős helyek szakterületenként és a próbaidő hossza. */
@@ -58,6 +60,7 @@ export const MARKETS: Record<MarketCode, MarketConfig> = {
     currency: 'HUF',
     timeZone: 'Europe/Budapest',
     tagline: 'könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd egy helyen',
+    fullLogo: '/logo-light-bold-hu.svg',
     categories: ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR', 'LAWYER'],
     trialQuotaPerCategory: 20,
     trialMonths: 1,

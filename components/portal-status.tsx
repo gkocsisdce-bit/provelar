@@ -12,10 +12,10 @@ export function PortalStatus({ openCount, allCount, className = '' }: { openCoun
   const title = openCount === 0 ? 'Hamarosan indulunk!' : `Elindultunk: ${openCount} megyében már kérhetnek ajánlatot`;
 
   return (
-    <section className={`rounded border border-border bg-card p-4 text-sm sm:p-5 ${className}`} aria-labelledby="portal-status-title">
-      <h2 id="portal-status-title" className="font-display text-lg font-semibold">{title}</h2>
+    <section className={`rounded border border-border bg-card p-3 text-sm sm:p-5 ${className}`} aria-labelledby="portal-status-title">
+      <h2 id="portal-status-title" className="font-display text-base font-semibold sm:text-lg">{title}</h2>
       <div
-        className="relative mt-3 h-3 overflow-hidden rounded-full bg-muted"
+        className="relative mt-2 h-2.5 overflow-hidden sm:mt-3 sm:h-3 rounded-full bg-muted"
         role="progressbar"
         aria-valuemin={0}
         aria-valuemax={allCount}
@@ -26,7 +26,8 @@ export function PortalStatus({ openCount, allCount, className = '' }: { openCoun
         {/* A regisztrációs szakasz vége */}
         <span aria-hidden className="absolute inset-y-0 w-0.5 bg-card" style={{ left: `${REG_SHARE}%` }} />
       </div>
-      <div className="mt-2 grid grid-cols-3 gap-2 text-xs text-muted-foreground">
+      <p className="mt-1.5 text-xs text-muted-foreground sm:hidden">{openCount} / {allCount} megye nyitva</p>
+      <div className="mt-2 hidden grid-cols-3 gap-2 text-xs text-muted-foreground sm:grid">
         <span>Szolgáltatói regisztráció</span>
         <span className="text-center">Regionális indulás · {openCount} / {allCount} megye nyitva</span>
         <span className="text-right">Országos lefedettség</span>

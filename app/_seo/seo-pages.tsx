@@ -117,7 +117,7 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
             <h2 className="font-display text-2xl font-semibold">Hogyan működik?</h2>
             <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li><strong className="text-foreground">1. Leírja az igényét</strong> egy strukturált űrlapon – a nevét és elérhetőségét a szakemberek nem látják.</li>
-              <li><strong className="text-foreground">2. Ajánlatokat kap</strong> néhány, az igényéhez leginkább illő, ellenőrzött {prof.pluralAcc}.</li>
+              <li><strong className="text-foreground">2. Ajánlatokat kap</strong> az igényéhez leginkább illő, ellenőrzött {prof.pluralAcc}.</li>
               <li><strong className="text-foreground">3. Ön dönt:</strong> legfeljebb három szakemberrel veszi fel a kapcsolatot, és közvetlenül velük állapodik meg.</li>
             </ol>
           </div>
@@ -285,7 +285,7 @@ export async function SeoProfessionHub({ profSlug }: { profSlug: string }) {
             <h2 className="font-display text-2xl font-semibold">Hogyan működik?</h2>
             <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
               <li><strong className="text-foreground">1. Leírja az igényét</strong> egy strukturált űrlapon – a nevét és elérhetőségét a szakemberek nem látják.</li>
-              <li><strong className="text-foreground">2. Ajánlatokat kap</strong> néhány, az igényéhez leginkább illő, ellenőrzött {prof.pluralAcc}.</li>
+              <li><strong className="text-foreground">2. Ajánlatokat kap</strong> az igényéhez leginkább illő, ellenőrzött {prof.pluralAcc}.</li>
               <li><strong className="text-foreground">3. Ön dönt:</strong> legfeljebb három szakemberrel veszi fel a kapcsolatot, és közvetlenül velük állapodik meg.</li>
             </ol>
           </div>
