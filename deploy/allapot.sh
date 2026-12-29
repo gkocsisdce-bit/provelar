@@ -32,7 +32,7 @@ sec "DNS: e-mail védelem ($D)"
 echo "MX:    $(dig +short MX $D | tr '\n' ' ')"
 echo "SPF:   $(dig +short TXT $D | grep -i spf1)"
 echo "DMARC: $(dig +short TXT _dmarc.$D)"
-for s in default mail rackhost dkim selector1 s1; do r=$(dig +short TXT $s._domainkey.$D); [ -n "$r" ] && echo "DKIM ($s): megvan"; done
+for s in smtp20261209 smtp0120261209 mx0820261209 default mail selector1; do r=$(dig +short TXT $s._domainkey.$D); [ -n "$r" ] && echo "DKIM ($s): megvan"; done
 echo "staging SPF:   $(dig +short TXT staging.$D | grep -i spf1)"
 echo "staging DMARC: $(dig +short TXT _dmarc.staging.$D)"
 
