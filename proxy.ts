@@ -80,6 +80,8 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (!password) return NextResponse.next();
   if (pathname.startsWith('/api/cron/')) return NextResponse.next();
+  // A külső figyelő jelszó nélkül éri el az állapotjelzőt (csak „ok” vagy „hiba” a válasz).
+  if (pathname === '/api/health') return NextResponse.next();
   // A levelekben megjelenő logónak jelszó nélkül is elérhetőnek kell lennie (a levelezőprogram nem lép be).
   if (PUBLIC_ASSETS.has(pathname)) return NextResponse.next();
 
