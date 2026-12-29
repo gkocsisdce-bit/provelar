@@ -505,12 +505,44 @@ model Offer {
   providerOutcomeAt DateTime?
   providerOutcomeReminderAt DateTime? // emlékeztető a szolgáltatónak („Kapott megbízást?”) a kapcsolatfelvétel után
   clientDisputedAt DateTime?   // az ügyfél jelezte: a szolgáltató által jelzett megbízás nem igaz
+  accesses        OfferAccess[]
   createdAt       DateTime     @default(now())
   updatedAt       DateTime     @updatedAt
 
   @@unique([serviceRequestId, professionalId])
   @@index([serviceRequestId])
   @@index([professionalId])
+}
+
+// Betekintés egy ajánlat tartalmába (függetlenségi szabályzat, Gábor 2026-12-29). Az admin alapból nem látja az ajánlatok
+// tartalmát és árát; csak egy nyitott hozzáférésen keresztül, három úton: a szakember kérése (kifejezett engedéllyel),
+// a címzett ügyfél bejelentése, vagy jogszabályi kötelezettség. Minden megtekintés naplózva (OfferAccessView).
+model OfferAccess {
+  id             String   @id @default(cuid())
+  offerId        String
+  offer          Offer    @relation(fields: [offerId], references: [id], onDelete: Cascade)
+  kind           String   // PROVIDER_REQUEST | CLIENT_REPORT | LEGAL
+  reason         String   // a szakember kérése, az ügyfél bejelentése, vagy a jogalap
+  createdById    String?
+  notifyProvider Boolean  @default(true) // LEGAL esetben a hatóság megtilthatja az értesítést
+  createdAt      DateTime @default(now())
+  closedAt       DateTime?
+  closedBy       String?  // PROVIDER (visszavonta) | ADMIN (lezárta)
+  providerNotifiedAt DateTime? // az első megtekintésről szóló értesítés
+  views          OfferAccessView[]
+
+  @@index([offerId])
+  @@index([closedAt])
+}
+
+model OfferAccessView {
+  id          String      @id @default(cuid())
+  accessId    String
+  access      OfferAccess @relation(fields: [accessId], references: [id], onDelete: Cascade)
+  adminUserId String
+  createdAt   DateTime    @default(now())
+
+  @@index([accessId])
 }
 
 model AuditLog {

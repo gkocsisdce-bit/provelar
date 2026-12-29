@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { isBlockedProvider } from '@/lib/provider-blocklist';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
@@ -27,6 +28,10 @@ export async function POST(request: Request) {
     });
     if (!professional) {
       return NextResponse.json({ error: 'Szolgáltató nem található' }, { status: 404 });
+    }
+
+    if (action === 'approve' && isBlockedProvider({ email: professional.user?.email, taxNumber: professional.taxNumber })) {
+      return NextResponse.json({ error: 'A szolgáltató a tiltólistán van (függetlenségi szabályzat), nem hagyható jóvá.' }, { status: 403 });
     }
 
     if (action === 'approve') {

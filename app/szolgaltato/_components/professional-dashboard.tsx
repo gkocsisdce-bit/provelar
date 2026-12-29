@@ -34,6 +34,7 @@ import { RequestDetails } from '@/components/request-details';
 import { RequesterPanel } from '@/components/requester-panel';
 import { MessageThread } from '@/components/message-thread';
 import { OfferContent } from '@/components/offer-view';
+import { OfferSupport } from '@/components/offer-support';
 import { extrasFromDb, profileExtrasError } from '@/lib/profile-options';
 import { EMPTY_OFFER_FIELDS, MIN_OFFER_TOTAL, OFFER_FIELD_LABELS, offerFieldsError, offerTotalLength, type OfferFields } from '@/lib/offer-fields';
 
@@ -1071,6 +1072,8 @@ export function ProfessionalDashboard() {
                       <p className="font-bold text-lg">{(selectedMyOffer?.priceNet ?? 0).toLocaleString('hu-HU')} {unit}</p>
                     </div>
                   )}
+
+                  {selectedMyOffer?.id && <OfferSupport offerId={selectedMyOffer.id} />}
 
                   {selectedMyOffer?.status === 'ACCEPTED' && (
                     <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded-lg border border-emerald-200 dark:border-emerald-800">

@@ -28,6 +28,7 @@ import { FadeIn } from '@/components/ui/animate';
 import { AdminUsers } from './admin-users';
 import { AdminLaunch } from './admin-launch';
 import { AdminContactStats } from './admin-contact-stats';
+import { AdminOfferAccess } from './admin-offer-access';
 import { toast } from 'sonner';
 import { CATEGORY_MAP } from '@/lib/constants';
 import { SafeDate } from '@/components/safe-format';
@@ -35,6 +36,12 @@ import { findCredentialType } from '@/lib/credentials';
 import { languageLabel } from '@/lib/languages';
 
 export function AdminDashboard() {
+  // A levelekben lévő linkek (pl. /admin?tab=offer-access) egy adott fülre visznek.
+  const [tab, setTab] = useState('pending');
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    if (t) setTab(t);
+  }, []);
   const [data, setData] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [selectedProf, setSelectedProf] = useState<any>(null);
@@ -191,7 +198,7 @@ export function AdminDashboard() {
           </Card>
         )}
 
-        <Tabs defaultValue="pending">
+        <Tabs value={tab} onValueChange={setTab}>
           <TabsList className="flex h-auto flex-wrap gap-1">
             <TabsTrigger value="pending">Jóváhagyás ({pendingProfessionals.length})</TabsTrigger>
             <TabsTrigger value="all" className="gap-1.5">Összes szolgáltató ({allProfessionals.length}){(stats?.unreadMessages ?? 0) > 0 && <Badge variant="destructive" className="px-1.5 py-0 text-[10px] leading-4">{stats.unreadMessages}</Badge>}</TabsTrigger>
@@ -199,6 +206,7 @@ export function AdminDashboard() {
             <TabsTrigger value="launch">Indulás</TabsTrigger>
             <TabsTrigger value="risk">Risk Flag ({riskFlags.length})</TabsTrigger>
             <TabsTrigger value="requests">Igények ({requests.length})</TabsTrigger>
+            <TabsTrigger value="offer-access">Betekintés</TabsTrigger>
             <TabsTrigger value="stats">Statisztika</TabsTrigger>
             <TabsTrigger value="audit">Napló</TabsTrigger>
           </TabsList>
@@ -375,6 +383,10 @@ export function AdminDashboard() {
                 </TableBody>
               </Table>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="offer-access" className="mt-4">
+            <AdminOfferAccess />
           </TabsContent>
 
           <TabsContent value="stats" className="mt-4 space-y-6">

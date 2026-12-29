@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { BLOCKED_PROVIDER_MESSAGE, isBlockedProvider } from '@/lib/provider-blocklist';
 import { passwordPolicyError } from '@/lib/password-policy';
 import { prisma } from '@/lib/prisma';
 import bcrypt from 'bcryptjs';
@@ -42,6 +43,9 @@ export async function POST(request: Request) {
 
     const hashedPassword = await bcrypt.hash(password, 12);
     const userRole = role === 'PROFESSIONAL' ? 'PROFESSIONAL' : 'CLIENT';
+    if (userRole === 'PROFESSIONAL' && isBlockedProvider({ email })) {
+      return NextResponse.json({ error: BLOCKED_PROVIDER_MESSAGE }, { status: 403 });
+    }
 
     const code = generateCode();
     const verifyToken = generateToken();

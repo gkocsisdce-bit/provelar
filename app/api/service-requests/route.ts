@@ -311,7 +311,8 @@ export async function GET(request: Request) {
 
     if (role === 'ADMIN') {
       const requests = await prisma.serviceRequest.findMany({
-        include: { user: { select: { name: true, email: true } }, offers: true },
+        // Az ajánlatok tartalma és ára az adminban alapból rejtett (függetlenségi szabályzat): csak metaadat.
+        include: { user: { select: { name: true, email: true } }, offers: { select: { id: true, status: true, createdAt: true, professionalId: true } } },
         orderBy: { createdAt: 'desc' },
       });
       return NextResponse.json(requests);

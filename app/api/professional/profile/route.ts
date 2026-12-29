@@ -1,6 +1,7 @@
 export const dynamic = 'force-dynamic';
 
 import { NextResponse } from 'next/server';
+import { BLOCKED_PROVIDER_MESSAGE, isBlockedProvider } from '@/lib/provider-blocklist';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { logAudit } from '@/lib/audit';
@@ -29,6 +30,9 @@ export async function PUT(request: Request) {
     });
     if (!professional) {
       return NextResponse.json({ error: 'Nem található szolgáltatói profil' }, { status: 404 });
+    }
+    if (isBlockedProvider({ email: (session.user as any).email, taxNumber: body.taxNumber || professional.taxNumber })) {
+      return NextResponse.json({ error: BLOCKED_PROVIDER_MESSAGE }, { status: 403 });
     }
 
     // Jóváhagyott szolgáltatónál a szakterület vagy az engedélyek módosítása új admin-ellenőrzést igényel,

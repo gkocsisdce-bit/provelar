@@ -58,7 +58,8 @@ export async function GET() {
     const requests = await prisma.serviceRequest.findMany({
       include: {
         user: { select: { name: true, email: true } },
-        offers: true,
+        // Az ajánlatok tartalma és ára az adminban alapból rejtett (függetlenségi szabályzat): csak metaadat.
+        offers: { select: { id: true, status: true, createdAt: true, professionalId: true } },
       },
       orderBy: { createdAt: 'desc' },
       take: 50,

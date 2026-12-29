@@ -1,5 +1,6 @@
 'use client';
 
+import { OfferReport } from '@/components/offer-report';
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { toast } from 'sonner';
@@ -482,6 +483,8 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
               <p className="rounded border border-amber-200 bg-amber-50 p-2 text-xs text-amber-800 dark:border-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
                 A megadott díjak tájékoztató jellegűek. A végleges díjat a megbízási szerződés tartalmazza.
               </p>
+
+              <OfferReport offerId={o.id} />
 
               <details className="rounded border p-3" open={false}>
                 <summary className="cursor-pointer text-sm font-medium">Kérdés-válasz ezzel az ajánlattevővel</summary>
