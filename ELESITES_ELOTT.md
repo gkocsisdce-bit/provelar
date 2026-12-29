@@ -84,7 +84,7 @@ Ezeket nem szabad elfelejteni, mielőtt a portál nyilvános lesz.
 ## Üzemeltetés
 - [ ] A tesztoldal változásainak élesítése (update.sh).
 - [ ] Előnézeti jelszó kikapcsolása az éles oldalon (deploy/preview.sh off).
-- [ ] SSH: kulcsos belépés, jelszavas belépés tiltása.
+- [x] SSH: kulcsos belépés, jelszavas belépés tiltva (2026-12-29; /etc/ssh/sshd_config.d/00-provelar.conf, root csak kulccsal; tartalék: Hetzner böngészős konzol root jelszóval). Rendszerfrissítés és újraindítás kész. Hetzner napi mentés (7 nap) bekapcsolva.
 - [ ] DMARC szigorítása (quarantine), nem küldő domainek SPF/DMARC védelme.
 
 ## Toborzás (a tanulmány alapján)
