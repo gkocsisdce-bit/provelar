@@ -687,25 +687,13 @@ export function ProfessionalDashboard({
               }
               return (
                 <div className="space-y-4">
-                  {/* Összesítő csempék */}
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div className="rounded-lg border bg-card p-3">
-                      <p className="text-2xl font-bold">{myOffers.length}</p>
-                      <p className="text-xs text-muted-foreground">Összes ajánlat</p>
-                    </div>
-                    <div className="rounded-lg border bg-card p-3">
-                      <p className="text-2xl font-bold text-emerald-600">{counts['ACCEPTED'] ?? 0}</p>
-                      <p className="text-xs text-muted-foreground">Megbízást kapott</p>
-                    </div>
-                    <div className="rounded-lg border bg-card p-3">
-                      <p className="text-2xl font-bold">{(counts['SENT'] ?? 0) + (counts['READ'] ?? 0) + (counts['CONTACTED'] ?? 0)}</p>
-                      <p className="text-xs text-muted-foreground">Folyamatban</p>
-                    </div>
-                    <div className="rounded-lg border bg-card p-3">
-                      <p className="text-2xl font-bold text-muted-foreground">{(counts['DECLINED'] ?? 0) + (counts['RELEASED'] ?? 0)}</p>
-                      <p className="text-xs text-muted-foreground">Lezárva</p>
-                    </div>
-                  </div>
+                  {/* Összesítő egy sorban (a felső csempékkel ne keveredjen) */}
+                  <p className="text-sm text-muted-foreground">
+                    Összesen <strong className="text-foreground">{myOffers.length}</strong> ajánlat ·{' '}
+                    folyamatban <strong className="text-foreground">{(counts['SENT'] ?? 0) + (counts['READ'] ?? 0) + (counts['CONTACTED'] ?? 0)}</strong> ·{' '}
+                    megbízás <strong className="text-emerald-700">{counts['ACCEPTED'] ?? 0}</strong> ·{' '}
+                    lezárva <strong className="text-foreground">{(counts['DECLINED'] ?? 0) + (counts['RELEASED'] ?? 0)}</strong>
+                  </p>
 
                   <Stagger className="space-y-3" staggerDelay={0.05}>
                     {myOffers.map(({ req, offer }: any) => {
