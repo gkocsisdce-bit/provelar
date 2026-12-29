@@ -1177,10 +1177,12 @@ function LaunchSection({ children, defaultOpen = false }: { children: ReactNode;
     );
   }
   return (
-    <div className="relative">
-      <button type="button" onClick={() => toggle(false)} className="absolute right-3 top-3 z-10 text-sm text-primary hover:underline">
-        Bezárás ▴
-      </button>
+    <div>
+      <div className="mb-1 flex justify-end">
+        <button type="button" onClick={() => toggle(false)} className="text-sm text-primary hover:underline">
+          Bezárás ▴
+        </button>
+      </div>
       {children}
     </div>
   );
