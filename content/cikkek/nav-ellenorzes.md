@@ -30,7 +30,7 @@ Egy NAV-ellenőrzés nem feltétlenül jelenti azt, hogy hiba történt. Az adó
 
 ## Mikor érdemes képviselőt vinni?
 
-Szinte mindig, ha az ellenőrzés nagyobb összeget vagy több évet érint, ha a NAV egy ügylet megítélését vitatja, vagy ha az ügyletek bonyolultak (például kapcsolt vállalkozások, külföldi partnerek, áfa-visszaigénylés). Meghatalmazás alapján adótanácsadó, adószakértő, okleveles adószakértő, adójogi szakjogász vagy ügyvéd is képviselheti Önt.
+Szinte mindig, ha az ellenőrzés nagyobb összeget vagy több évet érint, ha a NAV egy ügylet megítélését vitatja, vagy ha az ügyletek bonyolultak (például kapcsolt vállalkozások, külföldi partnerek, áfa-visszaigénylés). Meghatalmazás alapján adótanácsadó, adószakértő, okleveles adószakértő vagy ügyvéd, például adójogi szakjogász végzettséggel rendelkező ügyvéd is képviselheti Önt.
 
 A képviselő segít abban, hogy csak a kért iratokat adja át, a magyarázatok szakszerűek legyenek, és a jegyzőkönyvre időben és megalapozottan reagáljon. Az ellenőrzés elején bevont szakember általában többet tud segíteni, mint a határozat után.
 
