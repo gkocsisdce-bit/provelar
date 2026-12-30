@@ -28,11 +28,11 @@ export async function generateMetadata(): Promise<Metadata> {
     // A canonical és a hreflang oldalanként van megadva (seoAlternates), mert a layoutból öröklődne.
     icons: {
       icon: [
-        { url: '/favicon-v5.svg', type: 'image/svg+xml' },
-        { url: '/favicon-v5-32.png', sizes: '32x32', type: 'image/png' },
+        { url: '/favicon-v6.svg', type: 'image/svg+xml' },
+        { url: '/favicon-v6-32.png', sizes: '32x32', type: 'image/png' },
       ],
-      shortcut: '/favicon-v5-32.png',
-      apple: '/apple-touch-icon-v4.png',
+      shortcut: '/favicon-v6-32.png',
+      apple: '/apple-touch-icon-v5.png',
     },
     manifest: '/manifest.webmanifest',
     openGraph: {

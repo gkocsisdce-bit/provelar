@@ -10,3 +10,4 @@ yarn-error.log*
 .yarn/*
 !.yarn/releases
 node_modules
+__pycache__/
