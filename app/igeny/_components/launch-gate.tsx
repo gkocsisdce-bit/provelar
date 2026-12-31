@@ -184,10 +184,10 @@ function WaitlistForm({ county, onChange, onOnline, closedHere, onBack }: {
         <CardDescription className="space-y-2">
           <span className="block">
             {partial
-              ? `${countyLabel(county)} területén ${closedHere!.length > 1 ? 'ezekre a szakterületekre' : 'erre a szakterületre'} most csatlakoznak az ellenőrzött szakemberek: ${catListText(closedHere!)}. `
-              : `${countyLabel(county)} területén most csatlakoznak az ellenőrzött szakemberek. `}
+              ? `${countyLabel(county)} területén ${closedHere!.length > 1 ? 'ezekre a szakterületekre' : 'erre a szakterületre'} most csatlakoznak az ellenőrzött szolgáltatók: ${catListText(closedHere!)}. `
+              : `${countyLabel(county)} területén most csatlakoznak az ellenőrzött szolgáltatók. `}
             Azt szeretnénk, hogy kérésére valóban több ajánlat közül választhasson, ezért az ajánlatkérést {partial ? (closedHere!.length > 1 ? 'ezeken a területeken' : 'ezen a területen') : 'itt'} akkor
-            indítjuk el, amikor elegendő szakember csatlakozott.
+            indítjuk el, amikor elegendő szolgáltató csatlakozott.
           </span>
           <span className="block">Ha megadja e-mail-címét, értesítjük, amint ajánlatot kérhet.</span>
         </CardDescription>
@@ -203,7 +203,7 @@ function WaitlistForm({ county, onChange, onOnline, closedHere, onBack }: {
         <div className="mb-6 rounded border border-primary/30 bg-primary/5 p-4 text-sm">
           <p className="font-semibold">Online együttműködéssel már most kérhet ajánlatot</p>
           <p className="mt-1 text-muted-foreground">
-            Ha nem ragaszkodik a személyes találkozóhoz, kérését az ország bármely részéről, online dolgozó ellenőrzött szakemberek is megkaphatják.
+            Ha nem ragaszkodik a személyes találkozóhoz, kérését az ország bármely részéről, online dolgozó ellenőrzött szolgáltatók is megkaphatják.
           </p>
           <Button type="button" className="mt-3" onClick={onOnline}>Online ajánlatot kérek</Button>
         </div>

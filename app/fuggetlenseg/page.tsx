@@ -7,7 +7,7 @@ import { seoAlternates } from '@/lib/seo';
 export const metadata = {
   alternates: seoAlternates('/fuggetlenseg'),
   title: 'Függetlenségi szabályzat',
-  description: 'Ki láthatja az ajánlatokat és az árakat, ki nem lehet szolgáltató, és milyen szabályok szerint jutnak el az ajánlatkérések a szakemberekhez.',
+  description: 'Ki láthatja az ajánlatokat és az árakat, ki nem lehet szolgáltató, és milyen szabályok szerint jutnak el az ajánlatkérések a szolgáltatókhoz.',
 };
 
 export default function IndependencePage() {
@@ -16,7 +16,7 @@ export default function IndependencePage() {
       <h2>1. A szabályzat célja</h2>
       <p>
         A Provelar egy olyan portál, amelyen az ügyfelek könyvvizsgálói, adótanácsadói, ügyvédi és könyvelői ajánlatokat
-        kérhetnek, a szakemberek pedig ajánlatot adhatnak. A szakemberek egymás versenytársai, ezért fontos, hogy az áraik és
+        kérhetnek, a szolgáltatók pedig ajánlatot adhatnak. A szolgáltatók egymás versenytársai, ezért fontos, hogy az áraik és
         ajánlataik illetéktelen kézbe ne kerüljenek, és hogy a portál senkit ne részesítsen előnyben.
       </p>
       <p>
@@ -28,40 +28,40 @@ export default function IndependencePage() {
 
       <h2>2. Ki láthatja az ajánlatokat és az árakat</h2>
       <p>
-        Az ajánlat tartalmát és árát csak az az ügyfél látja, akinek az ajánlat szól. Más szakember, más ügyfél és a
+        Az ajánlat tartalmát és árát csak az az ügyfél látja, akinek az ajánlat szól. Más szolgáltató, más ügyfél és a
         nyilvánosság nem fér hozzá.
       </p>
       <p>
         Az üzemeltető munkatársai az adminisztrációs felületen alapértelmezetten nem látják az ajánlatok tartalmát és árát,
         csak azokat az adatokat, amelyek a működéshez szükségesek: melyik ajánlatkérésre, mikor és ki küldött ajánlatot.
-        Ugyanez vonatkozik a szakember és az ügyfél között a portálon váltott kérdés-válasz üzenetekre is.
+        Ugyanez vonatkozik a szolgáltató és az ügyfél között a portálon váltott kérdés-válasz üzenetekre is.
       </p>
       <p>
         A portál automatikus ellenőrzései (például annak kiszűrése, hogy az ajánlatban a kapcsolatfelvétel előtt ne
         szerepeljen telefonszám vagy e-mail-cím) gépi úton futnak, emberi betekintés nélkül. Ha az ellenőrzés kétes adatot
-        talál, a rendszer a szakembert kéri meg az ajánlat javítására, nem az üzemeltetőt értesíti.
+        talál, a rendszer a szolgáltatót kéri meg az ajánlat javítására, nem az üzemeltetőt értesíti.
       </p>
 
       <h2>3. Mikor nyithatja meg az üzemeltető egy ajánlat tartalmát</h2>
       <p>Az üzemeltető egy ajánlat teljes tartalmát és árát kizárólag a következő három esetben nyithatja meg:</p>
       <ol>
         <li>
-          <strong>Az ajánlatot adó szakember kérésére.</strong> Ha a szakember az ügyfélszolgálathoz fordul egy ajánlata
+          <strong>Az ajánlatot adó szolgáltató kérésére.</strong> Ha a szolgáltató az ügyfélszolgálathoz fordul egy ajánlata
           miatt, a kérésben kiválasztja az érintett ajánlatot, és külön gombnyomással kifejezetten engedélyezi, hogy az
           ügyfélszolgálat annak az egy ajánlatnak a teljes tartalmát megtekintse. Az engedély csak arra az ajánlatra és az ügy
-          lezárásáig szól, és a szakember bármikor visszavonhatja.
+          lezárásáig szól, és a szolgáltató bármikor visszavonhatja.
         </li>
         <li>
           <strong>A címzett ügyfél bejelentése alapján.</strong> Ha az ügyfél panaszt tesz egy neki küldött ajánlat miatt
-          (például félrevezető, sértő vagy nem valódi szakembertől származó ajánlat), a „Bejelentés” gombbal megmutathatja azt
-          az üzemeltetőnek. Az ajánlatot adó szakember értesítést kap, és előadhatja az álláspontját.
+          (például félrevezető, sértő vagy nem valódi szolgáltatótól származó ajánlat), a „Bejelentés” gombbal megmutathatja azt
+          az üzemeltetőnek. Az ajánlatot adó szolgáltató értesítést kap, és előadhatja az álláspontját.
         </li>
         <li>
           <strong>Jogszabályi kötelezettség esetén.</strong> Például bírósági vagy hatósági megkeresésre.
         </li>
       </ol>
       <p>
-        Minden megnyitás naplózódik (ki, mikor, melyik ajánlatot és milyen okból nyitotta meg), és az ajánlatot adó szakember
+        Minden megnyitás naplózódik (ki, mikor, melyik ajánlatot és milyen okból nyitotta meg), és az ajánlatot adó szolgáltató
         minden megtekintést lát a vezérlőpultján, az ajánlatnál. Az első megtekintésről e-mailben is értesítjük — kivéve, ha
         ezt jogszabály vagy hatósági döntés tiltja. A naplót két évig őrizzük.
       </p>

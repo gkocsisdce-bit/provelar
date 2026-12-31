@@ -10,7 +10,7 @@ export async function GET() {
   const cats = m.categories.map((c) => `- ${CATEGORY_MAP[c] ?? c}`).join('\n');
   const body = `# ${BRAND_NAME}
 
-> ${BRAND_NAME} – ${m.tagline}. Független ajánlatkérő platform: az ügyfél leírja az igényét, és ellenőrzött engedéllyel rendelkező szakemberek küldenek személyre szabott árajánlatot.
+> ${BRAND_NAME} – ${m.tagline}. Független ajánlatkérő platform: az ügyfél leírja az igényét, és ellenőrzött engedéllyel rendelkező szolgáltatók küldenek személyre szabott árajánlatot.
 
 Ország: ${m.country} · Nyelv: ${m.locale} · Pénznem: ${m.currency}
 
@@ -19,7 +19,7 @@ ${cats}
 
 ## Fő oldalak
 - [Ajánlatkérés](${m.url}/igeny): igény leírása, ajánlatok fogadása
-- [Szolgáltatói regisztráció](${m.url}/szolgaltato-regisztracio): engedéllyel rendelkező szakemberek csatlakozása
+- [Szolgáltatói regisztráció](${m.url}/szolgaltato-regisztracio): engedéllyel rendelkező szolgáltatók csatlakozása
 - [Adatvédelem](${m.url}/adatvedelem)
 
 ## Működés

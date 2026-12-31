@@ -69,7 +69,7 @@ export function PublicWaitlist({ counties, initialRole, initialCounty }: { count
     <Card>
       <CardContent className="p-6">
         <div role="tablist" aria-label="Kinek szól a feliratkozás" className="mb-6 grid grid-cols-2 gap-2">
-          {([['ugyfel', 'Ajánlatot kérnék'], ['szakember', 'Szakemberként csatlakoznék']] as const).map(([id, label]) => (
+          {([['ugyfel', 'Ajánlatot kérnék'], ['szakember', 'Szolgáltatóként csatlakoznék']] as const).map(([id, label]) => (
             <button
               key={id}
               type="button"

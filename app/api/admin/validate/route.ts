@@ -88,7 +88,7 @@ export async function POST(request: Request) {
           <p>Engedélyeit ellenőriztük és fiókját jóváhagytuk.</p>
           ${existingSub
             ? '<p>Profilja módosításait jóváhagytuk, a fiókja ismét aktív.</p>'
-            : `${founder.isFounder ? `<p>Ön a ${founder.region ? regionAdjective(founder.region) : ''} <strong>alapító szakemberek</strong> egyike: a díjmentes időszak után ${FOUNDER_PRICE_YEARS} évig kedvezményes alapítói díjat fizet.</p>` : isEarly ? `<p>Ön a ${tier?.region ? regionAdjective(tier.region) : ''} <strong>korai csatlakozók</strong> egyike: a díjmentes időszak után az első díjköteles hónaptól 6 hónapig alapítói díjat fizet.</p>` : ''}
+            : `${founder.isFounder ? `<p>Ön a ${founder.region ? regionAdjective(founder.region) : ''} <strong>alapító szolgáltatók</strong> egyike: a díjmentes időszak után ${FOUNDER_PRICE_YEARS} évig kedvezményes alapítói díjat fizet.</p>` : isEarly ? `<p>Ön a ${tier?.region ? regionAdjective(tier.region) : ''} <strong>korai csatlakozók</strong> egyike: a díjmentes időszak után az első díjköteles hónaptól 6 hónapig alapítói díjat fizet.</p>` : ''}
               <p>Díjat addig nem fizet, amíg nem kapott megkeresést: <strong>${trialMonthsFor(founder.isFounder, professional.country)} hónapos ingyenes időszaka</strong>
               az első ügyfélkéréssel indul, amelyről értesítjük.</p>
               <p>Ajánlja a portált kollégáinak: minden jóváhagyott ajánlás fél havidíjat ér, két ajánlással egy teljes havidíjat megspórol. Meghívót a vezérlőpultjáról küldhet.</p>`}

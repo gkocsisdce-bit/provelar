@@ -42,7 +42,7 @@ export function OfferReport({ offerId }: { offerId: string }) {
   return (
     <div className="space-y-2 rounded border p-3">
       <p className="text-sm font-medium">Ajánlat bejelentése</p>
-      <Textarea rows={3} placeholder="Mi a probléma? (például félrevezető, sértő, vagy nem valódi szakembertől származik)" value={reason} onChange={(e) => setReason(e.target.value)} />
+      <Textarea rows={3} placeholder="Mi a probléma? (például félrevezető, sértő, vagy nem valódi szolgáltatótól származik)" value={reason} onChange={(e) => setReason(e.target.value)} />
       <p className="text-xs text-muted-foreground">
         A bejelentéssel ügyfélszolgálatunk megtekintheti ezt az ajánlatot. Az ajánlattevő értesítést kap a bejelentésről, de az Ön
         nevét és elérhetőségét nem adjuk ki neki.

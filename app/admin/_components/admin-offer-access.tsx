@@ -82,8 +82,8 @@ export function AdminOfferAccess() {
         <div>
           <CardTitle>Betekintés ajánlatokba</CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            Az ajánlatok tartalma és ára alapból rejtett. Csak a szakember kérésére, az ügyfél bejelentése alapján vagy jogszabályi
-            kötelezettség miatt nyitható meg. Minden megnyitás naplózódik, és az elsőről a szakember értesítést kap.
+            Az ajánlatok tartalma és ára alapból rejtett. Csak a szolgáltató kérésére, az ügyfél bejelentése alapján vagy jogszabályi
+            kötelezettség miatt nyitható meg. Minden megnyitás naplózódik, és az elsőről a szolgáltató értesítést kap.
           </p>
         </div>
         <Button size="sm" variant="outline" onClick={() => setLegalOpen(true)}>Hatósági megkeresés rögzítése</Button>
@@ -116,7 +116,7 @@ export function AdminOfferAccess() {
                   <TableCell>{a.views}×</TableCell>
                   <TableCell className="whitespace-nowrap text-right">
                     {a.closedAt ? (
-                      <span className="text-xs text-muted-foreground">{a.closedBy === 'PROVIDER' ? 'A szakember visszavonta' : 'Lezárva'}</span>
+                      <span className="text-xs text-muted-foreground">{a.closedBy === 'PROVIDER' ? 'A szolgáltató visszavonta' : 'Lezárva'}</span>
                     ) : (
                       <div className="flex justify-end gap-2">
                         <Button size="sm" disabled={busy} onClick={() => open(a)}>Megnyitás</Button>
@@ -175,7 +175,7 @@ export function AdminOfferAccess() {
             </div>
             <label className="flex items-start gap-2 text-sm">
               <input type="checkbox" className="mt-1" checked={!legal.notifyProvider} onChange={(e) => setLegal({ ...legal, notifyProvider: !e.target.checked })} />
-              A hatóság megtiltotta a szakember értesítését
+              A hatóság megtiltotta a szolgáltató értesítését
             </label>
             <Button className="w-full" disabled={busy} onClick={createLegal}>Rögzítés</Button>
           </div>

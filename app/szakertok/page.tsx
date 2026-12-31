@@ -5,7 +5,7 @@ import { seoAlternates } from '@/lib/seo';
 
 export const metadata = {
   title: 'Szakértők megyénként – könyvelő, adótanácsadó, könyvvizsgáló, ügyvéd',
-  description: 'Könyvelő, adótanácsadó, könyvvizsgáló és ügyvéd Budapesten, Pest megyében és minden megyeszékhelyen. Kérjen díjmentesen ajánlatot ellenőrzött szakemberektől.',
+  description: 'Könyvelő, adótanácsadó, könyvvizsgáló és ügyvéd Budapesten, Pest megyében és minden megyeszékhelyen. Kérjen díjmentesen ajánlatot ellenőrzött szolgáltatóktól.',
   alternates: seoAlternates('/szakertok'),
 };
 
@@ -17,7 +17,7 @@ export default function Page() {
         <div className="mx-auto max-w-[900px] px-4 py-14 text-center md:py-16">
           <h1 className="font-display text-3xl font-semibold leading-tight [hyphens:manual] sm:text-4xl">Szakértők megyénként</h1>
           <p className="mx-auto mt-4 max-w-2xl text-base text-[#F4F5EF]/80">
-            Válassza ki a szakterületet és a helyszínt, és kérjen díjmentesen ajánlatot ellenőrzött szakemberektől.
+            Válassza ki a szakterületet és a helyszínt, és kérjen díjmentesen ajánlatot ellenőrzött szolgáltatóktól.
           </p>
         </div>
       </section>

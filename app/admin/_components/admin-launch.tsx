@@ -306,8 +306,8 @@ export function AdminLaunch() {
       <p className="text-xs text-muted-foreground">
         Regionális: jóváhagyott szolgáltató, akinek a székhelye a régióban van – ők kapják meg a személyes, távolság szerinti
         kéréseket is. Csak országos: országos (online) működésű, de más régióbeli székhelyű szolgáltató; ő az online kéréseket kapja meg.
-        A küszöbbe a régió szakemberei számítanak; könyvelőnél a megengedett számig a csak országos (online) könyvelők is.
-        A régió minden megyéje együtt nyílik; ha az ügyfél megyéjében nincs személyes szakember, beküldés előtt választhat: a régióból vagy országosan kér ajánlatot.
+        A küszöbbe a régió szolgáltatói számítanak; könyvelőnél a megengedett számig a csak országos (online) könyvelők is.
+        A régió minden megyéje együtt nyílik; ha az ügyfél megyéjében nincs személyes szolgáltató, beküldés előtt választhat: a régióból vagy országosan kér ajánlatot.
         Színek: piros = minimum alatt, sárga = minimum megvan, zöld = cél elérve.
       </p>
 

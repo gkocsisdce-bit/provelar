@@ -23,7 +23,7 @@ export const ACCESS_KIND_LABEL: Record<OfferAccessKind, string> = {
 };
 
 export const ACCESS_KIND_ADMIN_LABEL: Record<OfferAccessKind, string> = {
-  PROVIDER_REQUEST: 'Szakember kérése',
+  PROVIDER_REQUEST: 'Szolgáltató kérése',
   CLIENT_REPORT: 'Ügyfél bejelentése',
   LEGAL: 'Jogszabályi kötelezettség',
 };
@@ -71,7 +71,7 @@ export async function openOfferAccess(opts: {
   const adminLink = `${appBaseUrl('HU')}/admin?tab=offer-access`;
   try {
     if (kind === 'PROVIDER_REQUEST') {
-      await mailAdmins('Ügyfélszolgálati kérés egy ajánlathoz', `<p>Egy szakember segítséget kért egy ajánlatával kapcsolatban (${esc(area)}), és engedélyezte az ajánlat megtekintését.</p><p><strong>Üzenete:</strong><br>${esc(reason).replace(/\n/g, '<br>')}</p><p><a href="${adminLink}">Megnyitás az adminban</a></p>`);
+      await mailAdmins('Ügyfélszolgálati kérés egy ajánlathoz', `<p>Egy szolgáltató segítséget kért egy ajánlatával kapcsolatban (${esc(area)}), és engedélyezte az ajánlat megtekintését.</p><p><strong>Üzenete:</strong><br>${esc(reason).replace(/\n/g, '<br>')}</p><p><a href="${adminLink}">Megnyitás az adminban</a></p>`);
     } else if (kind === 'CLIENT_REPORT') {
       await mailAdmins('Bejelentés egy ajánlatról', `<p>Egy ügyfél bejelentett egy neki küldött ajánlatot (${esc(area)}).</p><p><strong>A bejelentés:</strong><br>${esc(reason).replace(/\n/g, '<br>')}</p><p><a href="${adminLink}">Megnyitás az adminban</a></p>`);
       await mailProvider(offer.professional, 'Bejelentés érkezett az egyik ajánlatáról', [

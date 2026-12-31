@@ -63,12 +63,12 @@ const STEPS = [
   {
     n: '01',
     title: 'Írja le az igényét',
-    desc: 'Strukturált űrlapon adja meg, miben kér ajánlatot. A szakemberek pontosan látják, mire válaszolnak – az Ön nevét és elérhetőségét viszont nem.',
+    desc: 'Strukturált űrlapon adja meg, miben kér ajánlatot. A szolgáltatók pontosan látják, mire válaszolnak – az Ön nevét és elérhetőségét viszont nem.',
   },
   {
     n: '02',
-    title: 'Ajánlatokat kap ellenőrzött szakemberektől',
-    desc: 'Csak tevékenységi engedéllyel rendelkező, ellenőrzött szakemberek adhatnak ajánlatot. Az ajánlat előtt kérdezhetnek is Öntől, névtelenül.',
+    title: 'Ajánlatokat kap ellenőrzött szolgáltatóktól',
+    desc: 'Ajánlatot csak tevékenységi engedéllyel vagy kamarai tagsággal rendelkező szolgáltató adhat. Az ajánlat előtt kérdezhetnek is Öntől, névtelenül.',
   },
   {
     n: '03',
@@ -79,12 +79,12 @@ const STEPS = [
 
 const TRUST = [
   {
-    title: 'Ellenőrzött szakemberek',
+    title: 'Ellenőrzött szolgáltatók',
     desc: 'Minden szolgáltatót egyenként ellenőrzünk: tevékenységi engedély, nyilvántartási szám és felelős személy alapján, mielőtt ajánlatot adhatna.',
   },
   {
     title: 'Kéretlen hívások nélkül',
-    desc: 'Nincs nyilvános adatlap. Elérhetőségét csak az a legfeljebb három szakember kapja meg, akivel Ön maga lép kapcsolatba.',
+    desc: 'Nincs nyilvános adatlap. Elérhetőségét csak az a legfeljebb három szolgáltató kapja meg, akivel Ön maga lép kapcsolatba.',
   },
   {
     title: 'Átlátható döntés',
@@ -143,7 +143,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
               ))}
             </div>
             <p className="mx-auto mt-5 max-w-xl text-base text-[#F4F5EF]/80 sm:text-lg [hyphens:manual]">
-              Egy helyen, ellenőrzött tevékenységi engedéllyel rendelkező szolgáltatóktól.
+              Egy helyen, ellenőrzött, tevékenységi engedéllyel rendelkező szolgáltatóktól.
             </p>
           </FadeIn>
 
@@ -232,7 +232,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
         <div className="mx-auto max-w-[1100px] px-4">
           <SectionTitle
             title="Így néz ki a gyakorlatban"
-            intro="Az ajánlatkérő ellenőrzött szakemberek névtelen profilját és strukturált ajánlatát látja, a szakember pedig részletes igényt – a kapcsolatfelvételig alapesetben mindkét fél névtelen."
+            intro="Az ajánlatkérő ellenőrzött szolgáltatók névtelen profilját és strukturált ajánlatát látja, a szolgáltató pedig részletes igényt – a kapcsolatfelvételig alapesetben mindkét fél névtelen."
           />
           <HomeExamples />
         </div>
@@ -255,9 +255,9 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
             <h3 className="font-display text-2xl font-semibold">Miben más a Provelar?</h3>
             <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
               {[
-                ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
-                ['Csak néhány szakemberhez jut el', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
-                ['Közvetlenül a szakemberrel szerződik', 'A díjban és a feltételekben a szakemberrel közvetlenül állapodik meg, mi nem teszünk rá felárat.'],
+                ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szolgáltatók fizetik.'],
+                ['Nem Önnek kell válogatnia', 'Nem kell névsorokat böngésznie, profilokat összevetnie és egyenként telefonálnia. Leírja, mire van szüksége, és mi azokhoz a szolgáltatókhoz juttatjuk el, akiknek a szakterülete, ügyfélköre és elérhetősége megfelel az igényének. Önnek csak a beérkezett ajánlatok közül kell választania.'],
+                ['Közvetlenül a kiválasztott szolgáltatóval szerződik', 'A díjban és a feltételekben a szolgáltatóval közvetlenül állapodik meg, mi nem teszünk rá felárat.'],
                 ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás, csak az ajánlat számít.'],
               ].map(([t, d]) => (
                 <li key={t}>
@@ -278,7 +278,7 @@ export function HomeContent(_props: { counts?: Record<string, number> }) {
               dark
               eyebrow="Szakmai platform"
               title="Szakértőknek"
-              intro="Komoly megbízások, ellenőrzött szakmai közegben. Ide csak tevékenységi engedéllyel vagy kamarai tagsággal rendelkező szakemberek és szolgáltatók kerülhetnek be."
+              intro="Komoly megbízások, ellenőrzött szakmai közegben. Ide csak tevékenységi engedéllyel vagy kamarai tagsággal rendelkező szolgáltatók kerülhetnek be: egyéni szakemberek és cégek egyaránt."
             />
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2 md:gap-x-12">
               {[

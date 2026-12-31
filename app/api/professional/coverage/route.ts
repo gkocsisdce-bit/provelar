@@ -19,7 +19,7 @@ const REASON_LABEL: Record<string, string> = {
   legalArea: 'az ügytípus miatt (a profiljában nem jelölte meg)',
   language: 'a kérés nyelve miatt',
   foreign: 'határon átnyúló kérés miatt',
-  rotation: 'a forgó elosztás szerint más illeszkedő szakemberekhez jutott el (egy kérés csak korlátozott számú szakemberhez megy; legközelebb Ön kerül előbbre)',
+  rotation: 'a forgó elosztás szerint más illeszkedő szolgáltatókhoz jutott el (egy kérés csak korlátozott számú szolgáltatóhoz megy; legközelebb Ön kerül előbbre)',
   other: 'egyéb ok (pl. a kérés a csatlakozása vagy a díjmentes időszak előtt érkezett)',
 };
 

@@ -120,7 +120,7 @@ const button = (href: string, text: string) =>
 export function waitlistConfirmEmail(county: string, unsubscribeUrl: string): string {
   return mailShell(`
     <h2 style="margin:0 0 12px;font-size:19px;">Feliratkozását rögzítettük</h2>
-    <p>Köszönjük az érdeklődését. A ${BRAND_NAME} régiónként indul; jelenleg a szakértők csatlakoznak.</p>
+    <p>Köszönjük az érdeklődését. A ${BRAND_NAME} régiónként indul; jelenleg a szolgáltatók csatlakoznak.</p>
     <p>Amint <strong>${countyLabel(county)}</strong> területén is kérhet ajánlatot, egyetlen levélben értesítjük. Más célra az e-mail-címét nem használjuk.</p>
     <p style="color:#6b7280;font-size:12px;margin-top:24px;">Ha mégsem kér értesítést: <a href="${unsubscribeUrl}" style="color:#6b7280;">leiratkozás</a>.</p>
   `);
@@ -130,7 +130,7 @@ export function waitlistConfirmEmail(county: string, unsubscribeUrl: string): st
 export function providerWaitlistConfirmEmail(county: string, unsubscribeUrl: string): string {
   return mailShell(`
     <h2 style="margin:0 0 12px;font-size:19px;">Jelentkezését rögzítettük</h2>
-    <p>Köszönjük, hogy szakemberként csatlakozna a ${BRAND_NAME}-hoz (${countyLabel(county)}).</p>
+    <p>Köszönjük, hogy szolgáltatóként csatlakozna a ${BRAND_NAME}-hoz (${countyLabel(county)}).</p>
     <p>Amint a szolgáltatói regisztráció nyilvánosan is megnyílik, egyetlen levélben értesítjük, és elküldjük a regisztráció linkjét.
     Más célra az e-mail-címét nem használjuk.</p>
     <p style="color:#6b7280;font-size:12px;margin-top:24px;">Ha mégsem kér értesítést: <a href="${unsubscribeUrl}" style="color:#6b7280;">leiratkozás</a>.</p>
@@ -141,7 +141,7 @@ function waitlistOpenedEmail(county: string, requestUrl: string, unsubscribeUrl:
   return mailShell(`
     <h2 style="margin:0 0 12px;font-size:19px;">Elindult: ${countyLabel(county)} területén már kérhet ajánlatot</h2>
     <p>Korábban feliratkozott, hogy értesítsük. Mostantól ${countyLabel(county)} területén is leírhatja, milyen szakértőre van szüksége
-    (${catListText(cats)}), és ellenőrzött szakemberek küldenek Önnek ajánlatot.</p>
+    (${catListText(cats)}), és ellenőrzött szolgáltatók küldenek Önnek ajánlatot.</p>
     ${button(requestUrl, 'Ajánlatot kérek')}
     <p style="color:#6b7280;font-size:12px;">Ez az egyetlen értesítés, amelyet a feliratkozás alapján küldünk; e-mail-címét 30 napon belül töröljük a listáról.
     <a href="${unsubscribeUrl}" style="color:#6b7280;">Leiratkozás</a></p>

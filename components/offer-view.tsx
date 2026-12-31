@@ -48,7 +48,7 @@ export function ProviderProfileSummary({ p }: { p: any }) {
   return (
     <div className="text-sm">
       <p className="flex flex-wrap items-center gap-x-3 gap-y-1 font-medium">
-        <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-gold-text" /> {p?.verified ? 'Ellenőrzött szakember' : 'Szakember'}</span>
+        <span className="flex items-center gap-1.5"><ShieldCheck className="h-4 w-4 text-gold-text" /> {p?.verified ? 'Ellenőrzött szolgáltató' : 'Szolgáltató'}</span>
         {p?.city && <span className="flex items-center gap-1 font-normal text-muted-foreground"><MapPin className="h-3.5 w-3.5" /> {p.city}</span>}
       </p>
       <dl className="mt-3 grid grid-cols-1 gap-x-4 gap-y-2 min-[420px]:grid-cols-[auto_1fr]">

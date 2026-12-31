@@ -23,7 +23,7 @@ function whereText(p: Props): string {
   if (p.remoteAccepted === 'online') return 'A megadott feltételekkel';
   const km = parseInt(p.maxDistanceKm, 10);
   if (Number.isFinite(km) && km > 0) return `A megadott ${km} km-es körzetben`;
-  return 'A személyes munkát vállaló szakértők közül';
+  return 'A személyes munkát vállaló szolgáltatók közül';
 }
 
 const groupLabel = (g: Group) => g.categories.map((c) => CATEGORY_MAP[c] ?? c).join(' + ');
@@ -82,7 +82,7 @@ export function MatchPreviewBox(props: Props) {
     return (
       <div className="flex gap-2 rounded border border-emerald-600/30 bg-emerald-50 p-3 text-sm text-emerald-900" role="status">
         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-        <p>{where} több szolgáltató is elérhető, kérése több szakértőhöz eljut.</p>
+        <p>{where} több szolgáltató is elérhető, kérése több szolgáltatóhoz eljut.</p>
       </div>
     );
   }

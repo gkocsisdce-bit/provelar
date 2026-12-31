@@ -457,7 +457,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           </div>
         )}
         <p className="text-sm text-muted-foreground">
-          Pontosan így látják kérését a szakemberek. {groups.length > 1 ? 'Minden szakterület csak a neki szóló adatokat kapja meg.' : ''} Ha valamit módosítana, a „Módosítás” gombbal visszaléphet.
+          Pontosan így látják kérését a szolgáltatók. {groups.length > 1 ? 'Minden szakterület csak a neki szóló adatokat kapja meg.' : ''} Ha valamit módosítana, a „Módosítás” gombbal visszaléphet.
         </p>
         {groups.map((g) => (
           <div key={g.key} className="rounded-lg border p-4 space-y-3">
@@ -473,7 +473,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           <p className="flex items-center gap-1.5 font-semibold"><Lock className="h-4 w-4" aria-hidden /> Csak a kapcsolatfelvétel után látják</p>
           <p className="mt-1 text-muted-foreground">
             Az Ön neve, e-mail-címe és telefonszáma{form.shareTaxChoice === 'NO' || !form.shareTaxNumber ? ' (adószámát nem osztotta meg, azt nem kapják meg)' : ''}.
-            Ezeket csak az a szakember kapja meg, akivel Ön kapcsolatba lép.
+            Ezeket csak az a szolgáltató kapja meg, akivel Ön kapcsolatba lép.
           </p>
         </div>
       </div>
@@ -792,10 +792,10 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
               <div className="space-y-2 text-sm">
                 <p>
                   {launchCounty === 'Budapest' ? 'Budapesten' : `${launchCounty} megyében`} erre a szakterületre most nincs személyes
-                  együttműködést vállaló szakember. Hogyan küldjük el a kérését?
+                  együttműködést vállaló szolgáltató. Hogyan küldjük el a kérését?
                 </p>
                 {!scopeAsk?.regionOk && scopeAsk?.regionLabel && (
-                  <p>A régióban ({scopeAsk.regionLabel}) sincs még ilyen szakember, ezért országosan, online együttműködéssel kérhet ajánlatot.</p>
+                  <p>A régióban ({scopeAsk.regionLabel}) sincs még ilyen szolgáltató, ezért országosan, online együttműködéssel kérhet ajánlatot.</p>
                 )}
               </div>
             </DialogDescription>
@@ -933,7 +933,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         {hasAccountant && hasTax && (
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 mt-4">
             Könyvelést és adótanácsadást együtt jelölt be. Erre a megkeresésre ajánlatot
-            csak olyan szakértő adhat, aki regisztrált könyvelő <strong className="font-extrabold text-red-700 dark:text-red-400">ÉS</strong> adószakember
+            csak olyan szolgáltató adhat, aki regisztrált könyvelő <strong className="font-extrabold text-red-700 dark:text-red-400">ÉS</strong> adószakember
             is egyben – a „csak könyvelők" nem fogják megkapni ajánlatkérését. Ha Önnek elég a könyvelő véleménye,
             ne pipálja be az „Adózási szakértők" opciót.
           </div>
@@ -943,7 +943,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             <Label className="text-base font-semibold">Milyen részletes legyen az ajánlatkérés? *</Label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { id: 'quick', label: 'Gyors ajánlatkérés', time: 'kb. 3 perc', desc: 'Csak az ajánlathoz szükséges kérdések. A szakemberek ebből is tudnak árajánlatot adni.' },
+                { id: 'quick', label: 'Gyors ajánlatkérés', time: 'kb. 3 perc', desc: 'Csak az ajánlathoz szükséges kérdések. A szolgáltatók ebből is tudnak árajánlatot adni.' },
                 { id: 'full', label: 'Részletes ajánlatkérés', time: 'kb. 6 perc', desc: 'Néhány további kérdés: pontosabb ajánlatokat kap, kevesebb visszakérdezéssel, így hamarabb megtalálja a megfelelő szakembert.' },
               ].map((m) => (
                 <div
@@ -1060,7 +1060,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             />
           </div>
           <div>
-            <Label className="text-base font-semibold">Legfeljebb milyen messze lehet a szakértő? *</Label>
+            <Label className="text-base font-semibold">Legfeljebb milyen messze lehet a szolgáltató? *</Label>
             <RadioGroup value={String(form.maxDistanceKm ?? '')} onValueChange={(v: string) => update('maxDistanceKm', v)} className="mt-2 grid grid-cols-2 sm:grid-cols-5 gap-2">
               {[['10', '10 km'], ['20', '20 km'], ['30', '30 km'], ['50', '50 km'], ['ANY', 'Nem számít']].map(([v, l]) => (
                 <div key={v} className="flex items-center space-x-2">
@@ -1070,7 +1070,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
               ))}
             </RadioGroup>
             <p className="text-xs text-muted-foreground mt-2">
-              Légvonalban, a települések középpontja között számolva. Csak azok a szakértők kapják meg a kérését, akiknek a székhelye ezen
+              Légvonalban, a települések középpontja között számolva. Csak azok a szolgáltatók kapják meg a kérését, akiknek a székhelye ezen
               belül van, és akik ilyen távolságra vállalnak személyes munkát.
             </p>
           </div>
@@ -1616,7 +1616,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         />
         <Label className="text-base font-semibold">Ajánlati határidő</Label>
         <p className="text-sm text-muted-foreground">
-          Meddig várja az ajánlatokat? Legalább 3 munkanapot javaslunk, hogy a szakértőknek legyen idejük átgondolt ajánlatot adni; legfeljebb 14 nap választható.
+          Meddig várja az ajánlatokat? Legalább 3 munkanapot javaslunk, hogy a szolgáltatóknak legyen idejük átgondolt ajánlatot adni; legfeljebb 14 nap választható.
         </p>
         {urgentAllowed && (
           <div className="rounded-lg border border-border p-3 space-y-2">
@@ -1639,7 +1639,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             </div>
             {form.urgent && (
               <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded p-2">
-                Rövid határidő esetén kevesebb ajánlat érkezhet, és előfordulhat, hogy egy sem. A szakértők látják, hogy a kérés sürgős.
+                Rövid határidő esetén kevesebb ajánlat érkezhet, és előfordulhat, hogy egy sem. A szolgáltatók látják, hogy a kérés sürgős.
               </p>
             )}
           </div>
@@ -1732,7 +1732,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         <Label className="text-base font-semibold">Regisztráció</Label>
         <p className="text-sm text-muted-foreground">
           Csak a nevére és az e-mail-címére van szükség, jelszó nem kell. Egy megerősítő levelet küldünk; a benne lévő linkre
-          kattintva a kérése kimegy a szakembereknek, és Ön be is lép a vezérlőpultjára. A regisztrációval elfogadja az{' '}
+          kattintva a kérése kimegy a szolgáltatóknak, és Ön be is lép a vezérlőpultjára. A regisztrációval elfogadja az{' '}
           <a href="/aszf" target="_blank" rel="noopener noreferrer" className="text-primary underline">ÁSZF</a>-et; adatait az{' '}
           <a href="/adatvedelem" target="_blank" rel="noopener noreferrer" className="text-primary underline">adatvédelmi tájékoztató</a> szerint kezeljük.
         </p>

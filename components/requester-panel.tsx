@@ -308,7 +308,7 @@ export function RequesterPanel({ endpoint, emptyCta }: { endpoint: string; empty
                                     {of.revisedAfterSupplementAt && <Badge variant="outline">A kiegészítés után módosítva</Badge>}
                                   </div>
                                   <p className="mt-0.5 flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-                                    <ShieldCheck className="h-3.5 w-3.5" /> {(of.provider?.credentials ?? []).join(', ') || 'Ellenőrzött szakember'}
+                                    <ShieldCheck className="h-3.5 w-3.5" /> {(of.provider?.credentials ?? []).join(', ') || 'Ellenőrzött szolgáltató'}
                                     {of.provider?.city && <><span>·</span><MapPin className="h-3.5 w-3.5" /> {of.provider.city}</>}
                                   </p>
                                   <p className="mt-0.5 text-xs text-muted-foreground">
@@ -644,7 +644,7 @@ function DirectContactReport({ requestId }: { requestId: string }) {
   };
   return (
     <div className="rounded border p-3 space-y-2 text-sm">
-      <p>Ki és hogyan kereste meg (telefon, e-mail)? A szakembereknek a választás előtt csak a portál üzenetküldőjében szabad kérdezniük.</p>
+      <p>Ki és hogyan kereste meg (telefon, e-mail)? A szolgáltatóknak a választás előtt csak a portál üzenetküldőjében szabad kérdezniük.</p>
       <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={2000} className="w-full rounded border bg-background p-2 text-sm" />
       <div className="flex gap-2">
         <button type="button" disabled={busy || note.trim().length < 5} onClick={send} className="rounded bg-primary px-3 py-1.5 text-primary-foreground disabled:opacity-50">Elküldöm</button>

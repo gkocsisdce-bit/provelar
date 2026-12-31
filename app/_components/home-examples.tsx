@@ -201,7 +201,7 @@ export function HomeExamples() {
 
   const requestCard = (
     <div className="rounded-lg border bg-card p-5 sm:p-6">
-      <p className="eyebrow mb-4">Minta · amit a szakember lát</p>
+      <p className="eyebrow mb-4">Minta · amit a szolgáltató lát</p>
       <p className="font-display text-lg font-semibold">{ex.request.title}</p>
       <dl className="mt-4 grid grid-cols-1 gap-x-4 gap-y-2 border-t pt-4 text-sm min-[400px]:grid-cols-2">
         {ex.request.rows.map(([k, v]) => (
@@ -213,7 +213,7 @@ export function HomeExamples() {
       </dl>
       <p className="mt-3 text-sm text-gold-text">+ további {ex.request.more} adat és az ügyfél saját leírása</p>
       <p className="mt-4 border-t pt-4 text-xs text-muted-foreground">
-        Az ügyfél neve és elérhetősége csak akkor látszik, ha az ügyfél kapcsolatba lép a szakemberrel.
+        Az ügyfél neve és elérhetősége csak akkor látszik, ha az ügyfél kapcsolatba lép a szolgáltatóval.
       </p>
     </div>
   );

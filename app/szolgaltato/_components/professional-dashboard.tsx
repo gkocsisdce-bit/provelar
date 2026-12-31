@@ -933,7 +933,7 @@ export function ProfessionalDashboard({
             </div>
             <RequesterPanel
               endpoint="/api/service-requests?mine=1"
-              emptyCta={{ href: '/igeny', label: 'Új keresés indítása', text: 'Indítson keresést, hogy ajánlatokat kapjon más szakértőktől.' }}
+              emptyCta={{ href: '/igeny', label: 'Új keresés indítása', text: 'Indítson keresést, hogy ajánlatokat kapjon más szolgáltatóktól.' }}
             />
           </div>
         )}

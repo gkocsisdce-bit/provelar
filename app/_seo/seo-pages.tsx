@@ -14,6 +14,13 @@ import { SEO_LOCATIONS, SEO_PROFESSIONS, countyInForm, seoLocation, seoProfessio
 
 // Helyi aloldalak (Gábor, 2026-12-15). Egy oldal: szakterület × helyszín; plusz szakterületenként egy áttekintő oldal.
 
+/** Kit ellenőrzünk: a kamarai szakmáknál kamarai tagságot, a többinél tevékenységi engedélyt (Gábor, 2026-12-31). */
+function verifiedLine(slug: string): string {
+  if (slug === 'konyvvizsgalo') return 'Ajánlatot csak egyenként ellenőrzött, kamarai tag könyvvizsgáló adhat.';
+  if (slug === 'ugyved') return 'Ajánlatot csak egyenként ellenőrzött, kamarai tag ügyvéd adhat.';
+  return 'Ajánlatot csak egyenként ellenőrzött, tevékenységi engedéllyel rendelkező szolgáltató adhat.';
+}
+
 export function SeoShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col">
@@ -109,16 +116,16 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
             </ul>
             <p className="mt-4 text-sm text-muted-foreground">
               {loc.towns.length > 0
-                ? `Nem csak ${loc.inForm}: a ${loc.county === 'Pest' ? 'megye' : `${loc.county} megye`} más településeiről is kérhet ajánlatot, például ${loc.towns.join(', ')} környékéről. Ha online együttműködést választ, az ország bármely részéről dolgozó szakember ajánlatot adhat.`
-                : 'A főváros minden kerületéből és az agglomerációból is kérhet ajánlatot. Ha online együttműködést választ, az ország bármely részéről dolgozó szakember ajánlatot adhat.'}
+                ? `Nem csak ${loc.inForm}: a ${loc.county === 'Pest' ? 'megye' : `${loc.county} megye`} más településeiről is kérhet ajánlatot, például ${loc.towns.join(', ')} környékéről. Ha online együttműködést választ, az ország bármely részéről dolgozó szolgáltató ajánlatot adhat.`
+                : 'A főváros minden kerületéből és az agglomerációból is kérhet ajánlatot. Ha online együttműködést választ, az ország bármely részéről dolgozó szolgáltató ajánlatot adhat.'}
             </p>
           </div>
           <div>
             <h2 className="font-display text-2xl font-semibold">Hogyan működik?</h2>
             <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
-              <li><strong className="text-foreground">1. Leírja az igényét</strong> egy strukturált űrlapon – a nevét és elérhetőségét a szakemberek nem látják.</li>
+              <li><strong className="text-foreground">1. Leírja az igényét</strong> egy strukturált űrlapon – a nevét és elérhetőségét a szolgáltatók nem látják.</li>
               <li><strong className="text-foreground">2. Ajánlatokat kap</strong> az igényéhez leginkább illő, ellenőrzött {prof.pluralAcc}.</li>
-              <li><strong className="text-foreground">3. Ön dönt:</strong> legfeljebb három szakemberrel veszi fel a kapcsolatot, és közvetlenül velük állapodik meg.</li>
+              <li><strong className="text-foreground">3. Ön dönt:</strong> legfeljebb három szolgáltatóval veszi fel a kapcsolatot, és közvetlenül velük állapodik meg.</li>
             </ol>
           </div>
         </div>
@@ -141,9 +148,9 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
           <h2 className="font-display text-2xl font-semibold">Miben más a Provelar?</h2>
           <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
             {[
-              ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
-              ['Nem árasztják el megkeresésekkel', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
-              ['Csak ellenőrzött szakemberek', 'Ajánlatot csak tevékenységi engedéllyel vagy kamarai tagsággal rendelkező, egyenként ellenőrzött szakember adhat.'],
+              ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szolgáltatók fizetik.'],
+              ['Nem Önnek kell válogatnia', 'Nem kell névsorokat böngésznie, profilokat összevetnie és egyenként telefonálnia. Leírja, mire van szüksége, és mi azokhoz a szolgáltatókhoz juttatjuk el, akiknek a szakterülete, ügyfélköre és elérhetősége megfelel az igényének. Önnek csak a beérkezett ajánlatok közül kell választania.'],
+              ['Csak ellenőrzött szolgáltatók', verifiedLine(prof.slug)],
               ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás.'],
             ].map(([t, d]) => (
               <li key={t}>
@@ -278,15 +285,15 @@ export async function SeoProfessionHub({ profSlug }: { profSlug: string }) {
             </ul>
             <p className="mt-4 text-sm text-muted-foreground">
               Online és személyes együttműködésre is kérhet ajánlatot. Online együttműködésnél az ország bármely részéről dolgozó
-              szakember ajánlatot adhat; személyesnél a megadott távolságon belüliek.
+              szolgáltató ajánlatot adhat; személyesnél a megadott távolságon belüliek.
             </p>
           </div>
           <div>
             <h2 className="font-display text-2xl font-semibold">Hogyan működik?</h2>
             <ol className="mt-4 space-y-3 text-sm text-muted-foreground">
-              <li><strong className="text-foreground">1. Leírja az igényét</strong> egy strukturált űrlapon – a nevét és elérhetőségét a szakemberek nem látják.</li>
+              <li><strong className="text-foreground">1. Leírja az igényét</strong> egy strukturált űrlapon – a nevét és elérhetőségét a szolgáltatók nem látják.</li>
               <li><strong className="text-foreground">2. Ajánlatokat kap</strong> az igényéhez leginkább illő, ellenőrzött {prof.pluralAcc}.</li>
-              <li><strong className="text-foreground">3. Ön dönt:</strong> legfeljebb három szakemberrel veszi fel a kapcsolatot, és közvetlenül velük állapodik meg.</li>
+              <li><strong className="text-foreground">3. Ön dönt:</strong> legfeljebb három szolgáltatóval veszi fel a kapcsolatot, és közvetlenül velük állapodik meg.</li>
             </ol>
           </div>
         </div>
@@ -297,9 +304,9 @@ export async function SeoProfessionHub({ profSlug }: { profSlug: string }) {
           <h2 className="font-display text-2xl font-semibold">Miben más a Provelar?</h2>
           <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
             {[
-              ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szakemberek fizetik.'],
-              ['Nem árasztják el megkeresésekkel', 'Kérése nem jut el több száz szakemberhez, csak ahhoz a néhányhoz, akinek a szakterülete, ügyfélköre és elérhetősége illeszkedik hozzá.'],
-              ['Csak ellenőrzött szakemberek', 'Ajánlatot csak tevékenységi engedéllyel vagy kamarai tagsággal rendelkező, egyenként ellenőrzött szakember adhat.'],
+              ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szolgáltatók fizetik.'],
+              ['Nem Önnek kell válogatnia', 'Nem kell névsorokat böngésznie, profilokat összevetnie és egyenként telefonálnia. Leírja, mire van szüksége, és mi azokhoz a szolgáltatókhoz juttatjuk el, akiknek a szakterülete, ügyfélköre és elérhetősége megfelel az igényének. Önnek csak a beérkezett ajánlatok közül kell választania.'],
+              ['Csak ellenőrzött szolgáltatók', verifiedLine(prof.slug)],
               ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás.'],
             ].map(([t, d]) => (
               <li key={t}>
@@ -367,7 +374,7 @@ export async function SeoProfessionHub({ profSlug }: { profSlug: string }) {
               </span>
             ))}
             {' '}· {prof.name}ként csatlakozna?{' '}
-            <Link href="/szolgaltato-regisztracio" className="text-foreground underline underline-offset-4">Regisztráció szakembereknek</Link>
+            <Link href="/szolgaltato-regisztracio" className="text-foreground underline underline-offset-4">Regisztráció szolgáltatóknak</Link>
           </p>
         </div>
       </section>
