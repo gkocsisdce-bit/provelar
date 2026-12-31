@@ -1679,7 +1679,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         {showTargetDate && (
           <div className="space-y-2 pt-2">
             <Label className="text-base font-semibold">A szolgáltatás teljesítésének céldátuma (opcionális)</Label>
-            <p className="text-sm text-muted-foreground">Mikorra kéri a munka elvégzését?</p>
+            <p className="text-sm text-muted-foreground">Mikorra kéri a feladat elvégzését?</p>
             <Popover open={reportOpen} onOpenChange={setReportOpen}>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-start text-left">
