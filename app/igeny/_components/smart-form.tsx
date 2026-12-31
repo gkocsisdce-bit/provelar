@@ -475,7 +475,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           <p className="flex items-center gap-1.5 font-semibold"><Lock className="h-4 w-4" aria-hidden /> Csak a kapcsolatfelvétel után látják</p>
           <p className="mt-1 text-muted-foreground">
             Az Ön neve, e-mail-címe és telefonszáma{form.shareTaxChoice === 'NO' || !form.shareTaxNumber ? ' (adószámát nem osztotta meg, azt nem kapják meg)' : ''}.
-            Ezeket csak az a szolgáltató kapja meg, akivel Ön kapcsolatba lép, így senki nem hívhatja fel kéretlenül.
+            Ezeket csak az a szolgáltató kapja meg, akivel Ön kapcsolatba lép, így nem hívhatják fel kéretlenül.
           </p>
         </div>
       </div>
