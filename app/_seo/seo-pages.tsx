@@ -148,8 +148,9 @@ export async function SeoLocationPage({ profSlug, locSlug }: { profSlug: string;
           <h2 className="font-display text-2xl font-semibold">Miben más a Provelar?</h2>
           <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
             {[
+              ['Nem Önnek kell válogatnia', 'Nem kell névsorokat böngésznie, profilokat összevetnie és egyenként telefonálnia. Leírja, mire van szüksége, és mi azokhoz a szolgáltatókhoz juttatjuk el, akiknek a szakterülete, ügyfélköre és elérhetősége megfelel az igényének.'],
+              ['Viszont Ön választ, nem Önt választják', 'A szolgáltatók csak az igényét látják, a nevét és az elérhetőségét nem, így senki nem hívhatja fel kéretlenül, mielőtt ajánlatot látna. A beérkezett ajánlatok közül Ön választja ki, kivel veszi fel a kapcsolatot (legfeljebb hárommal), és csak ők kapják meg az elérhetőségét.'],
               ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szolgáltatók fizetik.'],
-              ['Nem Önnek kell válogatnia', 'Nem kell névsorokat böngésznie, profilokat összevetnie és egyenként telefonálnia. Leírja, mire van szüksége, és mi azokhoz a szolgáltatókhoz juttatjuk el, akiknek a szakterülete, ügyfélköre és elérhetősége megfelel az igényének. Önnek csak a beérkezett ajánlatok közül kell választania.'],
               ['Csak ellenőrzött szolgáltatók', verifiedLine(prof.slug)],
               ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás.'],
             ].map(([t, d]) => (
@@ -304,8 +305,9 @@ export async function SeoProfessionHub({ profSlug }: { profSlug: string }) {
           <h2 className="font-display text-2xl font-semibold">Miben más a Provelar?</h2>
           <ul className="mt-5 grid grid-cols-1 gap-x-10 gap-y-5 md:grid-cols-2">
             {[
+              ['Nem Önnek kell válogatnia', 'Nem kell névsorokat böngésznie, profilokat összevetnie és egyenként telefonálnia. Leírja, mire van szüksége, és mi azokhoz a szolgáltatókhoz juttatjuk el, akiknek a szakterülete, ügyfélköre és elérhetősége megfelel az igényének.'],
+              ['Viszont Ön választ, nem Önt választják', 'A szolgáltatók csak az igényét látják, a nevét és az elérhetőségét nem, így senki nem hívhatja fel kéretlenül, mielőtt ajánlatot látna. A beérkezett ajánlatok közül Ön választja ki, kivel veszi fel a kapcsolatot (legfeljebb hárommal), és csak ők kapják meg az elérhetőségét.'],
               ['Önnek díjmentes', 'Az ajánlatkérés és az ajánlatok fogadása ingyenes, és semmire nem kötelezi. A portál díját a szolgáltatók fizetik.'],
-              ['Nem Önnek kell válogatnia', 'Nem kell névsorokat böngésznie, profilokat összevetnie és egyenként telefonálnia. Leírja, mire van szüksége, és mi azokhoz a szolgáltatókhoz juttatjuk el, akiknek a szakterülete, ügyfélköre és elérhetősége megfelel az igényének. Önnek csak a beérkezett ajánlatok közül kell választania.'],
               ['Csak ellenőrzött szolgáltatók', verifiedLine(prof.slug)],
               ['Senki nem veheti meg az első helyet', 'Az ajánlatok semleges sorrendben jelennek meg. Nincs kiemelés, nincs fizetett előresorolás.'],
             ].map(([t, d]) => (
