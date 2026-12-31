@@ -5,6 +5,7 @@
 import { pickLawyerDetails, FORMATION_SUB } from '@/lib/lawyer-tree';
 import { COOPERATION_BY_BRANCH } from '@/lib/constants';
 import { pickDetails, TAX_FORMS_COMPANY, TAX_FORMS_SOLE } from '@/lib/request-details';
+import { geoFromBody } from '@/lib/request-geo';
 
 const yn = (v: any) => (v === 'yes' ? true : v === 'no' ? false : null);
 const COOP_ENUM = ['CONTINUOUS', 'ONE_TIME', 'UNKNOWN'];
@@ -15,22 +16,23 @@ export function previewRequests(form: any): PreviewGroup[] {
   const cats: string[] = form.categories ?? [];
   const hasAcc = cats.includes('ACCOUNTANT'), hasTax = cats.includes('TAX_ADVISOR'), hasAud = cats.includes('AUDITOR'), hasLaw = cats.includes('LAWYER');
   const details = form.details ?? {};
-  const online = form.remoteAccepted === 'online';
   const share = form.shareTaxNumber === true && String(form.taxNumber ?? '').trim() ? String(form.taxNumber).trim() : null;
   const navCase = form.navProcedure === 'yes' || (Array.isArray(details.taxTasks) && details.taxTasks.includes('NAV'));
   const urgent = form.urgent === true && (hasLaw || navCase);
   const taxFormLabel = [...TAX_FORMS_SOLE, ...TAX_FORMS_COMPANY].find((t) => t.value === details.taxFormCode)?.label ?? null;
   const caseValue = form.caseValue ? `${String(form.caseValue).trim()} ${form.caseValueUnit || ''}`.trim() : null;
 
+  const geo = geoFromBody(form);
   const base = {
     entityType: form.entityType || null,
     hasTaxNumber: form.entityType === 'INDIVIDUAL' ? form.hasTaxNumber === true : null,
     crossBorder: yn(form.crossBorder),
     crossBorderCountries: form.crossBorderCountries || null,
-    geoScope: online ? 'NATIONAL' : form.geoScope || 'NATIONAL',
-    geoCounties: online ? [] : form.geoCounties ?? [],
-    geoCities: online ? [] : form.geoCities ? String(form.geoCities).split(',').map((c: string) => c.trim()).filter(Boolean) : [],
-    maxDistanceKm: !online && form.geoScope === 'DISTANCE' && form.maxDistanceKm ? parseInt(form.maxDistanceKm) : null,
+    // A területi mezők pontosan úgy, ahogy a szerver menti (lib/request-geo.ts), különben az előnézet mást mutatna.
+    geoScope: geo.geoScope,
+    geoCounties: geo.geoCounties,
+    geoCities: geo.geoCities,
+    maxDistanceKm: geo.maxDistanceKm,
     remoteAccepted: form.remoteAccepted || null,
     deadline: form.deadline || null,
     reportDeadline: form.reportDeadline || null,
