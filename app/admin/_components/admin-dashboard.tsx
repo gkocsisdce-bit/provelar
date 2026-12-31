@@ -1,5 +1,6 @@
 'use client';
 
+import { AdminSources } from './admin-sources';
 import { AdminFormFunnel } from './admin-form-funnel';
 import { AdminMetrics } from './admin-metrics';
 import { AdminDeliveryCaps } from './admin-delivery-caps';
@@ -394,6 +395,7 @@ export function AdminDashboard() {
             <AdminDeliveryCaps />
             <AdminContactStats />
             <AdminFormFunnel />
+            <AdminSources />
             {/* Fő számok */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <Card>

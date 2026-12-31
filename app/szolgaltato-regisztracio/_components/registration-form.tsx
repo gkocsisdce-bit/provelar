@@ -1,4 +1,5 @@
 'use client';
+import { readStoredSource } from '@/lib/traffic-source';
 import { FOUNDER_PRICE_YEARS } from '@/lib/pricing';
 
 import { useState, useEffect } from 'react';
@@ -404,6 +405,7 @@ export function ProfessionalRegistrationForm() {
           password: form.password,
           phone: form.phone,
           role: 'PROFESSIONAL',
+          source: readStoredSource(),
         }),
       });
       const signupData = await signupRes.json();

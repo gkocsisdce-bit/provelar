@@ -83,6 +83,12 @@ export default function PrivacyPage() {
             <td>2 év</td>
           </tr>
           <tr>
+            <td>Forráskövetés: honnan érkezett a látogató az oldalra (a kereső vagy a hivatkozó weboldal neve, kampányjelölés), ha ajánlatot kér vagy szolgáltatóként regisztrál</td>
+            <td>annak mérése, melyik csatornán találnak ránk az ügyfelek és a szolgáltatók</td>
+            <td>jogos érdek (GDPR 6. cikk (1) f); a böngészőben csak a munkamenet végéig tároljuk, azonosítót és IP-címet nem rögzítünk</td>
+            <td>az ajánlatkéréssel, illetve a szolgáltatói fiókkal együtt</td>
+          </tr>
+          <tr>
             <td>Kollégameghívó: a meghívott kolléga e-mail-címe (ha a szolgáltató megadja), a meghívó ideje és állapota (megnyitotta, regisztrált)</td>
             <td>az ajánlás nyomon követése és a kedvezmény jóváírása a meghívó szolgáltatónak</td>
             <td>jogos érdek (GDPR 6. cikk (1) f); a meghívót a szolgáltató a saját levelezőjéből küldi, a portál a kollégának nem ír</td>

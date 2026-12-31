@@ -1,5 +1,6 @@
 'use client';
 
+import { readStoredSource } from '@/lib/traffic-source';
 import { useState, useEffect, useRef, createContext, useContext } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useRouter } from 'next/navigation';
@@ -608,7 +609,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
     const reqRes = await fetch('/api/service-requests', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...form, ...(forceOnline ? { remoteAccepted: 'online' } : {}), ...scopeExtra.current, launchCounty, invite }),
+      body: JSON.stringify({ ...form, ...(forceOnline ? { remoteAccepted: 'online' } : {}), ...scopeExtra.current, launchCounty, invite, source: readStoredSource() }),
     });
     const reqData = await reqRes.json();
     if (!reqRes.ok) {

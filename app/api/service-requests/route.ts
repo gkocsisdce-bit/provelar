@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { sanitizeSource } from '@/lib/traffic-source';
 import { deadlineError, pickDetails, TAX_FORMS_COMPANY, TAX_FORMS_SOLE } from '@/lib/request-details';
 import { cleanLawyerSubs, lawyerAnswersMissing, lawyerArea, pickLawyerDetails, FORMATION_SUB } from '@/lib/lawyer-tree';
 const taxFormLabel = (code: unknown): string | null =>
@@ -268,6 +269,7 @@ export async function POST(request: Request) {
       } else {
         Object.assign(data, accountingFields);
       }
+      data.source = sanitizeSource(body.source);
       const sr = await prisma.serviceRequest.create({ data });
       createdIds.push(sr.id);
       // A teljes, mentett kérés megy a párosításba (ügyfélkör, ügyvédi ügytípus, elérés – mind ugyanabból).

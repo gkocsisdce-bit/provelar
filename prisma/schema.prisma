@@ -173,6 +173,8 @@ model Session {
 
 model Professional {
   id                  String              @id @default(cuid())
+  // Forráskövetés: honnan érkezett regisztrációkor.
+  signupSource        String?
   userId              String              @unique
   // Az ország, ahol a szolgáltató engedélye érvényes (egy profil = egy ország; több országhoz külön profil).
   country             String              @default("HU")
@@ -351,6 +353,8 @@ model Subscription {
 
 model ServiceRequest {
   id                  String              @id @default(cuid())
+  // Forráskövetés: honnan érkezett az ügyfél (pl. „google”, „mkvk.hu”) – azonosító nélkül.
+  source              String?
   userId              String
   // Célország: annak az országnak a joga/adózása, amelyben az ügy felmerül. Kérésenként pontosan egy;
   // csak ebben az országban engedéllyel rendelkező szolgáltatók kaphatják meg.

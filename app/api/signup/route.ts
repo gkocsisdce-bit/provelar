@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { sanitizeSource } from '@/lib/traffic-source';
 import { NextResponse } from 'next/server';
 import { BLOCKED_PROVIDER_MESSAGE, isBlockedProvider } from '@/lib/provider-blocklist';
 import { passwordPolicyError } from '@/lib/password-policy';
@@ -86,6 +87,7 @@ export async function POST(request: Request) {
           country: market.code,
           languages: [market.language],
           status: 'PENDING_VALIDATION',
+          signupSource: sanitizeSource(body?.source),
         },
       });
     }
