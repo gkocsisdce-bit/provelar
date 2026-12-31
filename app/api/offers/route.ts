@@ -109,7 +109,7 @@ export async function POST(request: Request) {
 
     // Lejárat ellenőrzése: a határidő napján 16:00 (Europe/Budapest) után nem lehet ajánlatot tenni.
     if (sr.status === 'EXPIRED' || sr.status === 'CLOSED' || isRequestExpired(sr.deadline, sr.extendedDeadline)) {
-      return NextResponse.json({ error: 'Az ajánlati határidő lejárt, erre a megkeresésre már nem lehet ajánlatot tenni' }, { status: 400 });
+      return NextResponse.json({ error: 'Az ajánlattételi határidő lejárt, erre a megkeresésre már nem lehet ajánlatot tenni' }, { status: 400 });
     }
 
     // Check existing offer

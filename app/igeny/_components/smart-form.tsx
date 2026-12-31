@@ -1603,7 +1603,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
   function renderDeadlineStep() {
     const selectedDate = form.deadline ? new Date(form.deadline) : undefined;
     const reportDate = form.reportDeadline ? new Date(form.reportDeadline) : undefined;
-    // "Teljesítés céldátuma" csak ott releváns, ahol eseti (ONE_TIME) jellegű,
+    // "A szolgáltatás teljesítésének céldátuma" csak ott releváns, ahol eseti (ONE_TIME) jellegű,
     // konkrét eredménytermékre (szakvélemény/jelentés/dokumentáció) irányuló megbízás van:
     // könyvvizsgáló eseti tanúsítás, eseti adószakértői szakvélemény, eseti ügyvédi szakvélemény/okirat.
     // Nem jelenik meg a folyamatos (havi rendszeres) együttműködésnél, az éves kötelező
@@ -1623,7 +1623,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           maxDistanceKm={String(form.maxDistanceKm ?? '')}
           officeLocation={form.officeLocation} showOk
         />
-        <Label className="text-base font-semibold">Ajánlati határidő</Label>
+        <Label className="text-base font-semibold">Ajánlattételi határidő</Label>
         <p className="text-sm text-muted-foreground">
           Meddig várja az ajánlatokat? Legalább 3 munkanapot javaslunk, hogy a szolgáltatóknak legyen idejük átgondolt ajánlatot adni; legfeljebb 14 nap választható.
         </p>
@@ -1673,13 +1673,13 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           </PopoverContent>
         </Popover>
         <p className="text-sm text-muted-foreground bg-muted/50 p-3 rounded-lg">
-          Az ajánlati határidő minden esetben 16:00-kor zárul.
+          Az ajánlattételi határidő minden esetben 16:00-kor zárul.
         </p>
 
         {showTargetDate && (
           <div className="space-y-2 pt-2">
-            <Label className="text-base font-semibold">Milyen határidővel kéri? (opcionális)</Label>
-            <p className="text-sm text-muted-foreground">Ha van olyan időpont, ameddig a munkának el kell készülnie (pl. a szerződés átnézésének), adja meg itt. Ez nem az ajánlatok beérkezésének határideje.</p>
+            <Label className="text-base font-semibold">A szolgáltatás teljesítésének céldátuma (opcionális)</Label>
+            <p className="text-sm text-muted-foreground">Mikorra kéri a munka elvégzését?</p>
             <Popover open={reportOpen} onOpenChange={setReportOpen}>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-start text-left">
