@@ -102,7 +102,7 @@ function buildSections(req: any): Section[] {
   if (req?.urgent) push(base, 'Sürgősség', <span className="font-semibold text-destructive">Sürgős</span>);
   if (req?.detailed) push(base, 'Kérés típusa', <span className="font-semibold">Részletes kérés</span>);
   push(base, 'Ajánlattételi határidő', req?.deadline ? <><SafeDate date={req.extendedDeadline || req.deadline} options={{ dateStyle: 'medium' }} /> 16:00</> : null);
-  push(base, 'Teljesítés céldátuma', req?.reportDeadline ? <SafeDate date={req.reportDeadline} options={{ dateStyle: 'medium' }} /> : null);
+  push(base, 'Kért teljesítési határidő', req?.reportDeadline ? <SafeDate date={req.reportDeadline} options={{ dateStyle: 'medium' }} /> : null);
   push(base, 'Határon átnyúló vonatkozás', yesNo(req?.crossBorder));
   if (req?.crossBorder) push(base, 'Érintett ország(ok)', req?.crossBorderCountries);
   if (base.length) sections.push({ title: 'Alap adatok', items: base });

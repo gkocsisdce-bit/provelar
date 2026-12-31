@@ -991,7 +991,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         </div>
         <div>
           <Label className="text-base font-semibold">{branch === 'LAWYER' ? 'Milyen díjazásra nyitott? (kötelező)' : branch === 'AUDITOR' ? 'Kért díjtípus (nem kötelező)' : 'Kért díjtípus (kötelező)'}</Label>
-          {branch === 'LAWYER' && <p className="text-xs text-muted-foreground mt-0.5">Ez az Ön preferenciája; az ügyvéd az ajánlatában a saját díjformáját adja meg.</p>}
+          {branch === 'LAWYER' && <p className="text-xs text-muted-foreground mt-0.5">Ez csak az Ön kívánsága; az ügyvéd az ajánlatában a saját díjformáját adja meg.</p>}
           <RadioGroup value={form.feeByBranch?.[branch] ?? ''} onValueChange={(v: string) => setBranchFee(branch, v)} className="mt-2 space-y-2">
             {feeOpts.map((ft: any) => {
               const ftDisabled = noRecurring && (ft.value === 'MONTHLY' || ft.value === 'YEARLY');
@@ -1678,8 +1678,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
 
         {showTargetDate && (
           <div className="space-y-2 pt-2">
-            <Label className="text-base font-semibold">Teljesítés céldátuma</Label>
-            <p className="text-sm text-muted-foreground">Mikorra kell elkészülnie a kért szakvéleménynek / jelentésnek / dokumentációnak? (opcionális)</p>
+            <Label className="text-base font-semibold">Milyen határidővel kéri? (opcionális)</Label>
+            <p className="text-sm text-muted-foreground">Ha van olyan időpont, ameddig a munkának el kell készülnie (pl. a szerződés átnézésének), adja meg itt. Ez nem az ajánlatok beérkezésének határideje.</p>
             <Popover open={reportOpen} onOpenChange={setReportOpen}>
               <PopoverTrigger asChild>
                 <Button variant="outline" className="w-full justify-start text-left">
