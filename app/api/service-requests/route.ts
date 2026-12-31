@@ -5,6 +5,7 @@ import { deadlineError, pickDetails, TAX_FORMS_COMPANY, TAX_FORMS_SOLE } from '@
 import { cleanLawyerSubs, lawyerAnswersMissing, lawyerArea, pickLawyerDetails, FORMATION_SUB } from '@/lib/lawyer-tree';
 const taxFormLabel = (code: unknown): string | null =>
   [...TAX_FORMS_SOLE, ...TAX_FORMS_COMPANY].find((t) => t.value === code && t.value !== 'ADVICE')?.label ?? (code === 'ADVICE' ? 'Még nem döntött, tanácsot kér' : null);
+import { clientTextsContactError } from '@/lib/contact-filter';
 import { NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
@@ -89,6 +90,8 @@ export async function POST(request: Request) {
     if (body.remoteAccepted !== 'online' && body.remoteAccepted !== 'in_person') {
       return NextResponse.json({ error: 'Kérjük, válassza ki az együttműködés formáját (online vagy személyes).' }, { status: 400 });
     }
+    const contactErr = clientTextsContactError(body);
+    if (contactErr) return NextResponse.json({ error: contactErr }, { status: 400 });
     if (body.remoteAccepted === 'in_person' && !isKnownCity(body.officeLocation)) {
       return NextResponse.json({ error: 'Személyes együttműködésnél kérjük, válassza ki a települését a listából.' }, { status: 400 });
     }

@@ -96,6 +96,7 @@ function buildSections(req: any): Section[] {
   } else if (req?.remoteAccepted === 'in_person') {
     const legacy = req?.geoScope === 'COUNTY' ? (req.geoCounties ?? []).join(', ') : req?.geoScope === 'CITY' ? (req.geoCities ?? []).join(', ') : null;
     push(base, 'Együttműködés formája', 'Személyes');
+    push(base, 'Település (személyes egyeztetéshez)', req?.officeLocation);
     push(base, 'Legnagyobb távolság', legacy ? legacy : req?.maxDistanceKm ? `${req.maxDistanceKm} km (légvonal)` : 'Nem számít');
   }
   if (req?.urgent) push(base, 'Sürgősség', <span className="font-semibold text-destructive">Sürgős</span>);
@@ -122,7 +123,8 @@ function buildSections(req: any): Section[] {
   ) : null);
   push(acc, 'Főtevékenység', req?.mainActivity);
   if (req?.isMainJob != null) push(acc, 'Jelleg', req.isMainJob ? 'Főállás' : 'Mellékállás');
-  push(acc, 'Székhely / telephely', req?.officeLocation);
+  // Személyes kérésnél a település az alapadatok között van (Gábor, 2026-12-31).
+  if (req?.remoteAccepted !== 'in_person') push(acc, 'Székhely / telephely', req?.officeLocation);
   push(acc, 'Árbevétel', req?.revenue);
   push(acc, 'Alkalmazottak száma', req?.employeeCount != null ? String(req.employeeCount) : null);
   push(acc, 'Adózási forma', req?.taxForm);

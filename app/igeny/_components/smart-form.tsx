@@ -1,6 +1,7 @@
 'use client';
 
 import { readStoredSource } from '@/lib/traffic-source';
+import { clientContactInfoError, clientTextsContactError } from '@/lib/contact-filter';
 import { useState, useEffect, useRef, createContext, useContext } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from '@/components/ui/dialog';
 import { useRouter } from 'next/navigation';
@@ -541,6 +542,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
   };
 
   const canNext = () => {
+    // Elérhetőség az ügyfél leírásában: amíg benne van, nem lehet továbblépni (Gábor, 2026-12-31).
+    if (clientTextsContactError(form as any)) return false;
     // Item 6: NAV eljárás mező kötelező (ha könyvelés/adó ág); „Igen” esetén a leírás is.
     const navRequired = hasAccountant || hasTax;
     const navOk = !navRequired
@@ -1169,6 +1172,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
                 <p className={`text-xs ${(form.lawyerFormationDescription?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
                   {(form.lawyerFormationDescription?.trim().length ?? 0)}/50 karakter (legalább 50)
                 </p>
+                {clientContactInfoError(form.lawyerFormationDescription) && <p className="text-xs text-destructive">{clientContactInfoError(form.lawyerFormationDescription)}</p>}
               </div>
             )}
           </div>
@@ -1250,6 +1254,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
                   <p className={`text-xs ${(form.navProcedureDesc?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
                     {(form.navProcedureDesc?.trim().length ?? 0)}/50 karakter (legalább 50)
                   </p>
+                  {clientContactInfoError(form.navProcedureDesc) && <p className="text-xs text-destructive">{clientContactInfoError(form.navProcedureDesc)}</p>}
                 </div>
                 {renderNavExtras('nav')}
               </>
@@ -1558,6 +1563,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             ) : (
               <p className="text-xs text-muted-foreground">Nem kötelező: a könyvelési díjat a megadott munkamennyiség alapján is meg tudják ajánlani.</p>
             )}
+            {clientContactInfoError(form.descAccountingTax) && <p className="text-xs text-destructive">{clientContactInfoError(form.descAccountingTax)}</p>}
           </div>
         )}
         {hasAuditor && (
@@ -1572,6 +1578,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             <p className={`text-xs ${(form.descAuditor?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
               {(form.descAuditor?.trim().length ?? 0)}/50 karakter (legalább 50)
             </p>
+            {clientContactInfoError(form.descAuditor) && <p className="text-xs text-destructive">{clientContactInfoError(form.descAuditor)}</p>}
           </div>
         )}
         {hasLawyer && (
@@ -1586,6 +1593,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             <p className={`text-xs ${(form.lawyerDescription?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
               {(form.lawyerDescription?.trim().length ?? 0)}/50 karakter (legalább 50)
             </p>
+            {clientContactInfoError(form.lawyerDescription) && <p className="text-xs text-destructive">{clientContactInfoError(form.lawyerDescription)}</p>}
           </div>
         )}
       </div>
@@ -1855,6 +1863,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         <p className={`text-xs ${(form.lawyerDescription?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
           {(form.lawyerDescription?.trim().length ?? 0)}/50 karakter (legalább 50)
         </p>
+        {clientContactInfoError(form.lawyerDescription) && <p className="text-xs text-destructive">{clientContactInfoError(form.lawyerDescription)}</p>}
       </div>
     );
   }
@@ -1970,6 +1979,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
                   <p className={`text-xs ${(form.navProcedureDesc?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
                     {(form.navProcedureDesc?.trim().length ?? 0)}/50 karakter (legalább 50)
                   </p>
+                  {clientContactInfoError(form.navProcedureDesc) && <p className="text-xs text-destructive">{clientContactInfoError(form.navProcedureDesc)}</p>}
                 </div>
                 {renderNavExtras('nav')}
               </>

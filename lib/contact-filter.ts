@@ -24,3 +24,22 @@ export function contactInfoError(text: string): string | null {
   return `A szöveg ${what} tartalmaz. Elérhetőséget csak a kapcsolatfelvétel után cserélnek a felek – addig a portál mindkét felet névtelenül kezeli. Kérjük, törölje az elérhetőséget.`;
 }
 
+
+/** Az ügyfél leírásaiban (ajánlatkérés): ugyanaz a szűrő, az ügyfélnek szóló magyarázattal (Gábor, 2026-12-31). */
+export function clientContactInfoError(text: string | null | undefined): string | null {
+  const k = contactInfoKind(text ?? '');
+  if (!k) return null;
+  const what = k === 'email' ? 'e-mail-címet' : k === 'phone' ? 'telefonszámot' : 'webcímet';
+  return `A leírás ${what} tartalmaz. Kérjük, törölje: elérhetőségét csak annak a szolgáltatónak adjuk ki, akivel Ön kapcsolatba lép.`;
+}
+
+/** Az ajánlatkérés szabad szöveges mezői, amelyeket a szolgáltatók a kapcsolatfelvétel előtt látnak. */
+export const CLIENT_TEXT_FIELDS = ['description', 'descAccountingTax', 'descAuditor', 'lawyerDescription', 'lawyerFormationDescription', 'navProcedureDesc'] as const;
+
+export function clientTextsContactError(body: Record<string, any>): string | null {
+  for (const f of CLIENT_TEXT_FIELDS) {
+    const err = clientContactInfoError(typeof body?.[f] === 'string' ? body[f] : '');
+    if (err) return err;
+  }
+  return null;
+}
