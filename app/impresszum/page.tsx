@@ -45,7 +45,7 @@ export default function ImprintPage() {
       <h2>A szolgáltatás jellege</h2>
       <p>
         A Provelar független, online ajánlatkérő platform. Az ügyfelek ajánlatot kérhetnek könyvelőktől,
-        adótanácsadóktól, könyvvizsgálóktól és ügyvédektől. A platform üzemeltetője maga nem nyújt könyvelési,
+        adótanácsadóktól, adószakértőktől, okleveles adószakértőktől, könyvvizsgálóktól és ügyvédektől. A platform üzemeltetője maga nem nyújt könyvelési,
         adótanácsadási, könyvvizsgálói vagy jogi szolgáltatást, és nem részese az ügyfél és a szolgáltató között
         létrejövő szerződésnek. Részletek az <a href="/aszf">Általános Szerződési Feltételekben</a>.
       </p>

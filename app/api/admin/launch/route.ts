@@ -14,7 +14,7 @@ import { REGIONS, REGION_COUNTIES, REGION_LABEL, regionOf, type Region } from '@
 import { LAUNCH_CATS, catListText, closedByMinimum } from '@/lib/launch-cats';
 
 // Számnév után egyes szám: „2 könyvelő”.
-const CAT_SINGULAR: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adótanácsadó', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
+const CAT_SINGULAR: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adószakember', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
 async function getTargets() {
   const row = await prisma.appSetting.findUnique({ where: { key: TARGETS_KEY } });
   return parseTargets(row?.value);

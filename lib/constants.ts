@@ -2,14 +2,14 @@ import { CREDENTIALS } from '@/lib/credentials';
 
 export const CATEGORIES = [
   { id: 'ACCOUNTANT', label: 'Könyvelők', description: 'Egyszeres és kettős könyvvitel, bérszámfejtés, adóbevallások' },
-  { id: 'TAX_ADVISOR', label: 'Adózási szakértők', description: 'Adótervezés, adóoptimalizálás, NAV képviselet' },
+  { id: 'TAX_ADVISOR', label: 'Adószakemberek', description: 'Adótervezés, adóoptimalizálás, NAV képviselet' },
   { id: 'AUDITOR', label: 'Könyvvizsgálók', description: 'Kötelező és önkéntes könyvvizsgálat, pénzügyi átvilágítás' },
   { id: 'LAWYER', label: 'Ügyvédek', description: 'Cégalapítás, szerződések, peres képviselet, GDPR' },
 ] as const;
 
 export const CATEGORY_MAP: Record<string, string> = {
   ACCOUNTANT: 'Könyvelők',
-  TAX_ADVISOR: 'Adózási szakértők',
+  TAX_ADVISOR: 'Adószakemberek',
   AUDITOR: 'Könyvvizsgálók',
   LAWYER: 'Ügyvédek',
 };

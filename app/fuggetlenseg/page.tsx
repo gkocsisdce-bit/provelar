@@ -15,7 +15,7 @@ export default function IndependencePage() {
     <LegalPage title="Függetlenségi szabályzat">
       <h2>1. A szabályzat célja</h2>
       <p>
-        A Provelar egy olyan portál, amelyen az ügyfelek könyvvizsgálói, adótanácsadói, ügyvédi és könyvelői ajánlatokat
+        A Provelar egy olyan portál, amelyen az ügyfelek könyvvizsgálói, adótanácsadói, adószakértői, ügyvédi és könyvelői ajánlatokat
         kérhetnek, a szolgáltatók pedig ajánlatot adhatnak. A szolgáltatók egymás versenytársai, ezért fontos, hogy az áraik és
         ajánlataik illetéktelen kézbe ne kerüljenek, és hogy a portál senkit ne részesítsen előnyben.
       </p>

@@ -78,7 +78,7 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
       groups.push({ key: 'AUDITOR', title: 'Könyvvizsgáló', categories: covered });
     } else {
       if (categories.includes('ACCOUNTANT')) groups.push({ key: 'ACCOUNTANT', title: 'Könyvelő', categories: ['ACCOUNTANT'] });
-      if (categories.includes('TAX_ADVISOR')) groups.push({ key: 'TAX_ADVISOR', title: 'Adózási szakértő', categories: ['TAX_ADVISOR'] });
+      if (categories.includes('TAX_ADVISOR')) groups.push({ key: 'TAX_ADVISOR', title: 'Adószakember', categories: ['TAX_ADVISOR'] });
     }
     if (categories.includes('LAWYER')) groups.push({ key: 'LAWYER', title: 'Ügyvéd', categories: ['LAWYER'] });
     return groups;

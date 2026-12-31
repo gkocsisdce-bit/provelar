@@ -20,7 +20,7 @@ export default function TermsPage() {
       </p>
       <p>
         Az ÁSZF hatálya kiterjed minden felhasználóra: az ajánlatot kérő ügyfelekre (a továbbiakban: Ügyfél), valamint
-        a Platformon regisztrált könyvelőkre, adótanácsadókra, könyvvizsgálókra és ügyvédekre (a továbbiakban:
+        a Platformon regisztrált könyvelőkre, adótanácsadókra, adószakértőkre, okleveles adószakértőkre, könyvvizsgálókra és ügyvédekre (a továbbiakban:
         Szolgáltató). A Platform regisztrációval történő használata az ÁSZF elfogadásának minősül.
       </p>
 

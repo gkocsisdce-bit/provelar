@@ -51,7 +51,7 @@ const EXAMPLES: Example[] = [
       content: {
         scopeIncluded: 'Az apport illeték- és társaságiadó-vonzatainak elemzése, a kedvezményes eszközátruházás feltételeinek vizsgálata, a szokásos piaci ár dokumentálásának áttekintése.',
         scopeExcluded: 'Ingatlanértékelés, hatósági eljárásban való képviselet.',
-        deliverable: 'Írásos adószakértői összefoglaló',
+        deliverable: 'Írásos összefoglaló, továbbá 60 perc online egyeztetés',
         deliveryTime: 'A megbízástól 3 hét',
       },
     },

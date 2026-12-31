@@ -34,7 +34,7 @@ const LOGO_MIN_PX = 400; // minimum szélesség és magasság
 // Névelő számnév előtt: „az 5”, de „a 3”, „a 15”.
 const article = (n: number) => (/^(1|5\d?|5\d\d)$/.test(String(n)) ? 'az' : 'a');
 
-const CAT_SINGULAR: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adótanácsadó', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
+const CAT_SINGULAR: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adószakember', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
 
 // Alapítói helyek: általános magyarázat és a székhely megyéjére, a kiválasztott szakterületekre szabott sorok.
 function FounderSlotsInfo({
@@ -217,7 +217,7 @@ export function ProfessionalRegistrationForm() {
       groups.push({ key: 'AUDITOR', title: 'Könyvvizsgáló', categories: covered });
     } else {
       if (categories.includes('ACCOUNTANT')) groups.push({ key: 'ACCOUNTANT', title: 'Könyvelő', categories: ['ACCOUNTANT'] });
-      if (categories.includes('TAX_ADVISOR')) groups.push({ key: 'TAX_ADVISOR', title: 'Adózási szakértő', categories: ['TAX_ADVISOR'] });
+      if (categories.includes('TAX_ADVISOR')) groups.push({ key: 'TAX_ADVISOR', title: 'Adószakember', categories: ['TAX_ADVISOR'] });
     }
     if (categories.includes('LAWYER')) groups.push({ key: 'LAWYER', title: 'Ügyvéd', categories: ['LAWYER'] });
     return groups;

@@ -5,7 +5,7 @@ export const LAUNCH_CATS = ['ACCOUNTANT', 'TAX_ADVISOR', 'AUDITOR', 'LAWYER'] as
 
 export const LAUNCH_CAT_SINGULAR: Record<string, string> = {
   ACCOUNTANT: 'könyvelő',
-  TAX_ADVISOR: 'adótanácsadó',
+  TAX_ADVISOR: 'adószakember',
   AUDITOR: 'könyvvizsgáló',
   LAWYER: 'ügyvéd',
 };

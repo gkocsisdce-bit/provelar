@@ -429,7 +429,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
       : k === 'aud' ? (stepKeys.includes('auditInfo') ? 'auditInfo' : 'description')
       : stepKeys.includes('acctWork') ? 'acctWork' : stepKeys.includes('taxTask') ? 'taxTask' : 'description';
     const title = (cats: string[]) =>
-      cats.length === 2 ? 'a könyvelők és adótanácsadók' : cats[0] === 'ACCOUNTANT' ? 'a könyvelők' : cats[0] === 'TAX_ADVISOR' ? 'az adótanácsadók' : cats[0] === 'AUDITOR' ? 'a könyvvizsgálók' : 'az ügyvédek';
+      cats.length === 2 ? 'a könyvelők és adószakemberek' : cats[0] === 'ACCOUNTANT' ? 'a könyvelők' : cats[0] === 'TAX_ADVISOR' ? 'az adószakemberek' : cats[0] === 'AUDITOR' ? 'a könyvvizsgálók' : 'az ügyvédek';
     return (
       <div className="space-y-5">
         <Label className="text-base font-semibold">Ellenőrzés beküldés előtt</Label>
@@ -935,7 +935,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             Könyvelést és adótanácsadást együtt jelölt be. Erre a megkeresésre ajánlatot
             csak olyan szolgáltató adhat, aki regisztrált könyvelő <strong className="font-extrabold text-red-700 dark:text-red-400">ÉS</strong> adószakember
             is egyben – a „csak könyvelők" nem fogják megkapni ajánlatkérését. Ha Önnek elég a könyvelő véleménye,
-            ne pipálja be az „Adózási szakértők" opciót.
+            ne pipálja be az „Adószakemberek" opciót.
           </div>
         )}
         {form.categories.length > 0 && (

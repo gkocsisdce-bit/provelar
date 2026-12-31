@@ -54,7 +54,7 @@ const PROFESSIONS_BY_SLUG: SeoProfession[] = [
     plural: 'adótanácsadók',
     pluralAcc: 'adótanácsadóktól',
     services: ['adótervezés', 'NAV-ellenőrzés és képviselet', 'magánszemélyek adóügyei', 'tranzakciók és ingatlanügyletek adózása'],
-    intro: 'Vállalkozása vagy magánszemélyként felmerült adókérdése van, NAV-ellenőrzés előtt áll, vagy egy ügyletet tervez? Írja le a helyzetet, és engedéllyel rendelkező, ellenőrzött adótanácsadók küldenek Önnek ajánlatot.',
+    intro: 'Vállalkozása vagy magánszemélyként felmerült adókérdése van, NAV-ellenőrzés előtt áll, vagy egy ügyletet tervez? Írja le a helyzetet, és ellenőrzött, nyilvántartásba vett adótanácsadók, adószakértők és okleveles adószakértők küldenek Önnek ajánlatot.',
     faqs: [
       { q: 'Mikor érdemes adótanácsadót megbízni?', a: 'Jellemzően akkor, ha adótervezésre vagy jogszerű adóoptimalizálásra van szüksége, vállalkozást indít vagy alakít át, ingatlan- vagy cégügyletet tervez, kapcsolt vállalkozások közötti ügyletei vannak (transzferár-kérdések), külföldi jövedelme van, illetve NAV-ellenőrzés előtt vagy alatt. Minél korábban kér tanácsot, annál több lehetőség marad a jó megoldásra.' },
       { q: 'Képviselhet-e az adótanácsadó a NAV előtt?', a: 'Igen, a nyilvántartásba vett adótanácsadó, adószakértő és okleveles adószakértő meghatalmazás alapján képviselheti Önt az adóhatóság előtt. Adóügyben ügyvéd is képviselheti, például adójogi szakjogász végzettséggel rendelkező ügyvéd.' },

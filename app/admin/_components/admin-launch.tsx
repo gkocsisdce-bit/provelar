@@ -105,7 +105,7 @@ function TargetsEditor({ targets, busy, onSave }: { targets: LaunchTargets; busy
 
 type Pending = { action: 'open' | 'openAll' | 'close'; region: string | null } | { action: 'cat'; region: string; category: string; open: boolean } | null;
 
-const CAT_LOWER: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adótanácsadó', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
+const CAT_LOWER: Record<string, string> = { ACCOUNTANT: 'könyvelő', TAX_ADVISOR: 'adószakember', AUDITOR: 'könyvvizsgáló', LAWYER: 'ügyvéd' };
 
 function LawyerSubAreasNotice() {
   const [info, setInfo] = useState<{ notSet: number; toNotify: number } | null>(null);
