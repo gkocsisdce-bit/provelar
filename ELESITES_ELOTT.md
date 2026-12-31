@@ -134,3 +134,7 @@ Szűrés: TEÁOR 6920 + 6910 (főtevékenység), cégforma kft./rt./bt. + Ügyv�
 - [ ] **Címzettkorlát a kommunikációban:** „egy kérés egyszerre legfeljebb 12 szakemberhez jut el” – ha kommunikáljuk, a 12 (admin: szakmánként állítható) csak a szövegekkel együtt változhat. Javaslat: ÁSZF-ben is rögzíteni, a jogi átnézésnél.
 - [ ] **Szövegvázlat, elosztási szabályok, piaci adatok** (konyvelok.hu, 60 lezárt kérés, 2026-12-17): az átadási összefoglaló „Üzenet a szakembereknek” része. Nyilvános felhasználás előtt az adatokat frissíteni, versenytársat nem megnevezni.
 - [ ] **Indulás után:** havi összesítő a szakember vezérlőpultján (hány kérést kapott a régiójában, hol áll a forgó elosztásban).
+
+## Engedélyek ellenőrzése (Gábor, 2026-12-31)
+
+- [ ] **Indulás után, ha naponta többen regisztrálnak:** PM-nyilvántartás feltöltése az admin Jóváhagyás fülén. A letöltött Excelből a rendszer összeveti a jóváhagyásra váró PM-es engedélyeket (mérlegképes könyvelő, adótanácsadó, adószakértő, okleveles adószakértő): engedélyszám, név, érvényesség. A szolgáltató mellett jelzés: „Szerepel, a név egyezik” / „Nem találtam”; a jóváhagyás továbbra is kézi döntés. Ügyvéd és könyvvizsgáló (kamarai tagság): egyenként keresünk. Előfeltétel: minta a PM Excelből (oszlopok). A licenc rekordokon a validationMethod = AUTOMATIC már jelöli, mely engedélyek automatizálhatók.
