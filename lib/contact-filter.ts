@@ -4,8 +4,10 @@
 // inkább engedjen át egy ritka trükköt, mint hogy egy ártatlan összeget (pl. „450 000 Ft”) tiltson.
 const EMAIL_RE = /[A-Z0-9._%+-]+\s*(@|\(at\)|\[at\])\s*[A-Z0-9.-]+\s*(\.|\(dot\)|\[dot\])\s*[A-Z]{2,}/i;
 const URL_RE = /(https?:\/\/|www\.)\S+|\b[a-z0-9-]{2,}\.(hu|com|eu|net|org|at|de|io|info|biz|co\.uk|ch|it|fr|es|nl)\b/i;
-// Telefonszám: +36 / 06 kezdet, vagy 9+ számjegy elválasztókkal; pénzösszeget (Ft, HUF, EUR, €) nem.
-const PHONE_RE = /(\+\s?\d{2}|\b06)[\s\-/().]*\d{1,3}([\s\-/().]*\d){6,}|\b\d{2,3}[\s\-/]\d{3}[\s\-/]\d{3,4}\b(?!\s*(ft|huf|eur|€|forint))/i;
+// Telefonszám: +36 / 06 kezdet, vagy előtag nélkül a hazai „30 123 4567” / „1 234 5678” alak (2-3-4 / 1-3-4).
+// A 3-3-3 csoportos számot nem nézzük telefonnak, mert az ezres tagolású összeg (pl. „150 000 000” Ft nélkül);
+// pénzösszeget (Ft, HUF, EUR, €) sem (2026-12-31).
+const PHONE_RE = /(\+\s?\d{2}|\b06)[\s\-/().]*\d{1,3}([\s\-/().]*\d){6,}|\b\d{1,2}[\s\-/]\d{3}[\s\-/]\d{4}\b(?!\s*(ft|huf|eur|€|forint))/i;
 
 export function contactInfoKind(text: string): 'email' | 'phone' | 'url' | null {
   if (!text) return null;
