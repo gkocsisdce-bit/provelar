@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic';
 
+import { findCredentialType } from '@/lib/credentials';
 import { NextResponse } from 'next/server';
 import { BLOCKED_PROVIDER_MESSAGE, isBlockedProvider } from '@/lib/provider-blocklist';
 import { auth } from '@/auth';
@@ -139,9 +140,9 @@ export async function PUT(request: Request) {
       for (let i = 0; i < body.licenses.length; i++) {
         const lic = body.licenses[i];
         if (lic.licenseType && lic.licenseNumber) {
-          // Minden engedélyt kézzel ellenőrzünk, szakmától függetlenül (Gábor, 2026-12-31); az AUTOMATIC csak későbbi,
-          // nyilvántartás-alapú ellenőrzésnél lesz értelmes.
-          const validationMethod = 'MANUAL' as const;
+          // AUTOMATIC = automatizálható: a nyilvántartás letölthető (PM-lista). Ma minden engedélyt kézzel ellenőrzünk;
+          // a jelölés a későbbi, PM-lista alapú ellenőrzést készíti elő (Gábor, 2026-12-31).
+          const validationMethod = findCredentialType(null, lic.licenseType)?.downloadableRegister ? 'AUTOMATIC' : 'MANUAL';
           await prisma.license.create({
             data: {
               professionalId: professional.id,

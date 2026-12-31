@@ -19,6 +19,8 @@ export type CredentialType = {
   /** Az azonosító elvárt formája (ha ismert). Csak figyelmeztet, nem tilt. */
   numberPattern?: RegExp;
   numberHint?: string;
+  /** A nyilvántartás letölthető (pl. Excel), így az ellenőrzés később automatizálható; kamarai tagságnál egyenként kell keresni. */
+  downloadableRegister?: boolean;
 };
 
 export const CREDENTIALS: Record<string, CredentialType[]> = {
@@ -38,6 +40,7 @@ export const CREDENTIALS: Record<string, CredentialType[]> = {
       issuer: 'Pénzügyminisztérium',
       registerName: 'Könyvviteli szolgáltatást végzők nyilvántartása',
       numberHint: 'nyilvántartási szám',
+      downloadableRegister: true,
     },
     {
       value: 'ADOTANACSADO',
@@ -46,6 +49,7 @@ export const CREDENTIALS: Record<string, CredentialType[]> = {
       issuer: 'Pénzügyminisztérium',
       registerName: 'Adótanácsadók, adószakértők és okleveles adószakértők nyilvántartása',
       numberHint: 'nyilvántartási szám',
+      downloadableRegister: true,
     },
     {
       value: 'ADOSZAKERTO',
@@ -54,6 +58,7 @@ export const CREDENTIALS: Record<string, CredentialType[]> = {
       issuer: 'Pénzügyminisztérium',
       registerName: 'Adótanácsadók, adószakértők és okleveles adószakértők nyilvántartása',
       numberHint: 'nyilvántartási szám',
+      downloadableRegister: true,
     },
     {
       value: 'OKLEV_ADO',
@@ -62,6 +67,7 @@ export const CREDENTIALS: Record<string, CredentialType[]> = {
       issuer: 'Pénzügyminisztérium',
       registerName: 'Adótanácsadók, adószakértők és okleveles adószakértők nyilvántartása',
       numberHint: 'nyilvántartási szám',
+      downloadableRegister: true,
     },
     {
       value: 'UGYVEDI',
