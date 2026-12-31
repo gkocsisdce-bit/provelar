@@ -139,7 +139,9 @@ export async function PUT(request: Request) {
       for (let i = 0; i < body.licenses.length; i++) {
         const lic = body.licenses[i];
         if (lic.licenseType && lic.licenseNumber) {
-          const validationMethod = ['MKVK', 'UGYVEDI', 'ADOSZAKERTO'].includes(lic.licenseType) ? 'MANUAL' : 'AUTOMATIC';
+          // Minden engedélyt kézzel ellenőrzünk, szakmától függetlenül (Gábor, 2026-12-31); az AUTOMATIC csak későbbi,
+          // nyilvántartás-alapú ellenőrzésnél lesz értelmes.
+          const validationMethod = 'MANUAL' as const;
           await prisma.license.create({
             data: {
               professionalId: professional.id,
