@@ -73,7 +73,7 @@ export function ProfessionalProfileFields({
   return (
     <div className="space-y-6">
       <p className="rounded border bg-muted/40 p-3 text-sm text-muted-foreground">
-        Az ügyfél ezeket az adatokat a neve és elérhetősége nélkül, az ajánlata mellett látja – ez alapján dönti el, kivel lép kapcsolatba.
+        Az ügyfél ezeket az adatokat a neve és elérhetősége nélkül, az ajánlata mellett látja – ez alapján választja ki, kivel lép kapcsolatba.
         Minél pontosabb, annál könnyebb Önt választani. Kis szakmai közegben a részletes leírásból kikövetkeztethető lehet a kiléte; hogy mit ad meg, az az Ön döntése.
       </p>
 
@@ -105,7 +105,7 @@ export function ProfessionalProfileFields({
         <div className="space-y-2">
           <Label>Milyen ügyeket vállal ügyvédként? <span className="font-normal text-muted-foreground">(nem kötelező)</span></Label>
           <p className="text-xs text-muted-foreground">
-            Csak a bejelölt ügytípusokba eső ügyvédi kéréseket kapja meg. Ha nem jelöl be semmit, minden ügyvédi kérést megkap
+            Csak a bejelölt ügytípusokba eső ügyvédi ajánlatkéréseket kapja meg. Ha nem jelöl be semmit, minden ügyvédi ajánlatkérést megkap
             ({value.lawyerSubAreas.length > 0 ? `most ${value.lawyerSubAreas.length} ügytípus van bejelölve` : 'most nincs szűrés'}).
           </p>
           <div className="space-y-1">
@@ -163,8 +163,8 @@ export function ProfessionalProfileFields({
       <div className="space-y-2">
         <Label>Jellemző ügyfélkör *</Label>
         <p className="text-xs text-muted-foreground">
-          Csak a bejelölt ügyfélkörből kap megkeresést, ha az ügyfél adataiból ez egyértelmű. Például ha a mikrovállalkozásokat nem jelöli be,
-          egyéni vállalkozói és kis cégek kéréseit nem kapja meg.
+          Csak a bejelölt ügyfélkörből kap ajánlatkérést, ha az ügyfél adataiból ez egyértelmű. Például ha a mikrovállalkozásokat nem jelöli be,
+          egyéni vállalkozói és kis cégek ajánlatkéréseit nem kapja meg.
         </p>
         <div className="grid grid-cols-1 gap-1 min-[420px]:grid-cols-2">
           {CLIENT_SEGMENTS.map((c) => (
@@ -236,7 +236,7 @@ export function ProfessionalProfileFields({
             </div>
             <p className="text-xs text-muted-foreground min-[420px]:col-span-2">
               Az ügyfél csak azt látja, hogy van biztosítása és mekkora összeghatárral; a kötvényszámot nem. A lejárat előtt emlékeztetőt küldünk.
-              {required && ' Lejárt kötvénnyel könyvvizsgálói és ügyvédi igényre nem adható ajánlat.'}
+              {required && ' Lejárt kötvénnyel könyvvizsgálói és ügyvédi ajánlatkérésre nem adható ajánlat.'}
             </p>
           </div>
         )}

@@ -69,7 +69,7 @@ function FounderSlotsInfo({
       <p>
         <strong>Alapítói kedvezmény:</strong> országosan 152 alapítói hely van, régiónként (Budapest, Pest megye, Nyugat, Dél, Kelet) és
         szakterületenként elosztva; a székhely régiója számít. Az alapítók 3 hónapig, a többiek 1 hónapig használják díj nélkül a portált (ez az időszak csak az első
-        megkereséssel indul), és az alapítók ezután {FOUNDER_PRICE_YEARS} évig kedvezményes alapítói díjat fizetnek. Az alapítók után
+        ajánlatkéréssel indul), és az alapítók ezután {FOUNDER_PRICE_YEARS} évig kedvezményes alapítói díjat fizetnek. Az alapítók után
         ugyanennyi korai csatlakozó az első díjköteles hónaptól 6 hónapig szintén alapítói díjat fizet.
       </p>
       {place && data?.slots.length ? (
@@ -83,7 +83,7 @@ function FounderSlotsInfo({
                 (s.earlyRemaining ?? 0) > 0 ? (
                   <>{article(s.goal)} {s.goal} alapítói hely már elkelt, de <strong>még {s.earlyRemaining} korai csatlakozói hely szabad</strong>: 1 hónap díjmentes időszak, utána 6 hónapig alapítói díj.</>
                 ) : (
-                  <>Az alapítói és a korai csatlakozói helyek elkeltek. Önnek 1 hónap díjmentes használatot biztosítunk, amely csak az első megkereséssel indul.</>
+                  <>Az alapítói és a korai csatlakozói helyek elkeltek. Önnek 1 hónap díjmentes használatot biztosítunk, amely csak az első ajánlatkéréssel indul.</>
                 )
               )}
             </li>
@@ -477,7 +477,7 @@ export function ProfessionalRegistrationForm() {
       if (!profRes.ok) {
         toast.error('Hiba a profil mentése során');
       } else {
-        toast.success('Sikeres regisztráció! Kérjük, erősítse meg az email címét.');
+        toast.success('Sikeres regisztráció! Kérjük, erősítse meg az e-mail-címét.');
         router.replace(`/email-megerosites?email=${encodeURIComponent(form.email)}`);
       }
     } catch {
@@ -508,14 +508,14 @@ export function ProfessionalRegistrationForm() {
         {step === 1 && (
           <p className="mt-2 text-sm text-muted-foreground">
             Adatai nem kerülnek nyilvános névsorba: név nélküli profilját is csak az az ügyfél látja, akinek ajánlatot ad.
-            Kapcsolatfelvételi adatait csak akkor kapja meg az ügyfél, ha Ön ajánlatot ad, és Ön a kiválasztott legjobb 3 szolgáltató között van.
+            Kapcsolatfelvételi adatait csak akkor kapja meg az ügyfél, ha Ön ajánlatot ad, és az ügyfél Önnel veszi fel a kapcsolatot (egy ajánlatkérésnél legfeljebb három ajánlattevővel).
           </p>
         )}
         {step === 1 && (
           <ul className="mx-auto mt-3 max-w-md space-y-1 text-left text-sm text-muted-foreground">
-            <li>• <strong className="text-foreground">Valódi esély minden ajánlattal:</strong> egy ajánlatkérést csak néhány, a kéréshez leginkább illő szolgáltató kap meg, nem több száz.</li>
+            <li>• <strong className="text-foreground">Valódi esély minden ajánlattal:</strong> egy ajánlatkérést legfeljebb 12, a kéréshez illeszkedő szolgáltató kap meg, nem több száz.</li>
             <li>• <strong className="text-foreground">Közvetlen szerződés:</strong> az ügyfél Önnel szerződik, nincs jutalék, nincs felár.</li>
-            <li>• <strong className="text-foreground">Csak akkor fizet, ha kap kérést</strong> – és csak arra a szakterületére.</li>
+            <li>• <strong className="text-foreground">Csak akkor fizet, ha ajánlatkérést kap</strong> – és csak arra a szakterületére.</li>
           </ul>
         )}
         <div className="mt-3">
@@ -531,10 +531,10 @@ export function ProfessionalRegistrationForm() {
           {step === 1 && (
             <div className="space-y-4">
               <Label className="text-base font-semibold">Alapadatok</Label>
-              <div><Label>Név / Cégnév *</Label><Input value={form.name} onChange={(e: any) => update('name', e.target.value)} required /></div>
+              <div><Label htmlFor="reg-f1">Név / Cégnév *</Label><Input id="reg-f1" value={form.name} onChange={(e: any) => update('name', e.target.value)} required /></div>
               <div>
-                <Label>Adószám</Label>
-                <Input value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="pl. 12345678-2-42" />
+                <Label htmlFor="reg-f2">Adószám</Label>
+                <Input id="reg-f2" value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="pl. 12345678-2-42" />
                 <p className="text-xs text-muted-foreground mt-1">
                   Az adószám alapján az ÁFA-státuszt automatikusan megállapítjuk, külön nem kell megadnia.
                 </p>
@@ -544,12 +544,13 @@ export function ProfessionalRegistrationForm() {
                 <Label className="text-sm font-semibold">Székhely</Label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
-                    <Label>Irányítószám *</Label>
-                    <Input value={form.zipCode} onChange={(e: any) => onZipChange(e.target.value)} inputMode="numeric" maxLength={4} placeholder="1011" />
+                    <Label htmlFor="reg-f3">Irányítószám *</Label>
+                    <Input id="reg-f3" value={form.zipCode} onChange={(e: any) => onZipChange(e.target.value)} inputMode="numeric" maxLength={4} placeholder="1011" />
                   </div>
                   <div className="sm:col-span-2">
-                    <Label>Város *</Label>
+                    <Label htmlFor="reg-city">Város *</Label>
                     <CityAutocomplete
+                      id="reg-city"
                       value={form.city}
                       onChange={(v) => update('city', v)}
                       placeholder="Irányítószám alapján kitöltődik, vagy gépelje be"
@@ -558,24 +559,24 @@ export function ProfessionalRegistrationForm() {
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="sm:col-span-2">
-                    <Label>Közterület neve *</Label>
-                    <Input value={form.streetName} onChange={(e: any) => update('streetName', e.target.value)} placeholder="pl. Fő utca" />
+                    <Label htmlFor="reg-f4">Közterület neve *</Label>
+                    <Input id="reg-f4" value={form.streetName} onChange={(e: any) => update('streetName', e.target.value)} placeholder="pl. Fő utca" />
                   </div>
                   <div>
-                    <Label>Házszám *</Label>
-                    <Input value={form.houseNumber} onChange={(e: any) => update('houseNumber', e.target.value)} placeholder="pl. 12/A" />
+                    <Label htmlFor="reg-f5">Házszám *</Label>
+                    <Input id="reg-f5" value={form.houseNumber} onChange={(e: any) => update('houseNumber', e.target.value)} placeholder="pl. 12/A" />
                   </div>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div><Label>Épület</Label><Input value={form.building} onChange={(e: any) => update('building', e.target.value)} /></div>
-                  <div><Label>Lépcsőház</Label><Input value={form.staircase} onChange={(e: any) => update('staircase', e.target.value)} /></div>
-                  <div><Label>Emelet</Label><Input value={form.floor} onChange={(e: any) => update('floor', e.target.value)} /></div>
+                  <div><Label htmlFor="reg-f6">Épület</Label><Input id="reg-f6" value={form.building} onChange={(e: any) => update('building', e.target.value)} /></div>
+                  <div><Label htmlFor="reg-f7">Lépcsőház</Label><Input id="reg-f7" value={form.staircase} onChange={(e: any) => update('staircase', e.target.value)} /></div>
+                  <div><Label htmlFor="reg-f8">Emelet</Label><Input id="reg-f8" value={form.floor} onChange={(e: any) => update('floor', e.target.value)} /></div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div><Label>Email *</Label><Input type="email" value={form.email} onChange={(e: any) => update('email', e.target.value)} required /></div>
-                <div><Label>Telefon *</Label><Input value={form.phone} onChange={(e: any) => update('phone', e.target.value)} required /></div>
+                <div><Label htmlFor="reg-f9">E-mail-cím *</Label><Input id="reg-f9" type="email" value={form.email} onChange={(e: any) => update('email', e.target.value)} required /></div>
+                <div><Label htmlFor="reg-f10">Telefon *</Label><Input id="reg-f10" value={form.phone} onChange={(e: any) => update('phone', e.target.value)} required /></div>
               </div>
               <NewPasswordFields
                 password={form.password}
@@ -593,18 +594,18 @@ export function ProfessionalRegistrationForm() {
               <FounderSlotsInfo city={form.city} categories={form.categories} data={founderSlots} onData={setFounderSlots} />
               <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
                 {CATEGORIES.map((cat) => (
-                  <div
+                  <label
                     key={cat.id}
-                    className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
+                    htmlFor={`reg-cat-${cat.id}`}
+                    className={`block p-3 rounded-lg border-2 cursor-pointer transition-all ${
                       form.categories.includes(cat.id) ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/50'
                     }`}
-                    onClick={() => toggleCategory(cat.id)}
                   >
-                    <div className="flex items-center gap-2">
-                      <Checkbox checked={form.categories.includes(cat.id)} />
+                    <span className="flex items-center gap-2">
+                      <Checkbox id={`reg-cat-${cat.id}`} checked={form.categories.includes(cat.id)} onCheckedChange={() => toggleCategory(cat.id)} />
                       <span className="font-medium text-sm">{cat.label}</span>
-                    </div>
-                  </div>
+                    </span>
+                  </label>
                 ))}
               </div>
 
@@ -619,7 +620,7 @@ export function ProfessionalRegistrationForm() {
                 city={form.city}
                 showPrices
               />
-              <div><Label>Nyújtott szolgáltatások leírása</Label><Textarea value={form.servicesDescription} onChange={(e: any) => update('servicesDescription', e.target.value)} rows={3} /></div>
+              <div><Label htmlFor="reg-f11">Nyújtott szolgáltatások leírása</Label><Textarea id="reg-f11" value={form.servicesDescription} onChange={(e: any) => update('servicesDescription', e.target.value)} rows={3} /></div>
             </div>
           )}
 
@@ -651,28 +652,28 @@ export function ProfessionalRegistrationForm() {
                       )}
                       {sameChecked ? (
                         <div>
-                          <Label>Tevékenységi engedéllyel rendelkező felelős személy neve *</Label>
-                          <Input value={primaryPerson} disabled className="text-muted-foreground" />
+                          <Label htmlFor={`lic-person-${g.key}`}>Tevékenységi engedéllyel rendelkező felelős személy neve *</Label>
+                          <Input id={`lic-person-${g.key}`} value={primaryPerson} disabled className="text-muted-foreground" />
                         </div>
                       ) : (
                         <div>
-                          <Label>Tevékenységi engedéllyel rendelkező felelős személy neve *</Label>
-                          <Input value={gl.responsiblePerson} onChange={(e: any) => updateGroupLicense(g.key, 'responsiblePerson', e.target.value)} />
+                          <Label htmlFor={`lic-person-${g.key}`}>Tevékenységi engedéllyel rendelkező felelős személy neve *</Label>
+                          <Input id={`lic-person-${g.key}`} value={gl.responsiblePerson} onChange={(e: any) => updateGroupLicense(g.key, 'responsiblePerson', e.target.value)} />
                         </div>
                       )}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         <div>
-                          <Label>Engedély típusa</Label>
+                          <Label htmlFor={`lic-type-${g.key}`}>Engedély típusa *</Label>
                           <Select value={gl.licenseType} onValueChange={(v: string) => updateGroupLicense(g.key, 'licenseType', v)}>
-                            <SelectTrigger><SelectValue placeholder="Válasszon..." /></SelectTrigger>
+                            <SelectTrigger id={`lic-type-${g.key}`}><SelectValue placeholder="Válasszon..." /></SelectTrigger>
                             <SelectContent>
                               {licenseTypesForGroup(g.key).map((lt) => (<SelectItem key={lt.value} value={lt.value}>{lt.label}</SelectItem>))}
                             </SelectContent>
                           </Select>
                         </div>
                         <div>
-                          <Label>Nyilvántartási szám</Label>
-                          <Input value={gl.licenseNumber} onChange={(e: any) => updateGroupLicense(g.key, 'licenseNumber', e.target.value)} />
+                          <Label htmlFor={`lic-num-${g.key}`}>{(() => { const h = licenseTypesForGroup(g.key).find((lt) => lt.value === gl.licenseType)?.numberHint ?? 'nyilvántartási szám'; return h.charAt(0).toUpperCase() + h.slice(1); })()} *</Label>
+                          <Input id={`lic-num-${g.key}`} value={gl.licenseNumber} onChange={(e: any) => updateGroupLicense(g.key, 'licenseNumber', e.target.value)} />
                         </div>
                       </div>
                     </div>
@@ -715,34 +716,34 @@ export function ProfessionalRegistrationForm() {
                 onChange={(v) => setForm((p) => ({ ...p, ...v }))}
               />
               <div>
-                <Label>Ajánló kolléga (opcionális)</Label>
+                <Label htmlFor="reg-referral">Ajánló kolléga (opcionális)</Label>
                 {referralCode ? (
                   <p className="mt-1 text-sm text-muted-foreground">{referrerInfo ? `Ajánló: ${referrerInfo.displayName}. ` : 'Meghívó linkkel érkezett. '}Az ajánlást rögzítjük.</p>
                 ) : (
                   <>
-                    <Input type="email" value={referralEmail} onChange={(e: any) => setReferralEmail(e.target.value)} placeholder="kolléga e-mail-címe" autoComplete="off" />
+                    <Input id="reg-referral" type="email" value={referralEmail} onChange={(e: any) => setReferralEmail(e.target.value)} placeholder="kolléga e-mail-címe" autoComplete="off" />
                     <p className="text-xs text-muted-foreground mt-1">Ha egy kolléga ajánlotta a portált, adja meg az e-mail-címét: az Ön jóváhagyása után kollégája kedvezményt kap.</p>
                   </>
                 )}
               </div>
               <div>
-                <Label>Weboldal (opcionális)</Label>
-                <Input value={form.website} onChange={(e: any) => update('website', e.target.value)} placeholder="pl. https://sajatcegem.hu" />
+                <Label htmlFor="reg-f12">Weboldal (opcionális)</Label>
+                <Input id="reg-f12" value={form.website} onChange={(e: any) => update('website', e.target.value)} placeholder="pl. https://sajatcegem.hu" />
                 <p className="text-xs text-muted-foreground mt-1">Az ajánlatot kapó ügyfél a profiljáról ide tud átkattintani.</p>
               </div>
               <div>
-                <Label>Logó feltöltés (opcionális)</Label>
+                <Label htmlFor="reg-logo">Logó feltöltés (opcionális)</Label>
                 <div className="mt-1">
-                  <Input type="file" accept="image/jpeg,image/png" onChange={(e: any) => validateLogo(e.target.files?.[0] ?? null)} />
+                  <Input id="reg-logo" type="file" accept="image/jpeg,image/png" onChange={(e: any) => validateLogo(e.target.files?.[0] ?? null)} />
                 </div>
                 <p className="text-xs text-muted-foreground mt-1">
                   Elfogadott formátum: JPG vagy PNG. Maximális méret: 5 MB. Minimális felbontás: {LOGO_MIN_PX}×{LOGO_MIN_PX} képpont.
                 </p>
               </div>
               <div>
-                <Label>Bemutatkozó PDF feltöltés (opcionális)</Label>
+                <Label htmlFor="reg-pdf">Bemutatkozó PDF feltöltés (opcionális)</Label>
                 <div className="mt-1">
-                  <Input type="file" accept="application/pdf" onChange={(e: any) => update('pdfFile', e.target.files?.[0] ?? null)} />
+                  <Input id="reg-pdf" type="file" accept="application/pdf" onChange={(e: any) => update('pdfFile', e.target.files?.[0] ?? null)} />
                 </div>
               </div>
             </div>

@@ -316,10 +316,10 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
           {/* Alapadatok */}
           <div className="space-y-3">
             <Label className="text-sm font-semibold">Alapadatok</Label>
-            <div><Label>Cégnév</Label><Input value={form.companyName} onChange={(e: any) => update('companyName', e.target.value)} /></div>
+            <div><Label htmlFor="pe-f1">Cégnév</Label><Input id="pe-f1" value={form.companyName} onChange={(e: any) => update('companyName', e.target.value)} /></div>
             <div>
-              <Label>Adószám</Label>
-              <Input value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="pl. 12345678-2-42" />
+              <Label htmlFor="pe-f2">Adószám</Label>
+              <Input id="pe-f2" value={form.taxNumber} onChange={(e: any) => update('taxNumber', e.target.value)} placeholder="pl. 12345678-2-42" />
               <p className="text-xs text-muted-foreground mt-1">Az adószám alapján az ÁFA-státuszt automatikusan megállapítjuk.</p>
             </div>
           </div>
@@ -328,24 +328,24 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
           <div className="rounded-lg border p-3 space-y-3">
             <Label className="text-sm font-semibold">Székhely</Label>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div><Label>Irányítószám</Label><Input value={form.zipCode} onChange={(e: any) => onZipChange(e.target.value)} inputMode="numeric" maxLength={4} /></div>
+              <div><Label htmlFor="pe-f3">Irányítószám</Label><Input id="pe-f3" value={form.zipCode} onChange={(e: any) => onZipChange(e.target.value)} inputMode="numeric" maxLength={4} /></div>
               <div className="sm:col-span-2"><Label>Város</Label><CityAutocomplete value={form.city} onChange={(v) => update('city', v)} placeholder="Irányítószám alapján kitöltődik, vagy gépelje be" /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="sm:col-span-2"><Label>Közterület neve</Label><Input value={form.streetName} onChange={(e: any) => update('streetName', e.target.value)} /></div>
-              <div><Label>Házszám</Label><Input value={form.houseNumber} onChange={(e: any) => update('houseNumber', e.target.value)} /></div>
+              <div className="sm:col-span-2"><Label htmlFor="pe-f4">Közterület neve</Label><Input id="pe-f4" value={form.streetName} onChange={(e: any) => update('streetName', e.target.value)} /></div>
+              <div><Label htmlFor="pe-f5">Házszám</Label><Input id="pe-f5" value={form.houseNumber} onChange={(e: any) => update('houseNumber', e.target.value)} /></div>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div><Label>Épület</Label><Input value={form.building} onChange={(e: any) => update('building', e.target.value)} /></div>
-              <div><Label>Lépcsőház</Label><Input value={form.staircase} onChange={(e: any) => update('staircase', e.target.value)} /></div>
-              <div><Label>Emelet</Label><Input value={form.floor} onChange={(e: any) => update('floor', e.target.value)} /></div>
+              <div><Label htmlFor="pe-f6">Épület</Label><Input id="pe-f6" value={form.building} onChange={(e: any) => update('building', e.target.value)} /></div>
+              <div><Label htmlFor="pe-f7">Lépcsőház</Label><Input id="pe-f7" value={form.staircase} onChange={(e: any) => update('staircase', e.target.value)} /></div>
+              <div><Label htmlFor="pe-f8">Emelet</Label><Input id="pe-f8" value={form.floor} onChange={(e: any) => update('floor', e.target.value)} /></div>
             </div>
           </div>
 
           {/* Szakterületek */}
           <div className="space-y-3">
             <Label className="text-sm font-semibold">Szakterületek</Label>
-            <p className="text-xs text-muted-foreground">A kijelölt szakterületek alapján kap megkereséseket. Bármikor módosíthatja.</p>
+            <p className="text-xs text-muted-foreground">A kijelölt szakterületek alapján kap ajánlatkéréseket. Bármikor módosíthatja.</p>
             <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
               {CATEGORIES.map((cat) => (
                 <div
@@ -383,22 +383,22 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
                       </div>
                     )}
                     <div>
-                      <Label>Tevékenységi engedéllyel rendelkező felelős személy neve *</Label>
-                      <Input value={sameChecked ? primaryPerson : gl.responsiblePerson} disabled={sameChecked} className={sameChecked ? 'text-muted-foreground' : ''} onChange={(e: any) => updateGroupLicense(g.key, 'responsiblePerson', e.target.value)} />
+                      <Label htmlFor={`lic-person-${g.key}`}>Tevékenységi engedéllyel rendelkező felelős személy neve *</Label>
+                      <Input id={`lic-person-${g.key}`} value={sameChecked ? primaryPerson : gl.responsiblePerson} disabled={sameChecked} className={sameChecked ? 'text-muted-foreground' : ''} onChange={(e: any) => updateGroupLicense(g.key, 'responsiblePerson', e.target.value)} />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <Label>Engedély típusa</Label>
+                        <Label htmlFor={`lic-type-${g.key}`}>Engedély típusa *</Label>
                         <Select value={gl.licenseType} onValueChange={(v: string) => updateGroupLicense(g.key, 'licenseType', v)}>
-                          <SelectTrigger><SelectValue placeholder="Válasszon..." /></SelectTrigger>
+                          <SelectTrigger id={`lic-type-${g.key}`}><SelectValue placeholder="Válasszon..." /></SelectTrigger>
                           <SelectContent>
                             {licenseTypesForGroup(g.key).map((lt) => (<SelectItem key={lt.value} value={lt.value}>{lt.label}</SelectItem>))}
                           </SelectContent>
                         </Select>
                       </div>
                       <div>
-                        <Label>Nyilvántartási szám</Label>
-                        <Input value={gl.licenseNumber} onChange={(e: any) => updateGroupLicense(g.key, 'licenseNumber', e.target.value)} />
+                        <Label htmlFor={`lic-num-${g.key}`}>{(() => { const h = licenseTypesForGroup(g.key).find((lt) => lt.value === gl.licenseType)?.numberHint ?? 'nyilvántartási szám'; return h.charAt(0).toUpperCase() + h.slice(1); })()} *</Label>
+                        <Input id={`lic-num-${g.key}`} value={gl.licenseNumber} onChange={(e: any) => updateGroupLicense(g.key, 'licenseNumber', e.target.value)} />
                       </div>
                     </div>
                   </div>
@@ -432,16 +432,16 @@ export function ProfileEditor({ profile, open, onOpenChange, onSaved }: {
           {/* Bemutatkozás */}
           <div className="space-y-3">
             <Label className="text-sm font-semibold">Bemutatkozás és logó</Label>
-            <div><Label>Nyújtott szolgáltatások leírása</Label><Textarea value={form.servicesDescription} onChange={(e: any) => update('servicesDescription', e.target.value)} rows={3} /></div>
-            <div><Label>Weboldal (opcionális)</Label><Input value={form.website} onChange={(e: any) => update('website', e.target.value)} placeholder="pl. https://sajatcegem.hu" /></div>
+            <div><Label htmlFor="pe-f9">Nyújtott szolgáltatások leírása</Label><Textarea id="pe-f9" value={form.servicesDescription} onChange={(e: any) => update('servicesDescription', e.target.value)} rows={3} /></div>
+            <div><Label htmlFor="pe-f10">Weboldal (opcionális)</Label><Input id="pe-f10" value={form.website} onChange={(e: any) => update('website', e.target.value)} placeholder="pl. https://sajatcegem.hu" /></div>
             <LanguagePreferences
               languages={form.languages}
               acceptsForeignRequests={form.acceptsForeignRequests}
               onChange={(v) => setForm((p: any) => ({ ...p, ...v }))}
             />
             <div>
-              <Label>Logó cseréje (opcionális)</Label>
-              <Input type="file" accept="image/jpeg,image/png" onChange={(e: any) => validateLogo(e.target.files?.[0] ?? null)} />
+              <Label htmlFor="pe-f11">Logó cseréje (opcionális)</Label>
+              <Input id="pe-f11" type="file" accept="image/jpeg,image/png" onChange={(e: any) => validateLogo(e.target.files?.[0] ?? null)} />
               <p className="text-xs text-muted-foreground mt-1">
                 {profile?.logoPath ? 'Jelenleg van feltöltött logó. ' : ''}JPG vagy PNG, max. 5 MB, min. {LOGO_MIN_PX}×{LOGO_MIN_PX} képpont.
               </p>

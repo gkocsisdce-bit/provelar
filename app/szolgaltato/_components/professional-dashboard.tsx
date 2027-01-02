@@ -47,7 +47,7 @@ const REQ_STATUS_LABELS: Record<string, string> = {
 };
 
 const PROF_STATUS_LABELS: Record<string, string> = {
-  PENDING_EMAIL: 'Email megerősítés szükséges',
+  PENDING_EMAIL: 'E-mail-cím megerősítése szükséges',
   PENDING_VALIDATION: 'Elbírálás alatt',
   VALIDATED: 'Jóváhagyva',
   REJECTED: 'Elutasítva',
@@ -62,10 +62,10 @@ const LICENSE_LABELS: Record<string, string> = Object.fromEntries(
 const MY_OFFER_STATUS: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive'; hint: string }> = {
   SENT: { label: 'Elküldve', variant: 'secondary', hint: 'Elküldve. Amíg az ügyfél nem nyitja meg, módosíthatja.' },
   READ: { label: 'Ügyfél megnyitotta', variant: 'default', hint: 'Az ügyfél megnyitotta, már nem módosítható. Ha egyeztetne Önnel, kapcsolatfelvételt kezdeményez.' },
-  CONTACTED: { label: 'Szűkebb körben', variant: 'default', hint: 'Bekerült a szűkebb körbe: az ügyfél igényenként legfeljebb 3 ajánlattevővel léphet kapcsolatba, és Önt választotta közéjük. Kicserélték az elérhetőségeket; a döntést még nem hozta meg.' },
+  CONTACTED: { label: 'Szűkebb körben', variant: 'default', hint: 'Bekerült a szűkebb körbe: az ügyfél ajánlatkérésenként legfeljebb 3 ajánlattevővel léphet kapcsolatba, és Önt választotta közéjük. Kicserélték az elérhetőségeket; a döntést még nem hozta meg.' },
   RELEASED: { label: 'Nem folytatja', variant: 'outline', hint: 'Az ügyfél a kapcsolatfelvétel után nem folytatja Önnel az egyeztetést.' },
   ACCEPTED: { label: 'Megbízást kapott', variant: 'default', hint: 'Gratulálunk! Az ügyfél Önt bízta meg.' },
-  DECLINED: { label: 'Lezárva', variant: 'outline', hint: 'Az igény lezárult: az ügyfél mást választott, vagy a portálon nem jelölt meg választást.' },
+  DECLINED: { label: 'Lezárva', variant: 'outline', hint: 'Az ajánlatkérés lezárult: az ügyfél mást választott, vagy a portálon nem jelölt meg választást.' },
 };
 
 // Az ügyfél megnevezése a szolgáltatói nézetben: név csak kapcsolatfelvétel/megbízás után, addig a típusa.
@@ -311,11 +311,11 @@ export function ProfessionalDashboard({
       out.push({
         key: 'reach',
         title: 'Ellenőrizze, hogyan vállal munkát',
-        text: `Online kérést országosan ${profile.acceptsOnline !== false ? 'megkap' : 'nem kap'}; személyes kérést ${profile.inPersonRadiusKm > 0 ? (profile.inPersonRadiusKm >= 999 ? 'az ország bármely részéből' : `a székhelyétől ${profile.inPersonRadiusKm} km-ig (légvonal)`) : 'nem kap'}. Állítsa be azt is, mely szakterületeire vár ajánlatkérést.`,
+        text: `Online ajánlatkérést országosan ${profile.acceptsOnline !== false ? 'megkap' : 'nem kap'}; személyes ajánlatkérést ${profile.inPersonRadiusKm > 0 ? (profile.inPersonRadiusKm >= 999 ? 'az ország bármely részéből' : `a székhelyétől ${profile.inPersonRadiusKm} km-ig (légvonal)`) : 'nem kap'}. Állítsa be azt is, mely szakterületeire vár ajánlatkérést.`,
       });
     }
     if (cats.includes('LAWYER') && (profile?.lawyerSubAreas ?? []).length === 0) {
-      out.push({ key: 'lawyer', title: 'Állítsa be, milyen ügyeket vállal', text: 'Most minden ügyvédi kérést megkap. Ha megjelöli a vállalt ügytípusokat (pl. cégalapítás, munkaügyi per), csak az ezekbe eső kérésekről értesítjük.' });
+      out.push({ key: 'lawyer', title: 'Állítsa be, milyen ügyeket vállal', text: 'Most minden ügyvédi ajánlatkérést megkap. Ha megjelöli a vállalt ügytípusokat (pl. cégalapítás, munkaügyi per), csak az ezekbe eső ajánlatkérésekről értesítjük.' });
     }
     return out;
   })();
@@ -335,12 +335,12 @@ export function ProfessionalDashboard({
   const tiles: { key: 'requests' | 'offers' | 'seek' | 'profile'; title: string; count: number; summary: string; urgent?: boolean }[] = [
     {
       key: 'requests',
-      title: 'Ügyféligények',
+      title: 'Ajánlatkérések',
       count: openNew.length,
       urgent: dueSoon > 0,
       summary: openNew.length
-        ? `${openNew.length} új kérés${dueSoon ? `, ${dueSoon} 24 órán belül lejár` : ''}`
-        : requests.length ? 'Nincs megválaszolatlan kérés' : profile && profile.status !== 'VALIDATED' ? 'Jóváhagyás után látja' : regionOpen ? 'Még nincs kérés' : 'Régiója még nem nyílt meg',
+        ? `${openNew.length} új ajánlatkérés${dueSoon ? `, ${dueSoon} 24 órán belül lejár` : ''}`
+        : requests.length ? 'Nincs megválaszolatlan ajánlatkérés' : profile && profile.status !== 'VALIDATED' ? 'Jóváhagyás után látja' : regionOpen ? 'Még nincs ajánlatkérés' : 'Régiója még nem nyílt meg',
     },
     {
       key: 'offers',
@@ -379,7 +379,7 @@ export function ProfessionalDashboard({
               </Badge>
               {profile?.subscription && (
                 <Badge variant={profile?.subscription?.status === 'ACTIVE' || profile?.subscription?.status === 'TRIAL' ? 'outline' : 'destructive'}>
-                  {profile?.subscription?.status === 'TRIAL' ? (profile?.subscription?.trialStartedAt || profile?.subscription?.trialEnd ? 'Ingyenes időszak' : 'Ingyenes időszak: az első megkereséssel indul') : profile?.subscription?.status === 'ACTIVE' ? 'Előfizetés aktív' : 'Előfizetés lejárt'}
+                  {profile?.subscription?.status === 'TRIAL' ? (profile?.subscription?.trialStartedAt || profile?.subscription?.trialEnd ? 'Ingyenes időszak' : 'Ingyenes időszak: az első ajánlatkéréssel indul') : profile?.subscription?.status === 'ACTIVE' ? 'Előfizetés aktív' : 'Előfizetés lejárt'}
                 </Badge>
               )}
               <button type="button" onClick={() => setEditorOpen(true)} className="inline-flex items-center gap-1 text-primary hover:underline">
@@ -554,15 +554,12 @@ export function ProfessionalDashboard({
                 <CardContent className="py-12 text-center">
                   <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                   {profile && profile.status !== 'VALIDATED' ? (
-                    <>
-                      <p className="text-lg font-medium">Fiókja jóváhagyásra vár</p>
-                      <p className="text-muted-foreground">Az ajánlatkéréseket a fiókja jóváhagyása után látja.</p>
-                    </>
+                    <p className="text-muted-foreground">Az ajánlatkéréseket a fiókja jóváhagyása után látja.</p>
                   ) : (
                     <>
-                      <p className="text-lg font-medium">{regionOpen ? 'Nincs elérhető igény' : 'Régiója még nem nyílt meg'}</p>
+                      <p className="text-lg font-medium">{regionOpen ? 'Nincs elérhető ajánlatkérés' : 'Régiója még nem nyílt meg'}</p>
                       <p className="text-muted-foreground">
-                        {regionOpen ? 'Ha új igény érkezik, értesítjük emailben.' : 'Amint megnyílik, e-mailben értesítjük, és itt jelennek meg az ügyféligények.'}
+                        {regionOpen ? 'Ha új ajánlatkérés érkezik, e-mailben értesítjük.' : 'Amint megnyílik, e-mailben értesítjük, és itt jelennek meg az ajánlatkérések.'}
                       </p>
                     </>
                   )}
@@ -634,7 +631,7 @@ export function ProfessionalDashboard({
                           )}
                           {hasOffer && myOffer?.editUnlockedAt && req?.status !== 'CLOSED' && (
                             <div className="mt-3 flex flex-col gap-2 rounded border border-primary/30 bg-primary/5 p-3 text-sm sm:flex-row sm:items-center sm:justify-between">
-                              <span>Az ügyfél kiegészítette az igényét. Ajánlatát egyszer módosíthatja.</span>
+                              <span>Az ügyfél kiegészítette az ajánlatkérését. Ajánlatát egyszer módosíthatja.</span>
                               <Button size="sm" variant="outline" onClick={() => startEdit(myOffer, req)}>Ajánlat módosítása</Button>
                             </div>
                           )}
@@ -688,7 +685,7 @@ export function ProfessionalDashboard({
                       <Send className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
                       <p className="text-lg font-medium">Még nem küldött ajánlatot</p>
                       <p className="text-muted-foreground">
-                        Az „Ügyféligények” fülön találja a szakterületéhez illő megkereséseket, amelyekre ajánlatot adhat.
+                        Az „Ajánlatkérések” fülön találja a szakterületéhez illő ajánlatkéréseket, amelyekre ajánlatot adhat.
                       </p>
                     </CardContent>
                   </Card>
@@ -737,7 +734,7 @@ export function ProfessionalDashboard({
                                   {req?.status !== 'CLOSED' && (
                                     <p className="text-xs mt-1 text-muted-foreground">
                                       {offer?.editUnlockedAt
-                                        ? 'Az ügyfél kiegészítette az igényét. Ajánlatát egyszer módosíthatja.'
+                                        ? 'Az ügyfél kiegészítette az ajánlatkérését. Ajánlatát egyszer módosíthatja.'
                                         : offer?.status === 'SENT' && !offer?.readAt
                                           ? 'Még módosítható: az ügyfél nem nyitotta meg.'
                                           : 'Az ügyfél megnyitotta, már nem módosítható.'}
@@ -794,7 +791,7 @@ export function ProfessionalDashboard({
           <div className="space-y-4">
             {todos.length > 0 ? (
               <div className={`rounded border p-4 text-sm ${todos.some((i) => i.strong) ? 'border-gold/60 bg-gold/10' : 'border-amber-300 bg-amber-50'}`}>
-                <p className="font-semibold">{todos.length === 1 ? 'Egy teendő a pontosabb megkeresésekhez' : `${todos.length} teendő a pontosabb megkeresésekhez`}</p>
+                <p className="font-semibold">{todos.length === 1 ? 'Egy teendő a pontosabb ajánlatkérésekhez' : `${todos.length} teendő a pontosabb ajánlatkérésekhez`}</p>
                 <ul className="mt-2 divide-y divide-border/60">
                   {todos.map((i) => (
                     <li key={i.key} className="flex flex-col gap-2 py-2 sm:flex-row sm:items-center sm:justify-between">
@@ -839,9 +836,9 @@ export function ProfessionalDashboard({
               <div className="rounded border bg-card p-4 text-sm">
                 <p className="font-semibold">Az elmúlt {coverage.days} napban</p>
                 <p className="mt-1">
-                  <strong className="text-lg">{coverage.received}</strong> kérés jutott el Önhöz
+                  <strong className="text-lg">{coverage.received}</strong> ajánlatkérés jutott el Önhöz
                   <span className="text-muted-foreground">
-                    {' '}· a szakterületein {coverage.nearby} kérés érkezett (online, vagy személyes{coverage.nearKm ? ` legfeljebb ${coverage.nearKm} km-re` : ' bárhonnan'})
+                    {' '}· a szakterületein {coverage.nearby} ajánlatkérés érkezett (online, vagy személyes{coverage.nearKm ? ` legfeljebb ${coverage.nearKm} km-re` : ' bárhonnan'})
                   </span>
                 </p>
                 {(coverage.missed ?? []).length > 0 && (
@@ -851,7 +848,7 @@ export function ProfessionalDashboard({
                     </summary>
                     <ul className="mt-1 space-y-0.5 text-muted-foreground">
                       {coverage.missed.map((m: any) => (
-                        <li key={m.reason}>{m.count} kérés nem jutott el Önhöz: {m.label}.</li>
+                        <li key={m.reason}>{m.count} ajánlatkérés nem jutott el Önhöz: {m.label}.</li>
                       ))}
                     </ul>
                     <button type="button" onClick={() => setEditorOpen(true)} className="mt-1 text-primary underline">Beállítások módosítása</button>
@@ -967,33 +964,33 @@ export function ProfessionalDashboard({
                 {!editingOfferId && <WhyReceived delivery={selectedRequest?.delivery} onEditSettings={() => { setSelectedRequest(null); setEditorOpen(true); }} />}
                 <div className="space-y-3">
                   <div>
-                    <Label>Mit tartalmaz a díj? *</Label>
-                    <Textarea value={offerFields.scopeIncluded} onChange={(e: any) => setField('scopeIncluded', e.target.value)} rows={4}
+                    <Label htmlFor="pd-f1">Mit tartalmaz a díj? *</Label>
+                    <Textarea id="pd-f1" value={offerFields.scopeIncluded} onChange={(e: any) => setField('scopeIncluded', e.target.value)} rows={4}
                       placeholder="Pl. a dokumentumok átvizsgálása, két egyeztetés, írásos összefoglaló a kockázatokról…" />
                   </div>
                   <div>
-                    <Label>Mit nem tartalmaz?</Label>
-                    <Textarea value={offerFields.scopeExcluded} onChange={(e: any) => setField('scopeExcluded', e.target.value)} rows={2}
+                    <Label htmlFor="pd-f2">Mit nem tartalmaz?</Label>
+                    <Textarea id="pd-f2" value={offerFields.scopeExcluded} onChange={(e: any) => setField('scopeExcluded', e.target.value)} rows={2}
                       placeholder="Pl. hatósági eljárásban való képviselet, fordítás…" />
                   </div>
                   <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2">
                     <div>
-                      <Label>Végeredmény *</Label>
-                      <Input value={offerFields.deliverable} onChange={(e: any) => setField('deliverable', e.target.value)} placeholder="Pl. írásos szakvélemény" />
+                      <Label htmlFor="pd-f3">Végeredmény *</Label>
+                      <Input id="pd-f3" value={offerFields.deliverable} onChange={(e: any) => setField('deliverable', e.target.value)} placeholder="Pl. írásos szakvélemény" />
                     </div>
                     <div>
-                      <Label>Vállalt határidő *</Label>
-                      <Input value={offerFields.deliveryTime} onChange={(e: any) => setField('deliveryTime', e.target.value)} placeholder="Pl. a megbízástól 30 nap" />
+                      <Label htmlFor="pd-f4">Vállalt határidő *</Label>
+                      <Input id="pd-f4" value={offerFields.deliveryTime} onChange={(e: any) => setField('deliveryTime', e.target.value)} placeholder="Pl. a megbízástól 30 nap" />
                     </div>
                   </div>
                   <div>
-                    <Label>Az ár feltételezései</Label>
-                    <Textarea value={offerFields.priceAssumptions} onChange={(e: any) => setField('priceAssumptions', e.target.value)} rows={2}
+                    <Label htmlFor="pd-f5">Az ár feltételezései</Label>
+                    <Textarea id="pd-f5" value={offerFields.priceAssumptions} onChange={(e: any) => setField('priceAssumptions', e.target.value)} rows={2}
                       placeholder="Pl. legfeljebb 2 ingatlan, a dokumentumok elektronikusan rendelkezésre állnak…" />
                   </div>
                   <div>
-                    <Label>További megjegyzés</Label>
-                    <Textarea value={offerFields.description} onChange={(e: any) => setField('description', e.target.value)} rows={3} />
+                    <Label htmlFor="pd-f6">További megjegyzés</Label>
+                    <Textarea id="pd-f6" value={offerFields.description} onChange={(e: any) => setField('description', e.target.value)} rows={3} />
                   </div>
                   <p className="text-xs text-muted-foreground">{offerTotalLength(offerFields)}/{MIN_OFFER_TOTAL} karakter összesen (legalább ennyi kell)</p>
                   <p className="text-xs text-muted-foreground">
@@ -1005,7 +1002,7 @@ export function ProfessionalDashboard({
                 {isJointRequest(selectedRequest) ? (
                   <div className="space-y-3">
                     <p className="text-xs text-muted-foreground">
-                      Közös könyvelés + adótanácsadás kérés – adjon meg két külön nettó díjat.
+                      Közös könyvelés + adótanácsadás ajánlatkérés – adjon meg két külön nettó díjat.
                     </p>
                     <div>
                       <Label>Könyvelés nettó díja ({feeUnit(selectedRequest?.feeType, selectedRequest?.currency)}) *</Label>

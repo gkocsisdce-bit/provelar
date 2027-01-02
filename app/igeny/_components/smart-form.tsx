@@ -1127,8 +1127,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         {form.isExisting === 'existing' && !isIndividual && renderTaxShare()}
 
         <div>
-          <Label>Főtevékenység *</Label>
-          <Input value={form.mainActivity} onChange={(e: any) => update('mainActivity', e.target.value)} placeholder="pl. Számviteli szolgáltatás" required />
+          <Label htmlFor="sf-f1">Főtevékenység *</Label>
+          <Input id="sf-f1" value={form.mainActivity} onChange={(e: any) => update('mainActivity', e.target.value)} placeholder="pl. Számviteli szolgáltatás" required />
         </div>
 
         {form.companyForm === 'Egyéni vállalkozó' && (
@@ -1192,8 +1192,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         </div>
 
         <div>
-          <Label>Mikortól kéri a szolgáltatást?</Label>
-          <Input value={form.neededFrom} onChange={(e: any) => update('neededFrom', e.target.value)} placeholder="pl. azonnal / jövő hónaptól" />
+          <Label htmlFor="sf-f2">Mikortól kéri a szolgáltatást?</Label>
+          <Input id="sf-f2" value={form.neededFrom} onChange={(e: any) => update('neededFrom', e.target.value)} placeholder="pl. azonnal / jövő hónaptól" />
         </div>
 
         {(hasAccountant || hasTax) && (
@@ -1211,8 +1211,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
                 </div>
                 {form.retroactive === 'yes' && (
                   <div>
-                    <Label>Ha visszamenőleges, mikortól? *</Label>
-                    <Input value={form.retroactiveFrom} onChange={(e: any) => update('retroactiveFrom', e.target.value)} placeholder="pl. 2025. január" />
+                    <Label htmlFor="sf-f3">Ha visszamenőleges, mikortól? *</Label>
+                    <Input id="sf-f3" value={form.retroactiveFrom} onChange={(e: any) => update('retroactiveFrom', e.target.value)} placeholder="pl. 2025. január" />
                   </div>
                 )}
               </>
@@ -1348,8 +1348,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             </Select>
           </div>
           <div>
-            <Label>Alkalmazottak száma *</Label>
-            <Input type="number" value={form.employeeCount} onChange={(e: any) => update('employeeCount', e.target.value)} placeholder="0" />
+            <Label htmlFor="sf-f4">Alkalmazottak száma *</Label>
+            <Input id="sf-f4" type="number" value={form.employeeCount} onChange={(e: any) => update('employeeCount', e.target.value)} placeholder="0" />
           </div>
           <div>
             <Label>Számviteli rend *</Label>
@@ -1406,16 +1406,16 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         <Label className="text-base font-semibold">Pénzügyi adatok</Label>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <Label>Árbevétel (vagy tervezett)</Label>
-            <Input value={form.revenue} onChange={(e: any) => update('revenue', e.target.value)} placeholder="pl. 50 M Ft" />
+            <Label htmlFor="sf-f5">Árbevétel (vagy tervezett)</Label>
+            <Input id="sf-f5" value={form.revenue} onChange={(e: any) => update('revenue', e.target.value)} placeholder="pl. 50 M Ft" />
           </div>
           <div>
-            <Label>Mérlegfőösszeg</Label>
-            <Input value={form.balanceSheetTotal} onChange={(e: any) => update('balanceSheetTotal', e.target.value)} placeholder="pl. 30 M Ft" />
+            <Label htmlFor="sf-f6">Mérlegfőösszeg</Label>
+            <Input id="sf-f6" value={form.balanceSheetTotal} onChange={(e: any) => update('balanceSheetTotal', e.target.value)} placeholder="pl. 30 M Ft" />
           </div>
           <div>
-            <Label>Alkalmazottak száma</Label>
-            <Input type="number" value={form.employeeCount} onChange={(e: any) => update('employeeCount', e.target.value)} placeholder="0" />
+            <Label htmlFor="sf-f7">Alkalmazottak száma</Label>
+            <Input id="sf-f7" type="number" value={form.employeeCount} onChange={(e: any) => update('employeeCount', e.target.value)} placeholder="0" />
           </div>
         </div>
         <div>
@@ -1711,8 +1711,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           <Label className="text-base font-semibold">Bejelentkezés</Label>
           <p className="text-sm text-muted-foreground">Lépjen be meglévő fiókjába az igény beküldéséhez.</p>
           <div>
-            <Label>Email cím *</Label>
-            <Input type="email" value={loginEmail} onChange={(e: any) => setLoginEmail(e.target.value)} placeholder="pelda@email.hu" required />
+            <Label htmlFor="sf-f8">E-mail-cím *</Label>
+            <Input id="sf-f8" type="email" value={loginEmail} onChange={(e: any) => setLoginEmail(e.target.value)} placeholder="pelda@email.hu" required />
           </div>
           <div>
             <Label>Jelszó *</Label>
@@ -1746,16 +1746,16 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           <a href="/adatvedelem" target="_blank" rel="noopener noreferrer" className="text-primary underline">adatvédelmi tájékoztató</a> szerint kezeljük.
         </p>
         <div>
-          <Label>Név *</Label>
-          <Input value={form.name} onChange={(e: any) => update('name', e.target.value)} placeholder="Teljes neve" required />
+          <Label htmlFor="sf-f9">Név *</Label>
+          <Input id="sf-f9" value={form.name} onChange={(e: any) => update('name', e.target.value)} placeholder="Teljes neve" required />
         </div>
         <div>
-          <Label>Email cím *</Label>
-          <Input type="email" value={form.email} onChange={(e: any) => update('email', e.target.value)} placeholder="pelda@email.hu" required />
+          <Label htmlFor="sf-f10">E-mail-cím *</Label>
+          <Input id="sf-f10" type="email" value={form.email} onChange={(e: any) => update('email', e.target.value)} placeholder="pelda@email.hu" required />
         </div>
         <div>
-          <Label>Telefonszám (opcionális)</Label>
-          <Input value={form.phone} onChange={(e: any) => update('phone', e.target.value)} placeholder="+36 30 123 4567" />
+          <Label htmlFor="sf-f11">Telefonszám (opcionális)</Label>
+          <Input id="sf-f11" value={form.phone} onChange={(e: any) => update('phone', e.target.value)} placeholder="+36 30 123 4567" />
         </div>
         <button
           type="button"
@@ -1874,8 +1874,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
       <div className="space-y-4">
         <Label className="text-base font-semibold">Az Ön helyzete</Label>
         <div>
-          <Label>Milyen tevékenységhez / ügyhöz kér segítséget? *</Label>
-          <Input value={form.mainActivity} onChange={(e: any) => update('mainActivity', e.target.value)} placeholder="pl. ingatlan bérbeadás, kriptovaluta adózás, öröklés utáni SZJA" />
+          <Label htmlFor="sf-f12">Milyen tevékenységhez / ügyhöz kér segítséget? *</Label>
+          <Input id="sf-f12" value={form.mainActivity} onChange={(e: any) => update('mainActivity', e.target.value)} placeholder="pl. ingatlan bérbeadás, kriptovaluta adózás, öröklés utáni SZJA" />
           <p className="text-xs text-muted-foreground mt-1">
             Röviden adja meg, milyen ügyben vagy tevékenységgel kapcsolatban keres szakértőt.
           </p>
@@ -1923,8 +1923,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           </p>
         </div>
         <div>
-          <Label>Mikortól kéri a szolgáltatást?</Label>
-          <Input value={form.neededFrom} onChange={(e: any) => update('neededFrom', e.target.value)} placeholder="pl. azonnal / jövő hónaptól" />
+          <Label htmlFor="sf-f13">Mikortól kéri a szolgáltatást?</Label>
+          <Input id="sf-f13" value={form.neededFrom} onChange={(e: any) => update('neededFrom', e.target.value)} placeholder="pl. azonnal / jövő hónaptól" />
         </div>
         {form.hasTaxNumber && hasAccountant && (
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-4">
@@ -1939,8 +1939,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
             </div>
             {form.retroactive === 'yes' && (
               <div>
-                <Label>Ha visszamenőleges, mikortól?</Label>
-                <Input value={form.retroactiveFrom} onChange={(e: any) => update('retroactiveFrom', e.target.value)} placeholder="pl. 2025. január" />
+                <Label htmlFor="sf-f14">Ha visszamenőleges, mikortól?</Label>
+                <Input id="sf-f14" value={form.retroactiveFrom} onChange={(e: any) => update('retroactiveFrom', e.target.value)} placeholder="pl. 2025. január" />
               </div>
             )}
           </div>
@@ -1974,8 +1974,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
                   </RadioGroup>
                 </div>
                 <div>
-                  <Label>NAV eljárás rövid leírása *</Label>
-                  <Textarea value={form.navProcedureDesc} onChange={(e: any) => update('navProcedureDesc', e.target.value)} placeholder="Írja le, mire vonatkozik az eljárás, melyik adónem / időszak érintett..." rows={3} />
+                  <Label htmlFor="sf-f15">NAV eljárás rövid leírása *</Label>
+                  <Textarea id="sf-f15" value={form.navProcedureDesc} onChange={(e: any) => update('navProcedureDesc', e.target.value)} placeholder="Írja le, mire vonatkozik az eljárás, melyik adónem / időszak érintett..." rows={3} />
                   <p className={`text-xs ${(form.navProcedureDesc?.trim().length ?? 0) < MIN_DESC ? 'text-amber-600' : 'text-muted-foreground'}`}>
                     {(form.navProcedureDesc?.trim().length ?? 0)}/50 karakter (legalább 50)
                   </p>
@@ -2233,8 +2233,8 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
         </RadioGroup>
         {form.crossBorder === 'yes' && (
           <div>
-            <Label>Mely ország(ok)? *</Label>
-            <Input value={form.crossBorderCountries} onChange={(e: any) => update('crossBorderCountries', e.target.value)} placeholder="pl. Ausztria, Németország" />
+            <Label htmlFor="sf-f16">Mely ország(ok)? *</Label>
+            <Input id="sf-f16" value={form.crossBorderCountries} onChange={(e: any) => update('crossBorderCountries', e.target.value)} placeholder="pl. Ausztria, Németország" />
           </div>
         )}
       </div>

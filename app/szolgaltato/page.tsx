@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   robots: { index: false, follow: false },
   title: 'Szolgáltatói vezérlőpult',
-  description: 'Beérkezett megkeresések, ajánlatai és profilja egy helyen.',
+  description: 'Beérkezett ajánlatkérések, ajánlatai és profilja egy helyen.',
 };
 
 export default async function ProfessionalPage() {

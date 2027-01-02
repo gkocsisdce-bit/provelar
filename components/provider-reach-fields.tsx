@@ -52,7 +52,7 @@ export function ProviderReachFields(p: Props) {
                         : p.founder === false
                           ? priceText(LIST_PRICE_NET[cat])
                           : <>{priceText(LIST_PRICE_NET[cat])}, alapítóként {FOUNDER_PRICE_YEARS} évig {priceText(FOUNDER_PRICE_NET[cat])}</>}
-                      {' '}abban a hónapban, amikor erre kérést kap
+                      {' '}abban a hónapban, amikor erre ajánlatkérést kap
                     </span>
                   ) : null}
                 </span>
@@ -71,7 +71,7 @@ export function ProviderReachFields(p: Props) {
           <Checkbox checked={p.acceptsOnline} onCheckedChange={(v) => p.onAcceptsOnlineChange(v === true)} className="mt-0.5" />
           <span className="text-sm">
             <strong>Online, országosan</strong>
-            <span className="block text-xs text-muted-foreground">Az online együttműködést kérő ügyfelek kéréseit az ország bármely részéből megkapja.</span>
+            <span className="block text-xs text-muted-foreground">Az online együttműködést kérő ügyfelek ajánlatkéréseit az ország bármely részéből megkapja.</span>
           </span>
         </label>
         <div className="space-y-1">
@@ -87,7 +87,7 @@ export function ProviderReachFields(p: Props) {
             ))}
           </select>
           <p className="text-xs text-muted-foreground">
-            A személyes együttműködést kérő ügyfél kérését akkor kapja meg, ha az ügyfél települése ezen a távolságon belül van, és az ügyfél által
+            A személyes együttműködést kérő ügyfél ajánlatkérését akkor kapja meg, ha az ügyfél települése ezen a távolságon belül van, és az ügyfél által
             megadott legnagyobb távolságba is belefér. A távolságot a települések középpontja között, légvonalban számoljuk.
           </p>
         </div>

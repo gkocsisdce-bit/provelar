@@ -25,7 +25,7 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
   const ranRef = useRef(false);
 
   const finish = async (role?: string, loginToken?: string) => {
-    toast.success('Email cím sikeresen megerősítve!');
+    toast.success('E-mail-cím sikeresen megerősítve!');
     // Jelszó nélküli ügyfél: a megerősítés egyben belépés; a vezérlőpulton felajánljuk a jelszó beállítását.
     if (loginToken && (await tokenSignIn(loginToken))) {
       router.replace('/ugyfel?jelszo=1');
@@ -62,7 +62,7 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
   const handleVerifyCode = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) {
-      toast.error('Hiányzik az email cím. Használja az emailben kapott linket.');
+      toast.error('Hiányzik az e-mail-cím. Használja az e-mailben kapott linket.');
       return;
     }
     setLoading(true);
@@ -87,7 +87,7 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
 
   const handleResend = async () => {
     if (!email) {
-      toast.error('Hiányzik az email cím.');
+      toast.error('Hiányzik az e-mail-cím.');
       return;
     }
     setResending(true);
@@ -97,7 +97,7 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ email }),
       });
-      toast.success('Új megerősítő kódot küldtünk az email címére.');
+      toast.success('Új megerősítő kódot küldtünk az e-mail-címére.');
     } catch {
       toast.error('Hiba történt az újraküldéskor');
     } finally {
@@ -122,9 +122,9 @@ export function VerifyForm({ token, email }: { token: string; email: string }) {
         <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
           <MailCheck className="h-6 w-6 text-primary" />
         </div>
-        <CardTitle className="font-display text-2xl">Erősítse meg az email címét</CardTitle>
+        <CardTitle className="font-display text-2xl">Erősítse meg az e-mail-címét</CardTitle>
         <CardDescription>
-          Elküldtünk egy 6 jegyű kódot{email ? ` a(z) ${email} címre` : ''}. Írja be az alább, vagy használja az emailben lévő megerősítő linket.
+          Elküldtünk egy 6 jegyű kódot{email ? ` a(z) ${email} címre` : ''}. Írja be alább, vagy használja az e-mailben kapott megerősítő linket.
         </CardDescription>
       </CardHeader>
       <CardContent>

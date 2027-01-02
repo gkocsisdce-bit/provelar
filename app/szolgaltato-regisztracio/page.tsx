@@ -11,7 +11,7 @@ export const dynamic = 'force-dynamic';
 export const metadata = {
   alternates: seoAlternates('/szolgaltato-regisztracio'),
   title: 'Szolgáltatói regisztráció',
-  description: 'Regisztráljon szolgáltatóként, és kapjon releváns megkereséseket ügyfelektől a szakterületén.',
+  description: 'Regisztráljon szolgáltatóként, és kapjon releváns ajánlatkéréseket ügyfelektől a szakterületén.',
 };
 
 export default async function ProfessionalRegistrationPage() {

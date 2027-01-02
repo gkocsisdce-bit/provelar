@@ -219,7 +219,7 @@ export const ONGOING_PROCEDURES = [
 ];
 
 // A magyar engedélytípusok (a részletek – kibocsátó, nyilvántartás – a lib/credentials.ts-ben).
-export const LICENSE_TYPES = CREDENTIALS.HU.map(({ value, label, categories }) => ({ value, label, categories }));
+export const LICENSE_TYPES = CREDENTIALS.HU.map(({ value, label, categories, numberHint }) => ({ value, label, categories, numberHint }));
 
 // Melyik szakterületeket fedi le egy adott engedélytípus
 export const LICENSE_CATEGORY_MAP: Record<string, string[]> = LICENSE_TYPES.reduce(
