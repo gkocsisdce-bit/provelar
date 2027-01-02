@@ -15,7 +15,7 @@ import { isRequestExpired } from '@/lib/deadline';
 import { notifyMatchingProfessionals, type MatchableRequest } from '@/lib/matching';
 import { requesterView, attachProviderExtras } from '@/lib/request-views';
 import { getCurrentMarket, getMarketConfig, isMarketCode, requestLanguagesFor } from '@/lib/markets';
-import { isEligible, requestSegment } from '@/lib/eligibility';
+import { DELIVERY_LOG_START, isEligible, requestSegment } from '@/lib/eligibility';
 import { isKnownCity } from '@/lib/geo';
 import { geoFromBody } from '@/lib/match-preview';
 import { formKeyFor } from '@/lib/forms/registry';
@@ -299,6 +299,7 @@ export async function POST(request: Request) {
   }
 }
 
+
 export async function GET(request: Request) {
   try {
     const session = await auth();
@@ -335,6 +336,10 @@ export async function GET(request: Request) {
     if (!professional) {
       return NextResponse.json([]);
     }
+    // Jóváhagyás előtt a szolgáltató nem lát új ajánlatkérést (Gábor, 2027-01-02): ajánlatot úgysem adhat,
+    // és egy kitalált adatokkal regisztrált fiók se lásson bele az ügyfelek igényeibe. Aki már adott ajánlatot
+    // (pl. profilmódosítás miatt újra ellenőrzés alatt áll), a saját ajánlatos kéréseit továbbra is látja.
+    const validated = professional.status === 'VALIDATED';
     const profCategories = professional.categories?.map((c: any) => c.category) ?? [];
     const requests = await prisma.serviceRequest.findMany({
       where: {
@@ -358,12 +363,14 @@ export async function GET(request: Request) {
     const filtered = requests.filter((r: any) => {
       // Ha a szolgáltató már adott ajánlatot, mindig láthatja (az eredmény megtekintéséhez).
       if ((r.offers ?? []).length > 0) return true;
+      if (!validated) return false;
       // Lejárt megkeresés (határidő napján 16:00 után) nem jelenik meg aktív, még ajánlható elemként.
       if (r.status === 'EXPIRED' || r.status === 'CLOSED' || isRequestExpired(r.deadline, r.extendedDeadline)) return false;
       // Az értesítéskor rögzített kiküldés dönt: csak az látja, akihez a kérés eljutott (a későbbi beállításváltás nem írja át).
       if ((r.deliveries ?? []).length > 0) return true;
-      // A kiküldési napló előtti, régi kérések: a közös szabály (lib/eligibility) szerint.
-      if ((r._count?.deliveries ?? 0) === 0) return isEligible(r, professional);
+      // A kiküldési napló előtti, régi kérések: a közös szabály (lib/eligibility) szerint. Újabb kérést csak az lát,
+      // akihez kiküldtük; amelyik senkihez nem jutott el, arról az admin-riasztás szól (Gábor, 2027-01-02).
+      if ((r._count?.deliveries ?? 0) === 0 && new Date(r.createdAt).getTime() < DELIVERY_LOG_START) return isEligible(r, professional);
       return false;
     });
     // Névtelenítés, kiegészítések, saját beszélgetés (lib/request-views.ts).

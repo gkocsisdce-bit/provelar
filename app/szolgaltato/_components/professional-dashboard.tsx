@@ -340,7 +340,7 @@ export function ProfessionalDashboard({
       urgent: dueSoon > 0,
       summary: openNew.length
         ? `${openNew.length} új kérés${dueSoon ? `, ${dueSoon} 24 órán belül lejár` : ''}`
-        : requests.length ? 'Nincs megválaszolatlan kérés' : regionOpen ? 'Még nincs kérés' : 'Régiója még nem nyílt meg',
+        : requests.length ? 'Nincs megválaszolatlan kérés' : profile && profile.status !== 'VALIDATED' ? 'Jóváhagyás után látja' : regionOpen ? 'Még nincs kérés' : 'Régiója még nem nyílt meg',
     },
     {
       key: 'offers',
@@ -553,10 +553,19 @@ export function ProfessionalDashboard({
               <Card>
                 <CardContent className="py-12 text-center">
                   <FileText className="mx-auto h-12 w-12 text-muted-foreground mb-4" />
-                  <p className="text-lg font-medium">{regionOpen ? 'Nincs elérhető igény' : 'Régiója még nem nyílt meg'}</p>
-                  <p className="text-muted-foreground">
-                    {regionOpen ? 'Ha új igény érkezik, értesítjük emailben.' : 'Amint megnyílik, e-mailben értesítjük, és itt jelennek meg az ügyféligények.'}
-                  </p>
+                  {profile && profile.status !== 'VALIDATED' ? (
+                    <>
+                      <p className="text-lg font-medium">Fiókja jóváhagyásra vár</p>
+                      <p className="text-muted-foreground">Az ajánlatkéréseket a fiókja jóváhagyása után látja.</p>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-lg font-medium">{regionOpen ? 'Nincs elérhető igény' : 'Régiója még nem nyílt meg'}</p>
+                      <p className="text-muted-foreground">
+                        {regionOpen ? 'Ha új igény érkezik, értesítjük emailben.' : 'Amint megnyílik, e-mailben értesítjük, és itt jelennek meg az ügyféligények.'}
+                      </p>
+                    </>
+                  )}
                 </CardContent>
               </Card>
             ) : (

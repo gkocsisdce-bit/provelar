@@ -4,7 +4,7 @@ import { NextResponse } from 'next/server';
 import { clientLinkById } from '@/lib/login-tokens';
 import { prisma } from '@/lib/prisma';
 import { currentUserId } from '@/lib/request-access';
-import { isEligible } from '@/lib/eligibility';
+import { DELIVERY_LOG_START, isEligible } from '@/lib/eligibility';
 import { aliasFor, categoryLabel, contactInfoError, isRevealed, link, mailClient, mailProvider } from '@/lib/workflow';
 
 // Kérdés-válasz egy igényhez, szálanként (igény + szolgáltató). Szabályok:
@@ -45,12 +45,14 @@ async function resolve(requestId: string, userId: string, professionalIdParam: s
     where: { serviceRequestId_professionalId: { serviceRequestId: sr.id, professionalId: prof.id } },
   });
   if (!offer) {
+    // Jóváhagyás előtt a szolgáltató nem lát ajánlatkérést (Gábor, 2027-01-02); a saját ajánlatos beszélgetése marad.
+    if (prof.status !== 'VALIDATED') return { error: 'Igény nem található', status: 404 };
     // Az értesítéskor rögzített kiküldés dönt; a napló előtti, régi kéréseknél a közös szabály.
     const [mine, total] = await Promise.all([
       prisma.requestDelivery.findUnique({ where: { requestId_professionalId: { requestId: sr.id, professionalId: prof.id } } }),
       prisma.requestDelivery.count({ where: { requestId: sr.id } }),
     ]);
-    const allowed = mine ? true : total > 0 ? false : isEligible(sr as any, prof as any);
+    const allowed = mine ? true : total > 0 || new Date(sr.createdAt).getTime() >= DELIVERY_LOG_START ? false : isEligible(sr as any, prof as any);
     if (!allowed) return { error: 'Igény nem található', status: 404 };
   }
   return { sr, role: 'PROVIDER', professionalId: prof.id, revealed: !!offer && isRevealed(offer) };

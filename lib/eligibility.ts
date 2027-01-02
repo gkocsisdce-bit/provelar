@@ -100,3 +100,6 @@ export function requestSegment(body: any): string | null {
   if (Number.isFinite(n)) return n >= 250 ? 'LARGE' : n >= 10 ? 'SME' : 'MICRO';
   return null;
 }
+
+/** A kiküldési napló indulása (admin Statisztika is ezt írja): csak ez előtti kéréseknél dönt a közös szabály kiküldés helyett. */
+export const DELIVERY_LOG_START = new Date('2026-12-14T00:00:00+01:00').getTime();
