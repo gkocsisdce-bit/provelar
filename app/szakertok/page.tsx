@@ -28,10 +28,10 @@ export default function Page() {
               <h2 className="font-display text-xl font-semibold">
                 <Link href={`/${p.slug}`} className="hover:text-gold-text">{p.name}</Link>
               </h2>
-              <ul className="mt-3 space-y-1.5 text-sm">
+              <ul className="mt-2 text-sm">
                 {SEO_LOCATIONS.map((l) => (
                   <li key={l.slug}>
-                    <Link href={`/${p.slug}/${l.slug}`} className="text-muted-foreground hover:text-foreground">{p.name} {l.inForm}</Link>
+                    <Link href={`/${p.slug}/${l.slug}`} className="inline-block py-1.5 text-muted-foreground hover:text-foreground">{p.name} {l.inForm}</Link>
                   </li>
                 ))}
               </ul>

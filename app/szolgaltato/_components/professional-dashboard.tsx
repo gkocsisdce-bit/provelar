@@ -382,7 +382,7 @@ export function ProfessionalDashboard({
                   {profile?.subscription?.status === 'TRIAL' ? (profile?.subscription?.trialStartedAt || profile?.subscription?.trialEnd ? 'Ingyenes időszak' : 'Ingyenes időszak: az első ajánlatkéréssel indul') : profile?.subscription?.status === 'ACTIVE' ? 'Előfizetés aktív' : 'Előfizetés lejárt'}
                 </Badge>
               )}
-              <button type="button" onClick={() => setEditorOpen(true)} className="inline-flex items-center gap-1 text-primary hover:underline">
+              <button type="button" onClick={() => setEditorOpen(true)} className="-my-2 inline-flex items-center gap-1 py-2 text-primary hover:underline">
                 <Pencil className="h-3.5 w-3.5" /> Profil szerkesztése
               </button>
             </div>
@@ -1185,7 +1185,7 @@ function LaunchSection({ children, defaultOpen = false }: { children: ReactNode;
   return (
     <div>
       <div className="mb-1 flex justify-end">
-        <button type="button" onClick={() => toggle(false)} className="text-sm text-primary hover:underline">
+        <button type="button" onClick={() => toggle(false)} className="-my-2 py-2 px-1 text-sm text-primary hover:underline">
           Bezárás ▴
         </button>
       </div>
