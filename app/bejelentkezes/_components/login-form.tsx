@@ -40,7 +40,7 @@ export function LoginForm() {
     try {
       const ok = await credentialsSignIn(email, password);
       if (!ok) {
-        toast.error('Hibás email cím vagy jelszó');
+        toast.error('Hibás e-mail-cím vagy jelszó');
       } else {
         toast.success('Sikeres bejelentkezés!');
         const callbackUrl = new URLSearchParams(window.location.search).get('callbackUrl');
@@ -71,7 +71,7 @@ export function LoginForm() {
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label htmlFor="email">Email cím</Label>
+            <Label htmlFor="email">E-mail-cím</Label>
             <div className="relative mt-1">
               <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
               <Input

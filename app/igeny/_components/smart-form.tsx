@@ -669,7 +669,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
       if (authMode === 'login') {
         const loggedIn = await credentialsSignIn(loginEmail, loginPassword);
         if (!loggedIn) {
-          toast.error('Hibás email vagy jelszó.');
+          toast.error('Hibás e-mail-cím vagy jelszó.');
           return;
         }
         if (await submitRequest()) {

@@ -12,11 +12,11 @@ export async function POST(request: Request) {
     }
     const user = await prisma.user.findFirst({ where: { email: { equals: String(email).trim(), mode: 'insensitive' } } });
     if (!user) {
-      return NextResponse.json({ error: 'Hibás email vagy jelszó' }, { status: 401 });
+      return NextResponse.json({ error: 'Hibás e-mail-cím vagy jelszó' }, { status: 401 });
     }
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) {
-      return NextResponse.json({ error: 'Hibás email vagy jelszó' }, { status: 401 });
+      return NextResponse.json({ error: 'Hibás e-mail-cím vagy jelszó' }, { status: 401 });
     }
     return NextResponse.json({ success: true, user: { id: user.id, email: user.email, name: user.name, role: user.role } });
   } catch (error: any) {

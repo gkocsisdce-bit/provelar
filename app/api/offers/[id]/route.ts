@@ -28,7 +28,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       return NextResponse.json({ error: 'Az ügyfél már megnyitotta az ajánlatot, ezért nem módosítható' }, { status: 400 });
     }
     if (offer.serviceRequest.status === 'CLOSED') {
-      return NextResponse.json({ error: 'Az igény lezárult' }, { status: 400 });
+      return NextResponse.json({ error: 'Az ajánlatkérés lezárult' }, { status: 400 });
     }
 
     const body = await request.json();

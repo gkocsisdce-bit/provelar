@@ -283,7 +283,7 @@ export async function closeRequest(
     try {
       if (o.id === awardedOfferId) {
         await mailProvider(o.professional, 'Megbízást kapott', [
-          `Jó hírünk van: az ügyfél Önt választotta a(z) <strong>${cat}</strong> területen leadott igényére.`,
+          `Jó hírünk van: a(z) <strong>${cat}</strong> területen leadott ajánlatkérésre az ügyfél Önt választotta.`,
           `Az ügyfél elérhetősége:<br/>${contactLines(sr.user ?? {})}`,
           `Kérjük, vegye fel vele a kapcsolatot a megbízás részleteinek egyeztetéséhez. Vezérlőpult: ${link(o.professional?.user?.market ?? market, '/szolgaltato')}`,
         ]);
@@ -300,9 +300,9 @@ export async function closeRequest(
         : '';
       const text =
         reason === 'AWARDED'
-          ? `Tájékoztatjuk, hogy a(z) <strong>${cat}</strong> területen leadott igényre az ügyfél egy másik ajánlatot választott, így az igény lezárult.`
-          : `Tájékoztatjuk, hogy a(z) <strong>${cat}</strong> területen leadott igényt lezártuk. Az ügyfél a portálon nem jelölt meg választást.`;
-      await mailProvider(o.professional, 'Az igény lezárult', [
+          ? `Tájékoztatjuk, hogy a(z) <strong>${cat}</strong> területen leadott ajánlatkérésre az ügyfél egy másik ajánlatot választott, így az ajánlatkérés lezárult.`
+          : `Tájékoztatjuk, hogy a(z) <strong>${cat}</strong> területen leadott ajánlatkérést lezártuk. Az ügyfél a portálon nem jelölt meg választást.`;
+      await mailProvider(o.professional, 'Az ajánlatkérés lezárult', [
         text,
         ...(outcomeLinks ? [outcomeLinks] : []),
         'Köszönjük, hogy ajánlatot adott.',

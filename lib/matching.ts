@@ -95,8 +95,8 @@ async function alertAdminsUnreached(reqs: MatchableRequest[]) {
     await sendNotificationEmail({
       recipientEmail: a.email,
       market: 'HU',
-      subject: `Figyelem: kérés, amely egyetlen szolgáltatóhoz sem jutott el – ${BRAND_NAME}`,
-      body: `<p>Az alábbi új kérés(ek) a beállított feltételek alapján egyetlen szolgáltatóhoz sem jutott(ak) el:</p><ul>${rows}</ul>
+      subject: `Figyelem: ajánlatkérés, amely egyetlen szolgáltatóhoz sem jutott el – ${BRAND_NAME}`,
+      body: `<p>Az alábbi új ajánlatkérés(ek) a beállított feltételek alapján egyetlen szolgáltatóhoz sem jutott(ak) el:</p><ul>${rows}</ul>
         <p>Érdemes felvenni a kapcsolatot az ügyféllel (pl. a körzet bővítése, online együttműködés), vagy célzottan szolgáltatót toborozni.</p>
         <p><a href="${base}">Admin felület</a></p>`,
     });
@@ -215,7 +215,7 @@ export async function notifyMatchingProfessionals(
         });
         if (started.count > 0) {
           const endText = end.toLocaleDateString('hu-HU', { timeZone: 'Europe/Budapest', year: 'numeric', month: 'long', day: 'numeric' }).replace(/\.$/, '');
-          trialLine = `<p>Ez az első megkeresése a portálon: ezzel elindult ${months} hónapos ingyenes időszaka, amely ${endText}-ig tart.</p>`;
+          trialLine = `<p>Ez az első ajánlatkérése a portálon: ezzel elindult ${months} hónapos ingyenes időszaka, amely ${endText}-ig tart.</p>`;
         }
       }
       // Díjmentes időszakban a havi díjtétel FREE; egyébként fizetendő (félárú hónapban 50%).
@@ -226,11 +226,11 @@ export async function notifyMatchingProfessionals(
       await sendNotificationEmail({
         recipientEmail: email,
         market: prof.user?.market ?? prof.country,
-        subject: `Új megkeresés a szakterületén – ${BRAND_NAME}`,
+        subject: `Új ajánlatkérés a szakterületén – ${BRAND_NAME}`,
         body: `
           <p>Kedves ${prof.user?.name || 'Szolgáltató'}!</p>
-          <p>Új ügyféligény érkezett a szakterületén: <strong>${catLabel}</strong>.</p>
-          <p>A megkeresés részleteit megtekintheti és ajánlatot adhat a vezérlőpulton: <a href="${link}">${link}</a></p>
+          <p>Új ajánlatkérés érkezett a szakterületén: <strong>${catLabel}</strong>.</p>
+          <p>Az ajánlatkérés részleteit megtekintheti, és ajánlatot adhat a vezérlőpulton: <a href="${link}">${link}</a></p>
           ${trialLine}
           <p>Üdvözlettel,<br/>${BRAND_NAME}</p>
         `,

@@ -22,15 +22,15 @@ const PRIMARY = '#16211F';
 
 function shell(inner: string): string {
   return emailLayout(inner, {
-    footer: `Ezt az emailt a(z) ${BRAND} küldte. Ha nem Ön kezdeményezte, hagyja figyelmen kívül.`,
+    footer: `Ezt az e-mailt a(z) ${BRAND} küldte. Ha nem Ön kezdeményezte, hagyja figyelmen kívül.`,
   });
 }
 
 export function buildVerificationEmail(code: string, magicLink: string): string {
   return shell(`
-    <h2 style="margin:0 0 8px;font-size:20px;">Erősítse meg az email címét</h2>
+    <h2 style="margin:0 0 8px;font-size:20px;">Erősítse meg az e-mail-címét</h2>
     <p style="margin:0 0 24px;color:#6b7280;font-size:14px;line-height:1.5;">
-      Köszönjük a regisztrációt! A fiók aktiválásához erősítse meg email címét az alábbi kóddal, vagy a megerősítő gombbal.
+      Köszönjük a regisztrációt! A fiók aktiválásához erősítse meg e-mail-címét az alábbi kóddal vagy a megerősítő gombbal.
     </p>
     <p style="margin:0 0 8px;color:#6b7280;font-size:13px;">Megerősítő kód:</p>
     <div style="font-size:32px;font-weight:bold;letter-spacing:8px;color:${PRIMARY};background:#F4F5EF;border-radius:8px;padding:16px;text-align:center;margin:0 0 24px;">${code}</div>
@@ -51,7 +51,7 @@ export function buildResetEmail(resetLink: string): string {
     <div style="text-align:center;margin:0 0 8px;">
       <a href="${resetLink}" style="display:inline-block;background:${PRIMARY};color:#ffffff;text-decoration:none;padding:14px 28px;border-radius:8px;font-size:15px;font-weight:bold;">Új jelszó beállítása</a>
     </div>
-    <p style="margin:16px 0 0;color:#9ca3af;font-size:12px;">A link 1 órán át érvényes. Ha nem Ön kérte, hagyja figyelmen kívül ezt az emailt.</p>
+    <p style="margin:16px 0 0;color:#9ca3af;font-size:12px;">A link 1 órán át érvényes. Ha nem Ön kérte, hagyja figyelmen kívül ezt az e-mailt.</p>
   `);
 }
 

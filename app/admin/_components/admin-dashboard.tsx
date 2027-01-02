@@ -19,7 +19,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 
 const PROF_STATUS: Record<string, { label: string; variant: 'default' | 'secondary' | 'outline' | 'destructive' }> = {
-  PENDING_EMAIL: { label: 'Email megerősítésre vár', variant: 'outline' },
+  PENDING_EMAIL: { label: 'E-mail-cím megerősítésére vár', variant: 'outline' },
   PENDING_VALIDATION: { label: 'Jóváhagyásra vár', variant: 'secondary' },
   VALIDATED: { label: 'Jóváhagyva', variant: 'default' },
   REJECTED: { label: 'Elutasítva', variant: 'destructive' },
@@ -652,7 +652,7 @@ export function AdminDashboard() {
             </DialogHeader>
             <div className="space-y-3">
               <p className="text-sm text-muted-foreground">
-                Adja meg az elutasítás / kiegészítés indoklását. Ezt az üzenetet a szolgáltató emailben megkapja, hogy tudja, mit szükséges pótolnia vagy javítania.
+                Adja meg az elutasítás / kiegészítés indoklását. Ezt az üzenetet a szolgáltató e-mailben megkapja, hogy tudja, mit szükséges pótolnia vagy javítania.
               </p>
               <Textarea
                 value={rejectReason}

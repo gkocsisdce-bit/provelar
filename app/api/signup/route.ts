@@ -27,10 +27,10 @@ export async function POST(request: Request) {
     const name = typeof body.name === 'string' ? body.name.trim() : '';
 
     if (!email || !password || !name) {
-      return NextResponse.json({ error: 'Név, email és jelszó megadása kötelező' }, { status: 400 });
+      return NextResponse.json({ error: 'Név, e-mail-cím és jelszó megadása kötelező' }, { status: 400 });
     }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json({ error: 'Érvénytelen email cím' }, { status: 400 });
+      return NextResponse.json({ error: 'Érvénytelen e-mail-cím' }, { status: 400 });
     }
     const pwError = passwordPolicyError(password);
     if (pwError) {
@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
     const existing = await prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } } });
     if (existing) {
-      return NextResponse.json({ error: 'Ez az email cím már regisztrálva van' }, { status: 409 });
+      return NextResponse.json({ error: 'Ez az e-mail-cím már regisztrálva van' }, { status: 409 });
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
@@ -76,7 +76,7 @@ export async function POST(request: Request) {
     await sendNotificationEmail({
       notificationId: process.env.NOTIF_ID_EMAIL_MEGERSTS || '',
       recipientEmail: email,
-      subject: `Erősítse meg az email címét – ${BRAND_NAME}`,
+      subject: `Erősítse meg az e-mail-címét – ${BRAND_NAME}`,
       body: buildVerificationEmail(code, magicLink),
     });
 

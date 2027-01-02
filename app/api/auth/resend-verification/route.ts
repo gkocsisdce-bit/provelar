@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   try {
     const body = await request.json();
     const email = body?.email ? String(body.email).trim().toLowerCase() : '';
-    if (!email) return NextResponse.json({ error: 'Hiányzó email cím' }, { status: 400 });
+    if (!email) return NextResponse.json({ error: 'Hiányzó e-mail-cím' }, { status: 400 });
 
     const user = await prisma.user.findFirst({ where: { email: { equals: email, mode: 'insensitive' } } });
     // Mindig sikerültként válaszolunk, hogy ne szívárogtassunk létező címeket
@@ -33,7 +33,7 @@ export async function POST(request: Request) {
       await sendNotificationEmail({
         notificationId: process.env.NOTIF_ID_EMAIL_MEGERSTS || '',
         recipientEmail: email,
-        subject: `Erősítse meg az email címét – ${BRAND_NAME}`,
+        subject: `Erősítse meg az e-mail-címét – ${BRAND_NAME}`,
         body: buildVerificationEmail(code, magicLink),
       });
     }

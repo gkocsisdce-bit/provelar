@@ -104,7 +104,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
     const payload = await request.json().catch(() => ({}));
     const ctx = await resolve(id, userId, payload?.professionalId ?? null);
     if ('error' in ctx) return NextResponse.json({ error: ctx.error }, { status: ctx.status });
-    if (ctx.sr.status === 'CLOSED') return NextResponse.json({ error: 'Az igény lezárult, üzenet már nem küldhető' }, { status: 400 });
+    if (ctx.sr.status === 'CLOSED') return NextResponse.json({ error: 'Az ajánlatkérés lezárult, üzenet már nem küldhető' }, { status: 400 });
 
     const text = String(payload?.text ?? '').trim();
     if (text.length < 2) return NextResponse.json({ error: 'Az üzenet üres' }, { status: 400 });

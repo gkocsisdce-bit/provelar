@@ -154,7 +154,7 @@ function providerOpenedEmail(name: string, counties: string[], allOpen: boolean,
     <h2 style="margin:0 0 12px;font-size:19px;">Elindult az ajánlatkérés a működési területén</h2>
     <p>Kedves ${name || 'Szolgáltató'}!</p>
     <p>Az ügyfelek mostantól ${where} kérhetnek ajánlatot a ${BRAND_NAME}-on. Ha az Ön szakterületén és működési területén
-    új igény érkezik, e-mailben értesítjük.</p>
+    új ajánlatkérés érkezik, e-mailben értesítjük.</p>
     <p>Érdemes ellenőriznie, hogy a profilja teljes-e (szakmai bemutatkozás, szakterületek, működési terület), mert az ügyfél ez alapján választ.</p>
     ${button(dashboardUrl, 'Vezérlőpult')}
   `);

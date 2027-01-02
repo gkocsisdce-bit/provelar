@@ -43,7 +43,7 @@ export function ForgotForm() {
         <CardDescription>
           {sent
             ? 'Ha a megadott cím regisztrálva van, elküldtük a jelszó-visszaállító linket.'
-            : 'Adja meg az email címét, és küldünk egy linket a jelszó visszaállításához.'}
+            : 'Adja meg az e-mail-címét, és küldünk egy linket a jelszó visszaállításához.'}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -58,7 +58,7 @@ export function ForgotForm() {
           <>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label htmlFor="email">Email cím</Label>
+                <Label htmlFor="email">E-mail-cím</Label>
                 <div className="relative mt-1">
                   <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                   <Input

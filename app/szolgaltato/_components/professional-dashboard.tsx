@@ -1140,7 +1140,7 @@ export function ProfessionalDashboard({
                   {selectedMyOffer?.status === 'ACCEPTED' && (
                     <div className="p-3 bg-emerald-50 dark:bg-emerald-950/30 rounded-lg border border-emerald-200 dark:border-emerald-800">
                       <p className="text-sm text-emerald-800 dark:text-emerald-200">
-                        Az ügyfél az Ön ajánlatát választotta. Az ügyfél elérhetőségeit emailben is megküldtük Önnek a kapcsolatfelvételhez.
+                        Az ügyfél az Ön ajánlatát választotta. Az ügyfél elérhetőségeit e-mailben is megküldtük Önnek a kapcsolatfelvételhez.
                       </p>
                     </div>
                   )}

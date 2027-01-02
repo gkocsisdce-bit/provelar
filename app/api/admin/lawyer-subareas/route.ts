@@ -53,7 +53,7 @@ export async function POST() {
       body: `
         <p>Kedves ${l.user.name || 'Ügyvéd Úr/Hölgy'}!</p>
         <p>Az ügyfelek mostantól konkrét ügytípust jelölnek meg (például cégalapítás, munkaügyi vita, hagyatéki ügy), és ügytípusonként néhány kérdésre is válaszolnak, így az ajánlathoz pontosabb képet kap.</p>
-        <p>A profiljában megjelölheti, milyen ügytípusokat vállal. Ezután csak az ezekbe eső kérésekről értesítjük. Amíg nem jelöl meg semmit, továbbra is minden ügyvédi kérést megkap.</p>
+        <p>A profiljában megjelölheti, milyen ügytípusokat vállal. Ezután csak az ezekbe eső ajánlatkérésekről értesítjük. Amíg nem jelöl meg semmit, továbbra is minden ügyvédi ajánlatkérést megkap.</p>
         <p>Beállítás a vezérlőpulton, a „Profil szerkesztése” gombbal: <a href="${link}">${link}</a></p>
         <p>Üdvözlettel,<br/>${BRAND_NAME}</p>`,
     });
