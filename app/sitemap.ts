@@ -11,6 +11,7 @@ const PUBLIC_PAGES: { path: string; changeFrequency: MetadataRoute.Sitemap[numbe
   { path: '/adatvedelem', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/aszf', changeFrequency: 'yearly', priority: 0.2 },
   { path: '/impresszum', changeFrequency: 'yearly', priority: 0.1 },
+  { path: '/fuggetlenseg', changeFrequency: 'yearly', priority: 0.2 },
   // Helyi aloldalak: szakterület × helyszín (Gábor, 2026-12-15)
   { path: '/szakertok', changeFrequency: 'monthly', priority: 0.6 },
   ...allSeoPaths().map((path) => ({ path, changeFrequency: 'weekly' as const, priority: path.split('/').length > 2 ? 0.6 : 0.5 })),

@@ -700,7 +700,7 @@ export function SmartForm({ launchCounty, invite, onlineOnly, hereCats, onlineCa
           setLoginEmail(form.email);
           setLoginPassword('');
           toast.error(
-            'Ez az email cím már regisztrálva van. Kérjük, jelentkezzen be – a kitöltött űrlapját megőriztük, és bejelentkezés után azonnal elküldjük. Ha nincs jelszava, a belépőoldalon kérhet e-mailes belépőlinket.',
+            'Ez az e-mail-cím már regisztrálva van. Kérjük, jelentkezzen be – a kitöltött űrlapját megőriztük, és bejelentkezés után azonnal elküldjük. Ha nincs jelszava, a belépőoldalon kérhet e-mailes belépőlinket.',
             { duration: 8000 },
           );
           return;
